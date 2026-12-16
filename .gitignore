@@ -1,6 +1,11 @@
 # Built things
 _Debug/
 Compiled/
+dist/
+
+# Godot editor data and downloaded toolchain
+native/AetheriaFrontier/.godot/
+tools/godot/
 
 # AudioCache can be rebuilt from sources
 AudioCache/
@@ -29,3 +34,5 @@ game28.dta
 
 # Log files
 warnings.log
+
+
