@@ -1,0 +1,29 @@
+# First Frontier — playable story prologue
+
+## Format
+
+A responsive, self-contained browser action RPG rendered with original canvas illustration. No downloaded art, external game framework, build tool, or network connection is required. Keyboard and touch input share the same game state. Save data is local to the browser.
+
+## Story
+
+In the rain-soaked western march of Aurelion, three supply wagons disappear. A light burns below Briarwood, and the dark answers with the voice of a child who has not yet been found.
+
+1. **A Road Gone Quiet:** Matriarch Elowen asks the Wayfarer to investigate. The player can promise to bring the missing child home or press Elowen for what she is hiding.
+2. **Tracks Beneath the Ferns:** A Briar Stalker guards the broken courier cart. It can be fought or allowed to flee. The cart holds a glass signal lens and a child’s mitten; the lens carries the road east.
+3. **The Watch Still Listens:** Captain Ivo at Old Watch recognizes the voice in the signal as his dead brother. The player can direct the signal to the shrine or turn it toward Greyhaven to warn its people.
+4. **A Shard in the Root:** At the Sundered Shrine, an inscription reveals that the sentinel has held a breach closed for generations. Soryn of the Verdant Covenant offers a pact or a warding mark.
+5. **The Vault Remembers:** The Vault Warden has three readable phases. Its frontal plates blunt ordinary strikes; the three pylons charge a resonance attack. The player may disable those pylons, expose the core, and survive a final resonance phase.
+6. **What the March Remembers:** The Warden can be left free to guard the sealed breach, asked to enter the player’s sigil as an independent bound mind, or have its ember taken as the player’s sole active Divinity. A failed binding leaves the Warden free to refuse again. The ending persists into free exploration.
+
+## Gameplay systems in this slice
+
+- Continuous four-direction exploration, region landmarks, route chart, local journal, bestiary, equipment inventory, and readable interaction prompts.
+- Real-time stamina-based strikes, a heavy attack, a dodge, guarding, a ranged Ember spell, telegraphed enemy attacks, enemy recovery windows, a staggerable boss, and boss phase changes.
+- Health, stamina, Aether, experience, levels, weapon reinforcement state, rations, water, tonics, herbs, ore, shards, and crowns.
+- Food and water reduce gradual survival pressure; the clear stream refills the waterskin. Defeat causes retreat rather than character deletion.
+- Four learnable disciplines, Compact/Covenant standing, a binding choice with entity consent, and a single-active-Divinity rule.
+- Autosave, manual save, and local continuation for this browser.
+
+## Deliberate scope
+
+This release is a polished browser prologue and vertical slice for the First Frontier. It does not implement the full seven-continent world, autonomous faction/economy simulation, companion campaign, complete spell-construction system, or native Unreal gameplay. Those remain separate production milestones; see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) and [ROADMAP.md](ROADMAP.md).
