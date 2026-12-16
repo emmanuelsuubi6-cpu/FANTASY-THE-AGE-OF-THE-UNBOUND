@@ -13,10 +13,21 @@ jobs:
         run: |
           test -s README.md
           test -s web/index.html
+          test -s web/game.html
           test -s Docs/MASTER_DESIGN.md
           test -s Docs/SYSTEMS_SPEC.md
           test -s Source/Aetheria/Public/AetheriaSystems.h
       - name: JavaScript syntax
         run: |
-          python3 -c "import re,pathlib; s=pathlib.Path('web/index.html').read_text(); x=re.findall(r'<script[^>]*>(.*?)</script>',s,re.S); assert x; pathlib.Path('/tmp/game.js').write_text('\n'.join(x))"
+          python3 - <<'PY'
+          import re, pathlib
+          for source in ("web/index.html", "web/game.html"):
+              html = pathlib.Path(source).read_text()
+              scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
+              assert scripts, f"No script found in {source}"
+              output = pathlib.Path("/tmp") / (pathlib.Path(source).stem + ".js")
+              output.write_text("\\n".join(scripts))
+              print(f"Extracted {source} -> {output}")
+          PY
+          node --check /tmp/index.js
           node --check /tmp/game.js
