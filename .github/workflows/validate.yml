@@ -1,0 +1,22 @@
+name: Validate prototype
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Required files
+        run: |
+          test -s README.md
+          test -s web/index.html
+          test -s Docs/MASTER_DESIGN.md
+          test -s Docs/SYSTEMS_SPEC.md
+          test -s Source/Aetheria/Public/AetheriaSystems.h
+      - name: JavaScript syntax
+        run: |
+          python3 -c "import re,pathlib; s=pathlib.Path('web/index.html').read_text(); x=re.findall(r'<script[^>]*>(.*?)</script>',s,re.S); assert x; pathlib.Path('/tmp/game.js').write_text('\n'.join(x))"
+          node --check /tmp/game.js
