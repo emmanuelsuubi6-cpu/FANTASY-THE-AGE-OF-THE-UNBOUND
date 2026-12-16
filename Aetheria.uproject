@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.5",
+  "Category": "Games",
+  "Description": "Fantasy: The Age of the Unbound - Aetheria game module",
+  "Modules": [
+    {
+      "Name": "Aetheria",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
