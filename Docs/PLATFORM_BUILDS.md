@@ -1,7 +1,16 @@
 # Platform Build and Release Guide
 
 ## Current status
-The browser prototype runs locally. This repository does not contain signed native binaries. Native releases require UE5, platform SDKs, signing credentials and device testing.
+The browser prologue runs locally. A local, unsigned Windows x86_64 executable for the Godot 4.8 3D First Frontier slice is available at dist/windows/Aetheria.exe; its game data is embedded. The Unreal project remains starter scaffolding. Android and iOS packages are not included. A public release still requires signing and clean-device QA.
+
+## Godot Windows vertical slice
+The separate native game source is native/AetheriaFrontier/. It was exported with Godot 4.8 and the official Windows export template.
+
+1. Open native/AetheriaFrontier/project.godot with Godot 4.8.
+2. Run the main scene or choose the Windows Desktop preset.
+3. Export to dist/windows/Aetheria.exe. The preset embeds the project data in the executable.
+
+The slice targets Windows x86_64 and Forward+ rendering. It uses procedural geometry rather than production art assets. The executable is unsigned and has not been tested on a clean Windows device.
 
 ## Unreal Engine setup
 1. Install a supported UE5 release and matching Visual Studio toolchain.
@@ -26,3 +35,5 @@ Open web/index.html. This is a convenience prototype, not a native package.
 
 ## Release gates
 No critical crash or save-corruption defects; performance and memory budgets met on minimum devices; controller, keyboard/mouse and touch verified; accessibility/localization complete; privacy, age rating, store metadata, legal review and signing complete.
+
+
