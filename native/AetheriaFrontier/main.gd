@@ -1,0 +1,2189 @@
+extends Node3D
+
+const SAVE_PATH := "user://frontier.save"
+const WORLD_HALF := 106.0
+
+var rng := RandomNumberGenerator.new()
+var player: CharacterBody3D
+var player_visual: Node3D
+var player_blade: MeshInstance3D
+var camera: Camera3D
+var rain: CPUParticles3D
+var stalker: Node3D
+var warden: Node3D
+var warden_glow: MeshInstance3D
+var boss_ring: MeshInstance3D
+var ui_layer: CanvasLayer
+var title_panel: Control
+var dialogue_panel: PanelContainer
+var dialogue_choices: VBoxContainer
+var journal_panel: PanelContainer
+var hud_objective: Label
+var hud_hint: Label
+var hud_message: Label
+var hud_health: ProgressBar
+var hud_stamina: ProgressBar
+var hud_aether: ProgressBar
+var hud_boss: ProgressBar
+var hud_boss_name: Label
+var player_name := "Wayfarer"
+var player_hp := 100.0
+var player_stamina := 100.0
+var player_aether := 70.0
+var player_hunger := 12.0
+var player_thirst := 16.0
+var player_xp := 0
+var gold := 8
+var tonics := 2
+var rations := 3
+var level := 1
+var story_stage := 0
+var story_started := false
+var journal_open := false
+var dialogue_open := false
+var elowen_truth := false
+var promised_child := false
+var warned_greyhaven := false
+var covenant_pact := false
+var has_signal_lens := false
+var stalker_active := false
+var stalker_health := 82.0
+var stalker_dead := false
+var warden_active := false
+var warden_health := 360.0
+var warden_phase := 1
+var warden_down := false
+var pylons_left := 3
+var active_divinity := ""
+var warden_bound := false
+var dodge_time := 0.0
+var attack_cooldown := 0.0
+var enemy_cooldown := 2.0
+var save_clock := 0.0
+var message_clock := 0.0
+var elapsed := 0.0
+var camera_yaw := 0.0
+var camera_pitch := -0.22
+var camera_distance := 9.4
+var player_invulnerable := 0.0
+var is_guarding := false
+var hit_flash := 0.0
+var dialog_title: Label
+var dialog_body: RichTextLabel
+var health_label: Label
+var stamina_label: Label
+var aether_label: Label
+var objective_kicker: Label
+var map_marker_nodes: Array[Node3D] = []
+var hotspots: Array[Dictionary] = []
+var pylons: Array[Node3D] = []
+var _all_ending_text := ""
+var old_mouse_mode := Input.MOUSE_MODE_VISIBLE
+var dodge_direction := Vector3.FORWARD
+var hud_clock := 0.0
+var ambient_player: AudioStreamPlayer
+var audio_playback: AudioStreamGeneratorPlayback
+var ambient_phase := 0.0
+
+var mat_ground: ShaderMaterial
+var mat_path: StandardMaterial3D
+var mat_stone: StandardMaterial3D
+var mat_wood: StandardMaterial3D
+var mat_roof: StandardMaterial3D
+var mat_leaf_a: ShaderMaterial
+var mat_leaf_b: ShaderMaterial
+var mat_rune: StandardMaterial3D
+var mat_water: ShaderMaterial
+var mat_silver: StandardMaterial3D
+var mat_cloth: StandardMaterial3D
+
+
+func _ready() -> void:
+	rng.seed = 410205
+	_create_materials()
+	_build_environment()
+	_build_terrain()
+	_build_frontier()
+	_build_characters()
+	_build_rain()
+	_build_ambience()
+	_build_ui()
+	_setup_hotspots()
+	_load_game()
+	_update_hud()
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+
+func _create_materials() -> void:
+	var ground_shader := Shader.new()
+	ground_shader.code = """
+	shader_type spatial;
+	render_mode cull_disabled;
+	varying vec4 terrain_color;
+	varying vec3 world_position;
+	float hash21(vec2 p) {
+		p = fract(p * vec2(123.34, 456.21));
+		p += dot(p, p + vec2(45.32));
+		return fract(p.x * p.y);
+	}
+	float noise2(vec2 p) {
+		vec2 cell = floor(p);
+		vec2 local = fract(p);
+		local = local * local * (3.0 - 2.0 * local);
+		return mix(mix(hash21(cell), hash21(cell + vec2(1.0, 0.0)), local.x),
+			mix(hash21(cell + vec2(0.0, 1.0)), hash21(cell + vec2(1.0, 1.0)), local.x), local.y);
+	}
+	void vertex() {
+		terrain_color = COLOR;
+		world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	}
+	void fragment() {
+		float broad = noise2(world_position.xz * 0.34);
+		float detail = noise2(world_position.xz * 5.8);
+		float moss = smoothstep(0.38, 0.83, noise2(world_position.xz * 1.35 + vec2(12.0, 4.0)));
+		float flecks = step(0.84, noise2(world_position.xz * 18.0));
+		vec3 base = terrain_color.rgb * (0.78 + broad * 0.34 + detail * 0.08);
+		base = mix(base, base * vec3(0.68, 1.13, 0.79), moss * 0.22);
+		ALBEDO = base + flecks * vec3(0.026, 0.031, 0.019);
+		ROUGHNESS = 0.96 - broad * 0.12;
+		METALLIC = 0.015;
+		SPECULAR = 0.22;
+	}
+	"""
+	mat_ground = ShaderMaterial.new()
+	mat_ground.shader = ground_shader
+
+	mat_path = _standard(Color(0.25, 0.24, 0.20), 0.0, 0.98)
+	mat_stone = _standard(Color(0.22, 0.28, 0.28), 0.06, 0.82)
+	mat_wood = _standard(Color(0.19, 0.11, 0.075), 0.0, 0.9)
+	mat_roof = _standard(Color(0.12, 0.12, 0.13), 0.0, 0.9)
+	mat_silver = _standard(Color(0.38, 0.48, 0.48), 0.45, 0.34)
+	mat_cloth = _standard(Color(0.045, 0.105, 0.12), 0.05, 0.66)
+
+	mat_rune = _standard(Color(0.12, 0.72, 0.62), 0.15, 0.28)
+	mat_rune.emission_enabled = true
+	mat_rune.emission = Color(0.04, 0.9, 0.66)
+	mat_rune.emission_energy_multiplier = 2.8
+
+	var leaf_shader := Shader.new()
+	leaf_shader.code = """
+	shader_type spatial;
+	render_mode cull_disabled;
+	uniform vec4 tint : source_color = vec4(0.13, 0.26, 0.20, 1.0);
+	void vertex() {
+		float sway = sin(TIME * 1.05 + VERTEX.x * 2.2 + VERTEX.z * 1.5) * 0.065 * max(VERTEX.y, 0.0);
+		VERTEX.x += sway;
+		VERTEX.z += sway * 0.42;
+	}
+	void fragment() {
+		ALBEDO = tint.rgb * (0.76 + UV.y * 0.25);
+		ROUGHNESS = 0.92;
+	}
+	"""
+	mat_leaf_a = ShaderMaterial.new()
+	mat_leaf_a.shader = leaf_shader
+	mat_leaf_a.set_shader_parameter("tint", Color(0.11, 0.27, 0.19, 1.0))
+	mat_leaf_b = ShaderMaterial.new()
+	mat_leaf_b.shader = leaf_shader
+	mat_leaf_b.set_shader_parameter("tint", Color(0.16, 0.32, 0.22, 1.0))
+
+	var water_shader := Shader.new()
+	water_shader.code = """
+	shader_type spatial;
+	render_mode blend_mix, cull_disabled, depth_draw_opaque;
+	void fragment() {
+		float ripple = sin(UV.x * 46.0 + TIME * 1.3) * 0.035 + cos(UV.y * 31.0 - TIME * 0.85) * 0.028;
+		ALBEDO = vec3(0.035, 0.21, 0.23) + ripple;
+		METALLIC = 0.25;
+		ROUGHNESS = 0.12;
+		ALPHA = 0.78;
+		EMISSION = vec3(0.015, 0.12, 0.15);
+	}
+	"""
+	mat_water = ShaderMaterial.new()
+	mat_water.shader = water_shader
+
+
+func _standard(color: Color, metallic: float = 0.0, roughness: float = 0.75) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = metallic
+	material.roughness = roughness
+	return material
+
+
+func _build_environment() -> void:
+	var world := WorldEnvironment.new()
+	var environment := Environment.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.045, 0.10, 0.16)
+	sky_material.sky_horizon_color = Color(0.31, 0.39, 0.39)
+	sky_material.ground_bottom_color = Color(0.025, 0.038, 0.037)
+	sky_material.ground_horizon_color = Color(0.19, 0.25, 0.23)
+	sky_material.sun_angle_max = 18.0
+	var sky := Sky.new()
+	sky.sky_material = sky_material
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.ambient_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_energy = 0.68
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.0
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.8
+	environment.glow_bloom = 0.08
+	environment.glow_strength = 0.75
+	environment.fog_enabled = true
+	environment.fog_light_color = Color(0.28, 0.39, 0.40)
+	environment.fog_density = 0.012
+	environment.fog_sky_affect = 0.7
+	environment.volumetric_fog_enabled = true
+	environment.volumetric_fog_density = 0.012
+	environment.volumetric_fog_albedo = Color(0.46, 0.58, 0.58)
+	environment.volumetric_fog_length = 90.0
+	environment.volumetric_fog_detail_spread = 2.0
+	world.environment = environment
+	add_child(world)
+
+	var sun := DirectionalLight3D.new()
+	sun.name = "Cloudbreak"
+	sun.rotation_degrees = Vector3(-38.0, -26.0, -5.0)
+	sun.light_color = Color(0.78, 0.85, 0.78)
+	sun.light_energy = 1.65
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 100.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.light_angular_distance = 0.7
+	add_child(sun)
+
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(-1.0, 7.0, -70.0)
+	fill.light_color = Color(0.08, 0.44, 0.31)
+	fill.light_energy = 1.4
+	fill.omni_range = 26.0
+	fill.shadow_enabled = true
+	add_child(fill)
+
+
+func ground_height(x: float, z: float) -> float:
+	var hills := sin(x * 0.038 + z * 0.018) * 1.35 + cos(z * 0.047 - x * 0.012) * 0.92
+	hills += sin((x + z) * 0.022) * 0.62
+	var corridor := clampf((absf(x) - 8.0) / 15.0, 0.0, 1.0)
+	var town_flat := clampf((absf(z - 8.0) - 11.0) / 16.0, 0.0, 1.0)
+	return hills * corridor * town_flat
+
+
+func _build_terrain() -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var resolution := 148
+	var span := WORLD_HALF * 2.0
+	var step := span / float(resolution)
+	for zi in range(resolution):
+		for xi in range(resolution):
+			var x0 := -WORLD_HALF + float(xi) * step
+			var x1 := x0 + step
+			var z0 := -WORLD_HALF + float(zi) * step
+			var z1 := z0 + step
+			var a := Vector3(x0, ground_height(x0, z0), z0)
+			var b := Vector3(x1, ground_height(x1, z0), z0)
+			var c := Vector3(x1, ground_height(x1, z1), z1)
+			var d := Vector3(x0, ground_height(x0, z1), z1)
+			_push_ground_vertex(surface, a)
+			_push_ground_vertex(surface, d)
+			_push_ground_vertex(surface, b)
+			_push_ground_vertex(surface, b)
+			_push_ground_vertex(surface, d)
+			_push_ground_vertex(surface, c)
+	surface.generate_normals()
+	var terrain_mesh := surface.commit()
+	var ground := StaticBody3D.new()
+	ground.name = "MarchesOfAurelion"
+	var collision := CollisionShape3D.new()
+	collision.shape = terrain_mesh.create_trimesh_shape()
+	ground.add_child(collision)
+	add_child(ground)
+	var visuals := MeshInstance3D.new()
+	visuals.name = "Weathered grass and earth"
+	visuals.mesh = terrain_mesh
+	visuals.material_override = mat_ground
+	ground.add_child(visuals)
+
+
+func _push_ground_vertex(surface: SurfaceTool, point: Vector3) -> void:
+	var noise := sin(point.x * 0.15) * cos(point.z * 0.12)
+	var moss := sin(point.x * 0.055 + point.z * 0.041)
+	var color := Color(0.11, 0.16, 0.12).lerp(Color(0.24, 0.28, 0.18), (noise + 1.0) * 0.5)
+	color = color.lerp(Color(0.31, 0.30, 0.22), clampf((moss - 0.4) * 0.42, 0.0, 0.24))
+	surface.set_color(color)
+	surface.add_vertex(point)
+
+
+func _build_frontier() -> void:
+	_build_road()
+	_build_greyhaven()
+	_build_watch()
+	_build_shrine()
+	_build_vault()
+	_build_forest()
+	_build_stream()
+	_build_motes()
+
+
+func _build_road() -> void:
+	var road_mesh := BoxMesh.new()
+	road_mesh.size = Vector3(4.4, 0.12, 7.4)
+	for i in range(22):
+		var z := 9.0 - float(i) * 5.35
+		var x := sin(float(i) * 0.45) * 0.65
+		var road := MeshInstance3D.new()
+		road.mesh = road_mesh
+		road.material_override = mat_path
+		road.position = Vector3(x, ground_height(x, z) + 0.08, z)
+		road.rotation.y = sin(float(i) * 0.45) * 0.09
+		add_child(road)
+
+
+func _build_greyhaven() -> void:
+	var village_lantern := _point_light(Vector3(2.0, 4.5, 6.0), Color(1.0, 0.48, 0.16), 2.6, 18.0)
+	add_child(village_lantern)
+	var homes := [
+		[Vector3(-10.0, 0.0, 7.0), 1.0],
+		[Vector3(9.0, 0.0, 11.0), 0.86],
+		[Vector3(-12.0, 0.0, 23.0), 0.78],
+		[Vector3(13.0, 0.0, -1.0), 0.92],
+		[Vector3(1.0, 0.0, 23.0), 0.72]
+	]
+	for home in homes:
+		_build_house(home[0], float(home[1]))
+	_add_stone_marker("GREYHAVEN", Vector3(0.0, 0.25, 14.0), Color(0.76, 0.71, 0.54))
+
+
+func _build_house(origin: Vector3, scale_factor: float) -> void:
+	var x := origin.x
+	var z := origin.z
+	var floor_y := ground_height(x, z)
+	var body := BoxMesh.new()
+	body.size = Vector3(5.5, 3.6, 5.0) * scale_factor
+	_add_mesh(body, mat_wood, Vector3(x, floor_y + 1.7 * scale_factor, z), Vector3.ONE)
+	var roof := CylinderMesh.new()
+	roof.top_radius = 0.08
+	roof.bottom_radius = 2.9
+	roof.height = 2.5
+	roof.radial_segments = 4
+	roof.rings = 1
+	_add_mesh(roof, mat_roof, Vector3(x, floor_y + 4.45 * scale_factor, z), Vector3(1.0, scale_factor, 1.0), Vector3(0.0, PI * 0.25, 0.0))
+	var door := BoxMesh.new()
+	door.size = Vector3(0.85, 1.9, 0.18) * scale_factor
+	_add_mesh(door, mat_stone, Vector3(x, floor_y + 0.96 * scale_factor, z - 2.58 * scale_factor), Vector3.ONE)
+	var window_mat := _standard(Color(0.94, 0.49, 0.18), 0.0, 0.24)
+	window_mat.emission_enabled = true
+	window_mat.emission = Color(1.0, 0.26, 0.08)
+	window_mat.emission_energy_multiplier = 1.2
+	var window_mesh := BoxMesh.new()
+	window_mesh.size = Vector3(0.5, 0.55, 0.12) * scale_factor
+	_add_mesh(window_mesh, window_mat, Vector3(x - 1.4 * scale_factor, floor_y + 2.15 * scale_factor, z - 2.56 * scale_factor), Vector3.ONE)
+
+
+func _build_watch() -> void:
+	var x := -7.0
+	var z := -47.0
+	var h := ground_height(x, z)
+	var platform := CylinderMesh.new()
+	platform.top_radius = 4.2
+	platform.bottom_radius = 4.5
+	platform.height = 0.7
+	platform.radial_segments = 10
+	_add_mesh(platform, mat_stone, Vector3(x, h + 0.35, z), Vector3.ONE)
+	for i in range(8):
+		var angle := TAU * float(i) / 8.0
+		var post := CylinderMesh.new()
+		post.top_radius = 0.36
+		post.bottom_radius = 0.48
+		post.height = 11.0
+		post.radial_segments = 7
+		var p := Vector3(x + cos(angle) * 3.1, h + 5.3, z + sin(angle) * 3.1)
+		_add_mesh(post, mat_wood, p, Vector3.ONE)
+	var deck := BoxMesh.new()
+	deck.size = Vector3(7.2, 0.55, 7.2)
+	_add_mesh(deck, mat_wood, Vector3(x, h + 10.7, z), Vector3.ONE)
+	var top_ring := TorusMesh.new()
+	top_ring.inner_radius = 2.8
+	top_ring.outer_radius = 3.0
+	_add_mesh(top_ring, mat_rune, Vector3(x, h + 11.8, z), Vector3.ONE)
+	var beacon := _point_light(Vector3(x, h + 11.7, z), Color(0.18, 0.92, 0.62), 3.4, 30.0)
+	add_child(beacon)
+	_add_stone_marker("OLD WATCH", Vector3(x, h + 0.4, z + 5.1), Color(0.54, 0.78, 0.66))
+
+
+func _build_shrine() -> void:
+	var x := 2.0
+	var z := -75.0
+	var h := ground_height(x, z)
+	var altar := BoxMesh.new()
+	altar.size = Vector3(15.0, 0.85, 13.0)
+	_add_mesh(altar, mat_stone, Vector3(x, h + 0.35, z), Vector3.ONE)
+	var arch_mesh := BoxMesh.new()
+	arch_mesh.size = Vector3(1.2, 8.0, 1.5)
+	for side in [-1.0, 1.0]:
+		_add_mesh(arch_mesh, mat_stone, Vector3(x + side * 5.0, h + 4.5, z - 2.0), Vector3.ONE)
+	var lintel := BoxMesh.new()
+	lintel.size = Vector3(11.0, 1.6, 1.8)
+	_add_mesh(lintel, mat_stone, Vector3(x, h + 8.4, z - 2.0), Vector3.ONE)
+	var sigil := TorusMesh.new()
+	sigil.inner_radius = 2.35
+	sigil.outer_radius = 2.5
+	sigil.rings = 8
+	sigil.ring_segments = 48
+	var rune := _add_mesh(sigil, mat_rune, Vector3(x, h + 1.1, z - 2.7), Vector3.ONE)
+	rune.rotation.x = PI * 0.5
+	var core := SphereMesh.new()
+	core.radius = 0.42
+	core.height = 0.84
+	_add_mesh(core, mat_rune, Vector3(x, h + 2.0, z - 2.7), Vector3.ONE)
+	var shrine_light := _point_light(Vector3(x, h + 3.0, z - 2.7), Color(0.12, 0.87, 0.56), 2.6, 18.0)
+	add_child(shrine_light)
+	_add_stone_marker("SUNDERED SHRINE", Vector3(x, h + 0.8, z + 5.9), Color(0.58, 0.88, 0.74))
+
+
+func _build_vault() -> void:
+	var x := 0.0
+	var z := -103.0
+	var h := ground_height(x, z)
+	var arena := CylinderMesh.new()
+	arena.top_radius = 19.0
+	arena.bottom_radius = 20.0
+	arena.height = 1.3
+	arena.radial_segments = 24
+	_add_mesh(arena, mat_stone, Vector3(x, h + 0.2, z), Vector3.ONE)
+	for i in range(14):
+		var angle := TAU * float(i) / 14.0
+		var pillar := CylinderMesh.new()
+		pillar.top_radius = 0.72
+		pillar.bottom_radius = 1.0
+		pillar.height = rng.randf_range(8.0, 13.0)
+		pillar.radial_segments = 7
+		var px := x + cos(angle) * 16.5
+		var pz := z + sin(angle) * 16.5
+		_add_mesh(pillar, mat_stone, Vector3(px, h + pillar.height * 0.5, pz), Vector3.ONE)
+	var vault_ring := TorusMesh.new()
+	vault_ring.inner_radius = 5.7
+	vault_ring.outer_radius = 6.1
+	vault_ring.rings = 10
+	vault_ring.ring_segments = 64
+	var rune_ring := _add_mesh(vault_ring, mat_rune, Vector3(x, h + 0.88, z), Vector3.ONE)
+	rune_ring.rotation.x = PI * 0.5
+	_add_stone_marker("THE SUNDERING VAULT", Vector3(0.0, h + 1.0, z + 20.0), Color(0.51, 0.83, 0.73))
+
+
+func _build_forest() -> void:
+	for i in range(210):
+		var x := rng.randf_range(-94.0, 94.0)
+		var z := rng.randf_range(-98.0, 91.0)
+		if absf(x) < 7.5 and z < 23.0 and z > -115.0:
+			continue
+		if absf(x + 7.0) < 11.0 and z < -39.0 and z > -59.0:
+			continue
+		if absf(x - 2.0) < 12.0 and z < -67.0 and z > -84.0:
+			continue
+		if absf(x) < 23.0 and z < -82.0 and z > -124.0:
+			continue
+		_add_tree(x, z, rng.randf_range(0.72, 1.42))
+
+
+func _add_tree(x: float, z: float, size: float) -> void:
+	var h := ground_height(x, z)
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.17 * size
+	trunk.bottom_radius = 0.39 * size
+	trunk.height = 4.3 * size
+	trunk.radial_segments = 7
+	_add_mesh(trunk, mat_wood, Vector3(x, h + 2.1 * size, z), Vector3.ONE)
+	var canopy := SphereMesh.new()
+	canopy.radius = 1.78 * size
+	canopy.height = 3.7 * size
+	canopy.radial_segments = 9
+	canopy.rings = 6
+	var material := mat_leaf_a if rng.randf() < 0.58 else mat_leaf_b
+	for offset in [Vector3(0.0, 4.05, 0.0), Vector3(-0.92, 3.72, 0.18), Vector3(0.84, 4.12, -0.3)]:
+		var leaves := MeshInstance3D.new()
+		leaves.mesh = canopy
+		leaves.material_override = material
+		leaves.position = Vector3(x, h, z) + offset * size
+		leaves.scale = Vector3(1.0, rng.randf_range(0.82, 1.12), 1.0) * size
+		leaves.rotation.y = rng.randf_range(0.0, TAU)
+		add_child(leaves)
+
+
+func _build_stream() -> void:
+	var water_mesh := PlaneMesh.new()
+	water_mesh.size = Vector2(5.4, 42.0)
+	water_mesh.subdivide_width = 10
+	water_mesh.subdivide_depth = 64
+	var water := MeshInstance3D.new()
+	water.name = "The rain-fed stream"
+	water.mesh = water_mesh
+	water.material_override = mat_water
+	water.position = Vector3(14.2, 0.18, -24.0)
+	add_child(water)
+	var rock_mesh := SphereMesh.new()
+	rock_mesh.radius = 0.75
+	rock_mesh.height = 1.1
+	for i in range(24):
+		var z := -47.0 + float(i) * 1.95
+		var x := 11.1 + (sin(float(i) * 0.8) * 0.4)
+		var rock := MeshInstance3D.new()
+		rock.mesh = rock_mesh
+		rock.material_override = mat_stone
+		rock.position = Vector3(x, ground_height(x, z) + 0.3, z)
+		rock.scale = Vector3(rng.randf_range(0.6, 1.2), rng.randf_range(0.55, 0.95), rng.randf_range(0.6, 1.0))
+		add_child(rock)
+
+
+func _build_motes() -> void:
+	var mote_mat := _standard(Color(0.48, 0.95, 0.69), 0.0, 0.15)
+	mote_mat.emission_enabled = true
+	mote_mat.emission = Color(0.18, 1.0, 0.62)
+	mote_mat.emission_energy_multiplier = 1.4
+	var mote_mesh := SphereMesh.new()
+	mote_mesh.radius = 0.055
+	mote_mesh.height = 0.11
+	for i in range(36):
+		var mote := MeshInstance3D.new()
+		mote.mesh = mote_mesh
+		mote.material_override = mote_mat
+		mote.position = Vector3(rng.randf_range(-9.0, 13.0), rng.randf_range(0.5, 7.0), rng.randf_range(-86.0, -64.0))
+		add_child(mote)
+		map_marker_nodes.append(mote)
+
+
+func _point_light(position: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
+	var light := OmniLight3D.new()
+	light.position = position
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = reach
+	light.shadow_enabled = false
+	return light
+
+
+func _add_mesh(mesh: Mesh, material: Material, position: Vector3, size: Vector3, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = position
+	instance.scale = size
+	instance.rotation = rotation
+	add_child(instance)
+	return instance
+
+
+func _add_stone_marker(text: String, position: Vector3, color: Color) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.position = position
+	label.font_size = 44
+	label.pixel_size = 0.006
+	label.modulate = color
+	label.outline_size = 8
+	label.outline_modulate = Color(0.018, 0.035, 0.032)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.fixed_size = true
+	add_child(label)
+
+
+func _build_characters() -> void:
+	player = CharacterBody3D.new()
+	player.name = "The Wayfarer"
+	player.position = Vector3(0.0, ground_height(0.0, 6.0), 6.0)
+	player.floor_max_angle = deg_to_rad(48.0)
+	player.safe_margin = 0.035
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.38
+	capsule.height = 1.78
+	var collision := CollisionShape3D.new()
+	collision.shape = capsule
+	collision.position.y = 0.91
+	player.add_child(collision)
+	player_visual = Node3D.new()
+	player_visual.name = "Wayfarer silhouette"
+	player.add_child(player_visual)
+	_make_humanoid(player_visual, Color(0.065, 0.16, 0.17), Color(0.37, 0.48, 0.43), true)
+	player_blade = _add_child_mesh(player_visual, _blade_mesh(), mat_silver, Vector3(0.62, 1.05, -0.14), Vector3.ONE, Vector3(0.0, 0.0, -0.48))
+	var cape := BoxMesh.new()
+	cape.size = Vector3(0.66, 1.1, 0.12)
+	_add_child_mesh(player_visual, cape, mat_cloth, Vector3(0.0, 1.1, 0.31), Vector3.ONE, Vector3(0.09, 0.0, 0.0))
+	add_child(player)
+
+	var elowen := _make_npc("Elowen", Vector3(-3.3, 0.0, 2.1), Color(0.32, 0.11, 0.09), Color(0.64, 0.48, 0.29))
+	_add_name_label(elowen, "MATRIARCH ELOWEN", Color(0.91, 0.79, 0.58))
+	var mara := _make_npc("Mara", Vector3(4.4, 0.0, 10.8), Color(0.12, 0.25, 0.23), Color(0.56, 0.46, 0.3))
+	_add_name_label(mara, "MARA · MOSSFIELD", Color(0.6, 0.8, 0.7))
+	var ivo := _make_npc("Captain Ivo", Vector3(-7.0, 0.0, -48.0), Color(0.19, 0.24, 0.26), Color(0.46, 0.54, 0.52))
+	_add_name_label(ivo, "CAPTAIN IVO", Color(0.61, 0.8, 0.75))
+	var soryn := _make_npc("Soryn", Vector3(2.0, 0.0, -69.0), Color(0.12, 0.27, 0.22), Color(0.68, 0.69, 0.49))
+	_add_name_label(soryn, "SORYN · VERDANT COVENANT", Color(0.63, 0.92, 0.75))
+
+	stalker = Node3D.new()
+	stalker.name = "Briar Stalker"
+	stalker.position = Vector3(-3.5, ground_height(-3.5, -25.0), -25.0)
+	stalker.visible = false
+	_build_stalker_model(stalker)
+	add_child(stalker)
+	_add_name_label(stalker, "BRIAR STALKER", Color(0.9, 0.48, 0.4))
+
+	warden = Node3D.new()
+	warden.name = "Vault Warden"
+	warden.position = Vector3(0.0, ground_height(0.0, -103.0) + 0.75, -103.0)
+	_build_warden_model(warden)
+	add_child(warden)
+	_add_name_label(warden, "VAULT WARDEN · SSS", Color(0.56, 0.97, 0.8))
+
+	var pylon_positions := [Vector3(-9.0, 0.0, -101.0), Vector3(9.0, 0.0, -101.0), Vector3(0.0, 0.0, -115.0)]
+	for i in range(pylon_positions.size()):
+		var pylon := Node3D.new()
+		pylon.name = "Resonance Pylon %d" % (i + 1)
+		pylon.position = Vector3(pylon_positions[i].x, ground_height(pylon_positions[i].x, pylon_positions[i].z), pylon_positions[i].z)
+		var crystal := CylinderMesh.new()
+		crystal.top_radius = 0.06
+		crystal.bottom_radius = 0.7
+		crystal.height = 2.8
+		crystal.radial_segments = 5
+		_add_child_mesh(pylon, crystal, mat_rune, Vector3(0.0, 1.45, 0.0), Vector3.ONE, Vector3(0.0, PI * 0.2, PI * 0.06))
+		var base := CylinderMesh.new()
+		base.top_radius = 1.1
+		base.bottom_radius = 1.3
+		base.height = 0.42
+		base.radial_segments = 7
+		_add_child_mesh(pylon, base, mat_stone, Vector3(0.0, 0.23, 0.0))
+		var glow := _point_light(Vector3(0.0, 1.55, 0.0), Color(0.12, 0.9, 0.66), 1.4, 7.0)
+		pylon.add_child(glow)
+		pylons.append(pylon)
+		add_child(pylon)
+
+	camera = Camera3D.new()
+	camera.name = "Marches camera"
+	camera.fov = 67.0
+	camera.near = 0.08
+	camera.far = 220.0
+	camera.current = true
+	add_child(camera)
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 4.2
+	ring_mesh.outer_radius = 4.42
+	boss_ring = MeshInstance3D.new()
+	boss_ring.name = "Resonance warning"
+	boss_ring.mesh = ring_mesh
+	var warning_mat := _standard(Color(0.74, 0.13, 0.08, 0.72), 0.0, 0.3)
+	warning_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	warning_mat.emission_enabled = true
+	warning_mat.emission = Color(0.9, 0.12, 0.06)
+	warning_mat.emission_energy_multiplier = 1.5
+	boss_ring.material_override = warning_mat
+	boss_ring.visible = false
+	add_child(boss_ring)
+	boss_ring.rotation.x = PI * 0.5
+	_update_camera(1.0)
+
+
+func _make_humanoid(parent: Node3D, robe_color: Color, armor_color: Color, player_character: bool = false) -> void:
+	var robe := _standard(robe_color, 0.02, 0.82)
+	var armor := _standard(armor_color, 0.28, 0.53)
+	var skin := _standard(Color(0.58, 0.42, 0.31), 0.0, 0.82)
+	var torso := CapsuleMesh.new()
+	torso.radius = 0.39
+	torso.height = 1.2
+	_add_child_mesh(parent, torso, robe, Vector3(0.0, 1.15, 0.0))
+	var shoulders := SphereMesh.new()
+	shoulders.radius = 0.48
+	shoulders.height = 0.45
+	_add_child_mesh(parent, shoulders, armor, Vector3(0.0, 1.63, 0.0), Vector3(1.35, 0.65, 0.9))
+	var head := SphereMesh.new()
+	head.radius = 0.29
+	head.height = 0.58
+	_add_child_mesh(parent, head, skin, Vector3(0.0, 2.0, 0.0))
+	var hair := SphereMesh.new()
+	hair.radius = 0.3
+	hair.height = 0.42
+	_add_child_mesh(parent, hair, _standard(Color(0.095, 0.085, 0.07), 0.0, 0.92), Vector3(0.0, 2.2, 0.03), Vector3(1.05, 0.65, 1.05))
+	var leg := CapsuleMesh.new()
+	leg.radius = 0.16
+	leg.height = 0.76
+	for side in [-1.0, 1.0]:
+		_add_child_mesh(parent, leg, armor, Vector3(side * 0.19, 0.42, 0.0))
+		var arm := CapsuleMesh.new()
+		arm.radius = 0.13
+		arm.height = 0.78
+		_add_child_mesh(parent, arm, robe, Vector3(side * 0.49, 1.18, 0.0), Vector3.ONE, Vector3(0.0, 0.0, -side * 0.12))
+	if player_character:
+		var pauldron := SphereMesh.new()
+		pauldron.radius = 0.31
+		pauldron.height = 0.44
+		_add_child_mesh(parent, pauldron, mat_rune, Vector3(-0.43, 1.67, -0.02), Vector3(1.0, 0.75, 0.9))
+
+
+func _make_npc(name_text: String, location: Vector3, robe_color: Color, armor_color: Color) -> Node3D:
+	var npc := Node3D.new()
+	npc.name = name_text
+	npc.position = Vector3(location.x, ground_height(location.x, location.z), location.z)
+	_make_humanoid(npc, robe_color, armor_color)
+	add_child(npc)
+	return npc
+
+
+func _add_name_label(parent: Node3D, text: String, color: Color) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.position = Vector3(0.0, 2.95, 0.0)
+	label.font_size = 34
+	label.pixel_size = 0.005
+	label.modulate = color
+	label.outline_size = 8
+	label.outline_modulate = Color(0.012, 0.025, 0.026)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.fixed_size = true
+	parent.add_child(label)
+
+
+func _build_stalker_model(parent: Node3D) -> void:
+	var hide_mat := _standard(Color(0.13, 0.18, 0.17), 0.07, 0.7)
+	var dark := _standard(Color(0.035, 0.055, 0.055), 0.0, 0.85)
+	var body := SphereMesh.new()
+	body.radius = 1.0
+	body.height = 1.7
+	_add_child_mesh(parent, body, hide_mat, Vector3(0.0, 1.05, 0.0), Vector3(1.2, 0.67, 1.85))
+	var head := SphereMesh.new()
+	head.radius = 0.54
+	head.height = 0.9
+	_add_child_mesh(parent, head, hide_mat, Vector3(0.0, 1.1, -1.38), Vector3(0.95, 0.76, 1.12))
+	var muzzle := SphereMesh.new()
+	muzzle.radius = 0.32
+	muzzle.height = 0.48
+	_add_child_mesh(parent, muzzle, dark, Vector3(0.0, 0.82, -1.92), Vector3(1.0, 0.72, 1.25))
+	var eye_mat := _standard(Color(0.95, 0.27, 0.12), 0.0, 0.22)
+	eye_mat.emission_enabled = true
+	eye_mat.emission = Color(1.0, 0.1, 0.03)
+	eye_mat.emission_energy_multiplier = 1.6
+	var eye := SphereMesh.new()
+	eye.radius = 0.075
+	eye.height = 0.15
+	for side in [-1.0, 1.0]:
+		_add_child_mesh(parent, eye, eye_mat, Vector3(side * 0.32, 1.37, -1.78))
+		var leg := CapsuleMesh.new()
+		leg.radius = 0.15
+		leg.height = 1.05
+		_add_child_mesh(parent, leg, dark, Vector3(side * 0.55, 0.42, -0.66), Vector3.ONE, Vector3(0.18, 0.0, side * 0.06))
+		_add_child_mesh(parent, leg, dark, Vector3(side * 0.55, 0.42, 0.78), Vector3.ONE, Vector3(-0.18, 0.0, side * 0.06))
+	var collar := TorusMesh.new()
+	collar.inner_radius = 0.48
+	collar.outer_radius = 0.54
+	var collar_mesh := _add_child_mesh(parent, collar, mat_silver, Vector3(0.0, 1.04, -0.94))
+	collar_mesh.rotation.x = PI * 0.5
+
+
+func _build_warden_model(parent: Node3D) -> void:
+	var stone_dark := _standard(Color(0.12, 0.19, 0.19), 0.14, 0.66)
+	var stone_light := _standard(Color(0.27, 0.36, 0.33), 0.2, 0.48)
+	var core_mat := _standard(Color(0.08, 0.52, 0.4), 0.18, 0.21)
+	core_mat.emission_enabled = true
+	core_mat.emission = Color(0.06, 0.8, 0.5)
+	core_mat.emission_energy_multiplier = 2.7
+	var torso := CapsuleMesh.new()
+	torso.radius = 0.95
+	torso.height = 3.1
+	_add_child_mesh(parent, torso, stone_dark, Vector3(0.0, 3.55, 0.0), Vector3(1.35, 1.0, 0.9))
+	var chest := BoxMesh.new()
+	chest.size = Vector3(2.7, 1.25, 1.65)
+	_add_child_mesh(parent, chest, stone_light, Vector3(0.0, 3.62, -0.15), Vector3.ONE, Vector3(0.06, 0.0, 0.0))
+	var head := SphereMesh.new()
+	head.radius = 0.68
+	head.height = 1.2
+	_add_child_mesh(parent, head, stone_dark, Vector3(0.0, 5.4, -0.02), Vector3(1.2, 0.9, 0.84))
+	var core := SphereMesh.new()
+	core.radius = 0.43
+	core.height = 0.86
+	warden_glow = _add_child_mesh(parent, core, core_mat, Vector3(0.0, 3.52, -1.0))
+	var eye_mat := core_mat
+	var eye := BoxMesh.new()
+	eye.size = Vector3(0.27, 0.14, 0.12)
+	for side in [-1.0, 1.0]:
+		_add_child_mesh(parent, eye, eye_mat, Vector3(side * 0.31, 5.52, -0.63))
+		var shoulder := BoxMesh.new()
+		shoulder.size = Vector3(1.42, 1.2, 1.38)
+		_add_child_mesh(parent, shoulder, stone_light, Vector3(side * 1.48, 4.35, 0.0), Vector3.ONE, Vector3(0.0, 0.0, side * -0.1))
+		var arm := CylinderMesh.new()
+		arm.top_radius = 0.52
+		arm.bottom_radius = 0.7
+		arm.height = 2.05
+		arm.radial_segments = 8
+		_add_child_mesh(parent, arm, stone_dark, Vector3(side * 1.78, 2.85, 0.03), Vector3.ONE, Vector3(0.0, 0.0, side * -0.12))
+		var fist := SphereMesh.new()
+		fist.radius = 0.62
+		fist.height = 1.0
+		_add_child_mesh(parent, fist, stone_light, Vector3(side * 1.88, 1.72, -0.28), Vector3(1.15, 0.76, 1.05))
+		var leg := BoxMesh.new()
+		leg.size = Vector3(0.95, 1.7, 1.05)
+		_add_child_mesh(parent, leg, stone_dark, Vector3(side * 0.72, 0.76, 0.0), Vector3.ONE, Vector3(0.0, 0.0, side * 0.03))
+	for i in range(5):
+		var shard := CylinderMesh.new()
+		shard.top_radius = 0.03
+		shard.bottom_radius = 0.18
+		shard.height = 0.95
+		shard.radial_segments = 5
+		_add_child_mesh(parent, shard, stone_light, Vector3((float(i) - 2.0) * 0.38, 5.55 + rng.randf_range(-0.12, 0.18), 0.26), Vector3.ONE, Vector3(0.0, 0.0, PI * 0.5))
+	var warden_light := _point_light(Vector3(0.0, 3.5, -0.5), Color(0.12, 0.9, 0.65), 1.8, 12.0)
+	parent.add_child(warden_light)
+
+
+func _blade_mesh() -> Mesh:
+	var blade := BoxMesh.new()
+	blade.size = Vector3(0.11, 0.9, 0.08)
+	return blade
+
+
+func _add_child_mesh(parent: Node3D, mesh: Mesh, material: Material, position: Vector3, scale: Vector3 = Vector3.ONE, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = position
+	instance.scale = scale
+	instance.rotation = rotation
+	parent.add_child(instance)
+	return instance
+
+
+func _build_rain() -> void:
+	rain = CPUParticles3D.new()
+	rain.name = "Cold rain over the Western March"
+	rain.amount = 950
+	rain.lifetime = 1.25
+	rain.emitting = true
+	rain.direction = Vector3(-0.08, -1.0, 0.04)
+	rain.spread = 4.0
+	rain.gravity = Vector3(0.0, -25.0, 0.0)
+	rain.initial_velocity_min = 14.0
+	rain.initial_velocity_max = 23.0
+	rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	rain.emission_box_extents = Vector3(23.0, 10.0, 23.0)
+	rain.scale_amount_min = 0.35
+	rain.scale_amount_max = 0.75
+	rain.position = Vector3(0.0, 9.0, 6.0)
+	var drop := BoxMesh.new()
+	drop.size = Vector3(0.018, 0.56, 0.018)
+	rain.draw_pass_1 = drop
+	var rain_mat := StandardMaterial3D.new()
+	rain_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rain_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rain_mat.albedo_color = Color(0.62, 0.8, 0.84, 0.22)
+	rain_mat.emission_enabled = true
+	rain_mat.emission = Color(0.18, 0.34, 0.39)
+	rain_mat.emission_energy_multiplier = 0.22
+	drop.material = rain_mat
+	add_child(rain)
+
+
+func _build_ambience() -> void:
+	ambient_player = AudioStreamPlayer.new()
+	var generator := AudioStreamGenerator.new()
+	generator.mix_rate = 22050.0
+	generator.buffer_length = 0.45
+	ambient_player.stream = generator
+	ambient_player.volume_db = -22.0
+	add_child(ambient_player)
+	ambient_player.play()
+	audio_playback = ambient_player.get_stream_playback() as AudioStreamGeneratorPlayback
+
+
+func _setup_hotspots() -> void:
+	hotspots = [
+		{"id": "elowen", "title": "Matriarch Elowen", "pos": Vector3(-3.3, 0.0, 2.1), "stage": 0, "hint": "E · Speak with Elowen"},
+		{"id": "cart", "title": "The broken courier cart", "pos": Vector3(0.0, 0.0, -22.0), "stage": 1, "hint": "E · Search the courier cart"},
+		{"id": "ivo", "title": "Captain Ivo", "pos": Vector3(-7.0, 0.0, -48.0), "stage": 2, "hint": "E · Speak with Captain Ivo"},
+		{"id": "soryn", "title": "Soryn of the Covenant", "pos": Vector3(2.0, 0.0, -69.0), "stage": 3, "hint": "E · Speak with Soryn"},
+		{"id": "warden", "title": "The Vault Warden", "pos": Vector3(0.0, 0.0, -96.0), "stage": 4, "hint": "E · Enter the resonance circle"},
+		{"id": "mara", "title": "Mara of Mossfield", "pos": Vector3(4.4, 0.0, 10.8), "stage": 0, "hint": "E · Ask Mara about the road"}
+	]
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and story_started:
+		camera_yaw -= event.relative.x * 0.0026
+		camera_pitch = clampf(camera_pitch - event.relative.y * 0.0018, -0.48, 0.24)
+		return
+	if event is InputEventMouseButton:
+		var mouse := event as InputEventMouseButton
+		if mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT and story_started and not dialogue_open and not journal_open and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			_attack("light")
+		return
+	if not event is InputEventKey:
+		return
+	var key := event as InputEventKey
+	if not key.pressed or key.echo:
+		if key.keycode == KEY_G:
+			is_guarding = false
+		return
+	match key.keycode:
+		KEY_ESCAPE:
+			if dialogue_open:
+				_close_dialogue()
+			elif journal_open:
+				_toggle_journal()
+			else:
+				Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED)
+		KEY_TAB:
+			if story_started and not dialogue_open:
+				_toggle_journal()
+		KEY_E:
+			if story_started and not dialogue_open and not journal_open:
+				_interact()
+		KEY_SPACE:
+			if story_started and not dialogue_open and not journal_open:
+				_attack("light")
+		KEY_SHIFT:
+			if story_started and not dialogue_open and not journal_open:
+				_attack("heavy")
+		KEY_Q:
+			if story_started and not dialogue_open and not journal_open:
+				_attack("spell")
+		KEY_R:
+			if story_started and not dialogue_open and not journal_open:
+				_dodge()
+		KEY_G:
+			is_guarding = true
+		KEY_H:
+			if story_started:
+				_use_tonic()
+		KEY_F:
+			if story_started:
+				_eat_ration()
+		KEY_V:
+			if story_started:
+				_drink()
+
+
+func _process(delta: float) -> void:
+	elapsed += delta
+	message_clock = maxf(0.0, message_clock - delta)
+	hit_flash = maxf(0.0, hit_flash - delta)
+	if rain and player:
+		rain.global_position = player.global_position + Vector3(0.0, 9.0, 0.0)
+	for i in range(map_marker_nodes.size()):
+		var mote := map_marker_nodes[i]
+		if is_instance_valid(mote):
+			var phase := elapsed * 0.75 + float(i) * 1.67
+			mote.position.y += sin(phase) * delta * 0.34
+			mote.position.x += cos(phase * 0.8) * delta * 0.15
+	if warden_glow:
+		var pulse := 0.76 + sin(elapsed * (2.3 if warden_phase == 3 else 1.2)) * 0.23
+		warden_glow.scale = Vector3.ONE * pulse
+		if boss_ring and boss_ring.visible:
+			var ring_pulse := 0.88 + sin(elapsed * 6.8) * 0.13
+			boss_ring.scale = Vector3.ONE * ring_pulse
+	if story_started and message_clock <= 0.0 and hud_message:
+		hud_message.visible = false
+	if story_started:
+		hud_clock += delta
+		if hud_clock >= 0.15:
+			hud_clock = 0.0
+			_update_hud()
+		ambient_phase += delta
+		if audio_playback:
+			_feed_ambient(delta)
+
+
+func _physics_process(delta: float) -> void:
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	dodge_time = maxf(0.0, dodge_time - delta)
+	player_invulnerable = maxf(0.0, player_invulnerable - delta)
+	if not story_started or not player:
+		return
+	var input_x := float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
+	var input_z := float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
+	var raw := Vector2(input_x, input_z)
+	var forward := Vector3(sin(camera_yaw), 0.0, -cos(camera_yaw))
+	var right := Vector3(cos(camera_yaw), 0.0, sin(camera_yaw))
+	var wish := Vector3.ZERO
+	if raw.length_squared() > 0.01 and not dialogue_open and not journal_open:
+		wish = (right * raw.x + forward * -raw.y).normalized()
+	if dodge_time > 0.0:
+		player.velocity.x = dodge_direction.x * 17.5
+		player.velocity.z = dodge_direction.z * 17.5
+	else:
+		var speed := 6.2 if player_hunger < 88.0 and player_thirst < 88.0 else 4.5
+		player.velocity.x = wish.x * speed
+		player.velocity.z = wish.z * speed
+	if not player.is_on_floor():
+		player.velocity.y -= 22.0 * delta
+	else:
+		player.velocity.y = -0.6
+	player.move_and_slide()
+	if wish.length_squared() > 0.01:
+		player_visual.rotation.y = atan2(-wish.x, -wish.z)
+		player_visual.position.y = 0.035 + absf(sin(elapsed * 10.0)) * 0.035
+	else:
+		player_visual.position.y = lerpf(player_visual.position.y, 0.0, delta * 10.0)
+	if player_blade:
+		player_blade.rotation.z = lerpf(player_blade.rotation.z, -0.48, delta * 8.0)
+	_update_camera(delta)
+	player_stamina = minf(100.0, player_stamina + (4.0 if is_guarding else 15.0) * delta)
+	player_aether = minf(70.0, player_aether + 6.5 * delta)
+	player_hunger = minf(100.0, player_hunger + 0.012 * delta)
+	player_thirst = minf(100.0, player_thirst + 0.019 * delta)
+	if player_hunger > 92.0 or player_thirst > 95.0:
+		player_hp = maxf(1.0, player_hp - 0.65 * delta)
+	_tick_enemies(delta)
+	save_clock += delta
+	if save_clock > 24.0:
+		save_clock = 0.0
+		_save_game()
+
+
+func _update_camera(delta: float) -> void:
+	if not camera or not player:
+		return
+	var focus := player.global_position + Vector3(0.0, 1.22, 0.0)
+	var elevation := 4.4 + camera_pitch * 5.5
+	var desired := player.global_position + Vector3(sin(camera_yaw) * camera_distance, elevation, cos(camera_yaw) * camera_distance)
+	camera.global_position = camera.global_position.lerp(desired, 1.0 - exp(-delta * 5.5))
+	camera.look_at(focus, Vector3.UP)
+
+
+func _attack(kind: String) -> void:
+	if attack_cooldown > 0.0 or not story_started or dialogue_open or journal_open:
+		return
+	var cost := 9.0 if kind == "light" else (18.0 if kind == "heavy" else 0.0)
+	if kind == "spell":
+		if player_aether < 12.0:
+			_toast("Your Aether is too low.")
+			return
+		player_aether -= 12.0
+		attack_cooldown = 0.62
+		_cast_ember()
+		_update_hud()
+		return
+	if player_stamina < cost:
+		_toast("Too winded. Guard or wait for your breath.")
+		return
+	player_stamina -= cost
+	attack_cooldown = 0.36 if kind == "light" else 0.66
+	if player_blade:
+		player_blade.rotation.z = 0.85 if kind == "light" else 1.32
+		var tween := create_tween()
+		tween.tween_property(player_blade, "rotation:z", -0.48, 0.26 if kind == "light" else 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var damage := 14.0 if kind == "light" else 31.0
+	var nearest_distance := 999.0
+	var target_name := ""
+	for i in range(pylons.size()):
+		var pylon := pylons[i]
+		if is_instance_valid(pylon) and pylon.visible and warden_active and not warden_down:
+			var dist := _flat_distance(player.global_position, pylon.global_position)
+			if dist < nearest_distance:
+				nearest_distance = dist
+				target_name = "pylon:%d" % i
+	if stalker_active and not stalker_dead:
+		var dist := _flat_distance(player.global_position, stalker.global_position)
+		if dist < nearest_distance:
+			nearest_distance = dist
+			target_name = "stalker"
+	if warden_active and not warden_down:
+		var dist := _flat_distance(player.global_position, warden.global_position)
+		if dist < nearest_distance:
+			nearest_distance = dist
+			target_name = "warden"
+	if nearest_distance <= 5.0:
+		if target_name.begins_with("pylon:"):
+			var pylon_index := int(target_name.get_slice(":", 1))
+			_break_pylon(pylon_index)
+		elif target_name == "stalker":
+			_damage_stalker(damage)
+		elif target_name == "warden":
+			var dealt := damage
+			if pylons_left > 0:
+				dealt *= 0.24
+				_toast("The pylons veil the Warden. Break their resonance.")
+			_damage_warden(dealt, Color(0.16, 0.94, 0.67))
+	else:
+		_spawn_burst(player.global_position + Vector3(0.0, 1.15, 0.0) + player_visual.global_basis.z * -1.4, Color(0.62, 0.78, 0.7), 8)
+	_update_hud()
+
+
+func _cast_ember() -> void:
+	var origin := player.global_position + Vector3(0.0, 1.3, 0.0)
+	var forward := -player_visual.global_basis.z
+	var target := origin + forward * 12.0
+	var chosen := ""
+	var chosen_dist := 13.0
+	if stalker_active and not stalker_dead:
+		var d := _flat_distance(player.global_position, stalker.global_position)
+		if d < chosen_dist:
+			chosen = "stalker"
+			chosen_dist = d
+	if warden_active and not warden_down:
+		var d := _flat_distance(player.global_position, warden.global_position)
+		if d < chosen_dist:
+			chosen = "warden"
+			chosen_dist = d
+	for i in range(pylons.size()):
+		if pylons[i].visible and warden_active:
+			var d := _flat_distance(player.global_position, pylons[i].global_position)
+			if d < chosen_dist:
+				chosen = "pylon:%d" % i
+				chosen_dist = d
+	if chosen == "":
+		_spawn_burst(target, Color(1.0, 0.43, 0.12), 16)
+		_toast("The Ember lance fades into the rain.")
+	else:
+		var target_position: Vector3
+		if chosen == "stalker":
+			target_position = stalker.global_position + Vector3(0.0, 1.0, 0.0)
+		elif chosen == "warden":
+			target_position = warden.global_position + Vector3(0.0, 3.0, 0.0)
+		else:
+			target_position = pylons[int(chosen.get_slice(":", 1))].global_position + Vector3(0.0, 1.5, 0.0)
+		_spawn_bolt(origin, target_position, Color(1.0, 0.42, 0.11))
+		if chosen == "stalker":
+			_damage_stalker(34.0)
+		elif chosen == "warden":
+			_damage_warden(8.0 if pylons_left > 0 else 29.0, Color(1.0, 0.38, 0.1))
+		else:
+			_break_pylon(int(chosen.get_slice(":", 1)))
+	_update_hud()
+
+
+func _break_pylon(index: int) -> void:
+	if index < 0 or index >= pylons.size() or not pylons[index].visible or not warden_active:
+		return
+	pylons[index].visible = false
+	pylons_left = max(0, pylons_left - 1)
+	_spawn_burst(pylons[index].global_position + Vector3(0.0, 1.3, 0.0), Color(0.12, 0.96, 0.62), 26)
+	player_xp += 14
+	_level_up_if_ready()
+	_toast("Resonance pylon broken · %d remain" % pylons_left)
+	if pylons_left == 0:
+		_toast("The Warden's core is exposed. Strike true.")
+	_update_hud()
+
+
+func _damage_stalker(amount: float) -> void:
+	if stalker_dead:
+		return
+	stalker_health = maxf(0.0, stalker_health - amount)
+	_spawn_burst(stalker.global_position + Vector3(0.0, 1.0, 0.0), Color(0.82, 0.34, 0.2), 12)
+	if stalker_health <= 0.0:
+		stalker_dead = true
+		stalker_active = false
+		stalker.visible = false
+		player_xp += 42
+		_level_up_if_ready()
+		gold += 5
+		_toast("The Briar Stalker yields · a copper button lies beneath its collar.")
+	else:
+		_toast("Briar Stalker · %d vitality" % roundi(stalker_health))
+	_update_hud()
+
+
+func _damage_warden(amount: float, impact_color: Color) -> void:
+	if warden_down:
+		return
+	warden_health = maxf(0.0, warden_health - amount)
+	_spawn_burst(warden.global_position + Vector3(0.0, 3.4, 0.0), impact_color, 18)
+	var new_phase := 1 if warden_health > 216.0 else (2 if warden_health > 86.0 else 3)
+	if new_phase > warden_phase:
+		warden_phase = new_phase
+		enemy_cooldown = 1.2
+		_toast("The Warden enters phase %d · resonance surges." % warden_phase)
+	if warden_health <= 0.0:
+		warden_down = true
+		warden_active = false
+		boss_ring.visible = false
+		player_xp += 120
+		_level_up_if_ready()
+		gold += 40
+		_all_ending_text = "The Vault falls quiet. The being before you is no longer an enemy: it is a keeper, a prisoner, or the last ember of a power that shaped the world."
+		_toast("The Vault Warden kneels. Choose the future of the breach.")
+		_save_game()
+		_open_ending()
+	_update_hud()
+
+
+func _dodge() -> void:
+	if player_stamina < 16.0 or dodge_time > 0.0:
+		_toast("Too little stamina to roll.")
+		return
+	var raw := Vector3(float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)), 0.0, float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W)))
+	dodge_direction = (-player_visual.global_basis.z if raw.length_squared() < 0.01 else (Vector3(cos(camera_yaw), 0.0, sin(camera_yaw)) * raw.x + Vector3(sin(camera_yaw), 0.0, -cos(camera_yaw)) * -raw.z).normalized())
+	dodge_time = 0.38
+	player_invulnerable = 0.42
+	player_stamina -= 16.0
+	_spawn_burst(player.global_position + Vector3(0.0, 0.65, 0.0), Color(0.55, 0.77, 0.73), 9)
+	_update_hud()
+
+
+func _tick_enemies(delta: float) -> void:
+	if stalker_active and not stalker_dead:
+		var distance := _flat_distance(player.global_position, stalker.global_position)
+		if distance < 26.0:
+			var toward := player.global_position - stalker.global_position
+			toward.y = 0.0
+			if distance > 2.45:
+				toward = toward.normalized()
+				stalker.global_position += toward * (2.8 if distance > 8.0 else 1.45) * delta
+				stalker.global_position.y = ground_height(stalker.global_position.x, stalker.global_position.z)
+				stalker.look_at(Vector3(player.global_position.x, stalker.global_position.y + 0.1, player.global_position.z), Vector3.UP)
+			else:
+				enemy_cooldown -= delta
+				if enemy_cooldown <= 0.0:
+					_enemy_strike(13.0, "The Briar Stalker rakes across your guard.")
+					enemy_cooldown = 2.1
+	if warden_active and not warden_down:
+		var distance := _flat_distance(player.global_position, warden.global_position)
+		if distance < 39.0:
+			if distance > 4.8:
+				var toward := player.global_position - warden.global_position
+				toward.y = 0.0
+				warden.global_position += toward.normalized() * (1.25 if warden_phase < 3 else 1.7) * delta
+				warden.global_position.y = ground_height(warden.global_position.x, warden.global_position.z) + 0.75
+				warden.look_at(Vector3(player.global_position.x, warden.global_position.y + 0.75, player.global_position.z), Vector3.UP)
+			enemy_cooldown -= delta
+			if enemy_cooldown < 0.9:
+				boss_ring.visible = true
+				boss_ring.global_position = Vector3(player.global_position.x, ground_height(player.global_position.x, player.global_position.z) + 0.14, player.global_position.z)
+				boss_ring.scale = Vector3.ONE * (1.2 + sin(elapsed * 7.0) * 0.08)
+			if enemy_cooldown <= 0.0:
+				if distance < (7.0 if warden_phase == 3 else 5.6):
+					var damage := 21.0 if warden_phase < 3 else 31.0
+					_enemy_strike(damage, "The Warden's resonance crashes down.")
+					_spawn_burst(player.global_position + Vector3(0.0, 0.5, 0.0), Color(0.3, 0.95, 0.72), 18)
+				else:
+					_toast("The resonance wave breaks against empty air.")
+				boss_ring.visible = false
+				enemy_cooldown = 3.4 if warden_phase < 3 else 2.65
+		else:
+			boss_ring.visible = false
+
+
+func _enemy_strike(damage: float, message: String) -> void:
+	if dodge_time > 0.0 or player_invulnerable > 0.0:
+		_toast("You slip through the strike. The enemy is open.")
+		player_stamina = minf(100.0, player_stamina + 8.0)
+		return
+	var actual := damage * (0.28 if is_guarding else 1.0)
+	player_hp = maxf(1.0, player_hp - actual)
+	player_invulnerable = 0.55
+	_toast(message if not is_guarding else "Your guard turns the blow aside.")
+	if player_hp <= 1.1:
+		player.global_position = Vector3(0.0, ground_height(0.0, 6.0), 6.0)
+		player_hp = 47.0
+		player_stamina = 100.0
+		_toast("You retreat to Greyhaven. The March gives you one more chance.")
+	_update_hud()
+
+
+func _use_tonic() -> void:
+	if tonics <= 0:
+		_toast("Your field tonic pouch is empty.")
+		return
+	if player_hp >= 98.0:
+		_toast("Your vitality is already steady.")
+		return
+	tonics -= 1
+	player_hp = minf(100.0, player_hp + 42.0)
+	_spawn_burst(player.global_position + Vector3(0.0, 1.0, 0.0), Color(0.35, 0.95, 0.54), 20)
+	_toast("Field tonic · vitality restored.")
+	_update_hud()
+	_save_game()
+
+
+func _eat_ration() -> void:
+	if rations <= 0:
+		_toast("No trail rations remain.")
+		return
+	rations -= 1
+	player_hunger = maxf(0.0, player_hunger - 40.0)
+	player_stamina = minf(100.0, player_stamina + 22.0)
+	_toast("Trail ration · hunger eased.")
+	_update_hud()
+
+
+func _drink() -> void:
+	player_thirst = maxf(0.0, player_thirst - 38.0)
+	player_aether = minf(70.0, player_aether + 9.0)
+	_toast("Rainwater · thirst eased.")
+	_update_hud()
+
+
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	var delta := a - b
+	delta.y = 0.0
+	return delta.length()
+
+
+func _spawn_burst(at: Vector3, color: Color, amount: int) -> void:
+	var particles := CPUParticles3D.new()
+	particles.position = at
+	particles.one_shot = true
+	particles.emitting = true
+	particles.amount = amount
+	particles.lifetime = 0.65
+	particles.direction = Vector3(0.0, 1.0, 0.0)
+	particles.spread = 180.0
+	particles.gravity = Vector3(0.0, -5.0, 0.0)
+	particles.initial_velocity_min = 1.5
+	particles.initial_velocity_max = 5.0
+	particles.scale_amount_min = 0.14
+	particles.scale_amount_max = 0.42
+	var sparkle := SphereMesh.new()
+	sparkle.radius = 0.09
+	sparkle.height = 0.18
+	var sparkle_mat := _standard(color, 0.0, 0.2)
+	sparkle_mat.emission_enabled = true
+	sparkle_mat.emission = color
+	sparkle_mat.emission_energy_multiplier = 1.8
+	sparkle.material = sparkle_mat
+	particles.draw_pass_1 = sparkle
+	add_child(particles)
+	get_tree().create_timer(1.2).timeout.connect(func():
+		if is_instance_valid(particles):
+			particles.queue_free()
+	)
+
+
+func _spawn_bolt(from: Vector3, to: Vector3, color: Color) -> void:
+	var bolt := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.21
+	sphere.height = 0.42
+	bolt.mesh = sphere
+	var material := _standard(color, 0.0, 0.15)
+	material.emission_enabled = true
+	material.emission = color
+	material.emission_energy_multiplier = 3.5
+	bolt.material_override = material
+	bolt.position = from
+	add_child(bolt)
+	var travel := create_tween()
+	travel.tween_property(bolt, "global_position", to, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	travel.tween_callback(func():
+		_spawn_burst(to, color, 15)
+		if is_instance_valid(bolt):
+			bolt.queue_free()
+	)
+
+
+func _feed_ambient(delta: float) -> void:
+	if not audio_playback:
+		return
+	var frames := int(22050.0 * delta)
+	for i in range(frames):
+		ambient_phase += TAU * 55.0 / 22050.0
+		var chord := sin(ambient_phase) * 0.034 + sin(ambient_phase * 1.498) * 0.018 + sin(ambient_phase * 2.01) * 0.008
+		var wind := sin(ambient_phase * 0.031 + elapsed * 0.2) * 0.012
+		audio_playback.push_frame(Vector2(chord + wind, chord * 0.97 + wind * 0.92))
+
+
+func _build_ui() -> void:
+	ui_layer = CanvasLayer.new()
+	ui_layer.layer = 5
+	add_child(ui_layer)
+	var root := Control.new()
+	root.name = "Frontier interface"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_layer.add_child(root)
+
+	var objective_card := PanelContainer.new()
+	objective_card.position = Vector2(28.0, 25.0)
+	objective_card.size = Vector2(430.0, 122.0)
+	objective_card.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.037, 0.043, 0.86), Color(0.30, 0.52, 0.46, 0.48)))
+	objective_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(objective_card)
+	var objective_box := VBoxContainer.new()
+	objective_box.add_theme_constant_override("separation", 3)
+	objective_card.add_child(objective_box)
+	objective_kicker = _label(objective_box, "ACT I  ·  THE WESTERN MARCH", 13, Color(0.43, 0.78, 0.68))
+	hud_objective = _label(objective_box, "A light burns below Briarwood.", 20, Color(0.92, 0.91, 0.81))
+	hud_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hud_objective.custom_minimum_size.y = 62.0
+
+	var region := _label(root, "AURELION     /     WESTERN MARCH", 13, Color(0.74, 0.81, 0.76))
+	region.anchor_left = 1.0
+	region.anchor_right = 1.0
+	region.offset_left = -370.0
+	region.offset_right = -28.0
+	region.offset_top = 33.0
+	region.offset_bottom = 56.0
+	region.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	region.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.8))
+	region.add_theme_constant_override("shadow_offset_x", 1)
+	region.add_theme_constant_override("shadow_offset_y", 2)
+
+	var status_card := PanelContainer.new()
+	status_card.position = Vector2(28.0, 698.0)
+	status_card.size = Vector2(385.0, 170.0)
+	status_card.add_theme_stylebox_override("panel", _panel_style(Color(0.018, 0.035, 0.041, 0.88), Color(0.25, 0.43, 0.39, 0.38)))
+	status_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(status_card)
+	var status := VBoxContainer.new()
+	status.add_theme_constant_override("separation", 4)
+	status_card.add_child(status)
+	var hp_row := HBoxContainer.new()
+	status.add_child(hp_row)
+	health_label = _label(hp_row, "VITALITY  100", 12, Color(0.9, 0.77, 0.69))
+	hp_row.add_child(_spacer())
+	hud_health = _bar(status, Color(0.76, 0.2, 0.17))
+	var st_row := HBoxContainer.new()
+	status.add_child(st_row)
+	stamina_label = _label(st_row, "STAMINA  100", 12, Color(0.76, 0.83, 0.67))
+	st_row.add_child(_spacer())
+	hud_stamina = _bar(status, Color(0.57, 0.72, 0.37))
+	var mp_row := HBoxContainer.new()
+	status.add_child(mp_row)
+	aether_label = _label(mp_row, "AETHER  70", 12, Color(0.62, 0.81, 0.82))
+	mp_row.add_child(_spacer())
+	hud_aether = _bar(status, Color(0.14, 0.64, 0.68))
+	var needs := _label(status, "HUNGER  12     ·     THIRST  16     ·     TONICS  2", 11, Color(0.67, 0.74, 0.7))
+	needs.name = "Survival readout"
+
+	var center_dot := Label.new()
+	center_dot.text = "·"
+	center_dot.add_theme_font_size_override("font_size", 30)
+	center_dot.add_theme_color_override("font_color", Color(0.85, 0.94, 0.83, 0.82))
+	center_dot.anchor_left = 0.5
+	center_dot.anchor_right = 0.5
+	center_dot.anchor_top = 0.5
+	center_dot.anchor_bottom = 0.5
+	center_dot.offset_left = -8.0
+	center_dot.offset_right = 8.0
+	center_dot.offset_top = -15.0
+	center_dot.offset_bottom = 15.0
+	center_dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	center_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(center_dot)
+
+	hud_hint = _label(root, "", 15, Color(0.93, 0.9, 0.77))
+	hud_hint.anchor_left = 0.5
+	hud_hint.anchor_right = 0.5
+	hud_hint.anchor_top = 1.0
+	hud_hint.anchor_bottom = 1.0
+	hud_hint.offset_left = -290.0
+	hud_hint.offset_right = 290.0
+	hud_hint.offset_top = -91.0
+	hud_hint.offset_bottom = -62.0
+	hud_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_hint.visible = false
+	hud_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	hud_message = _label(root, "", 17, Color(0.92, 0.88, 0.71))
+	hud_message.anchor_left = 0.5
+	hud_message.anchor_right = 0.5
+	hud_message.offset_left = -440.0
+	hud_message.offset_right = 440.0
+	hud_message.offset_top = 166.0
+	hud_message.offset_bottom = 204.0
+	hud_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_message.visible = false
+	hud_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	hud_boss_name = _label(root, "THE VAULT WARDEN", 12, Color(0.63, 0.91, 0.79))
+	hud_boss_name.anchor_left = 0.5
+	hud_boss_name.anchor_right = 0.5
+	hud_boss_name.offset_left = -200.0
+	hud_boss_name.offset_right = 200.0
+	hud_boss_name.offset_top = 28.0
+	hud_boss_name.offset_bottom = 49.0
+	hud_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_boss_name.visible = false
+	hud_boss_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_boss = _bar(root, Color(0.18, 0.69, 0.49))
+	hud_boss.anchor_left = 0.5
+	hud_boss.anchor_right = 0.5
+	hud_boss.offset_left = -210.0
+	hud_boss.offset_right = 210.0
+	hud_boss.offset_top = 53.0
+	hud_boss.offset_bottom = 63.0
+	hud_boss.visible = false
+	hud_boss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var controls := _label(root, "WASD MOVE     SPACE STRIKE     SHIFT HEAVY     Q EMBER     R DODGE     G GUARD     E SPEAK", 11, Color(0.68, 0.77, 0.72, 0.82))
+	controls.anchor_left = 1.0
+	controls.anchor_right = 1.0
+	controls.anchor_top = 1.0
+	controls.anchor_bottom = 1.0
+	controls.offset_left = -620.0
+	controls.offset_right = -26.0
+	controls.offset_top = -42.0
+	controls.offset_bottom = -18.0
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	dialogue_panel = PanelContainer.new()
+	dialogue_panel.anchor_left = 0.5
+	dialogue_panel.anchor_right = 0.5
+	dialogue_panel.anchor_top = 1.0
+	dialogue_panel.anchor_bottom = 1.0
+	dialogue_panel.offset_left = -370.0
+	dialogue_panel.offset_right = 370.0
+	dialogue_panel.offset_top = -322.0
+	dialogue_panel.offset_bottom = -24.0
+	dialogue_panel.custom_minimum_size = Vector2(740.0, 290.0)
+	dialogue_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.014, 0.029, 0.034, 0.97), Color(0.37, 0.62, 0.51, 0.68)))
+	dialogue_panel.visible = false
+	dialogue_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(dialogue_panel)
+	var dialog_box := VBoxContainer.new()
+	dialog_box.add_theme_constant_override("separation", 8)
+	dialogue_panel.add_child(dialog_box)
+	dialog_title = _label(dialog_box, "", 19, Color(0.67, 0.9, 0.76))
+	dialog_body = RichTextLabel.new()
+	dialog_body.bbcode_enabled = true
+	dialog_body.fit_content = true
+	dialog_body.scroll_active = false
+	dialog_body.custom_minimum_size.y = 68.0
+	dialog_body.add_theme_font_size_override("normal_font_size", 15)
+	dialog_body.add_theme_color_override("default_color", Color(0.89, 0.9, 0.82))
+	dialog_box.add_child(dialog_body)
+	dialogue_choices = VBoxContainer.new()
+	dialogue_choices.add_theme_constant_override("separation", 5)
+	dialog_box.add_child(dialogue_choices)
+
+	journal_panel = PanelContainer.new()
+	journal_panel.anchor_left = 0.5
+	journal_panel.anchor_right = 0.5
+	journal_panel.anchor_top = 0.5
+	journal_panel.anchor_bottom = 0.5
+	journal_panel.offset_left = -290.0
+	journal_panel.offset_right = 290.0
+	journal_panel.offset_top = -260.0
+	journal_panel.offset_bottom = 260.0
+	journal_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.015, 0.03, 0.034, 0.97), Color(0.34, 0.56, 0.48, 0.7)))
+	journal_panel.visible = false
+	journal_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(journal_panel)
+	var journal_box := VBoxContainer.new()
+	journal_box.add_theme_constant_override("separation", 12)
+	journal_panel.add_child(journal_box)
+	_label(journal_box, "FIELD JOURNAL  ·  THE WESTERN MARCH", 15, Color(0.57, 0.85, 0.7))
+	var journal_text := RichTextLabel.new()
+	journal_text.name = "Journal text"
+	journal_text.bbcode_enabled = true
+	journal_text.fit_content = true
+	journal_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	journal_text.add_theme_font_size_override("normal_font_size", 15)
+	journal_text.add_theme_color_override("default_color", Color(0.88, 0.89, 0.81))
+	journal_box.add_child(journal_text)
+	var close_journal := _button("Close journal  ·  Tab", true)
+	close_journal.pressed.connect(_toggle_journal)
+	journal_box.add_child(close_journal)
+
+	title_panel = Control.new()
+	title_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(title_panel)
+	var veil := ColorRect.new()
+	veil.color = Color(0.005, 0.012, 0.017, 0.72)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	title_panel.add_child(veil)
+	var title_box := PanelContainer.new()
+	title_box.anchor_left = 0.075
+	title_box.anchor_right = 0.63
+	title_box.anchor_top = 0.14
+	title_box.anchor_bottom = 0.85
+	title_box.add_theme_stylebox_override("panel", _panel_style(Color(0.014, 0.033, 0.037, 0.94), Color(0.38, 0.67, 0.55, 0.68)))
+	title_panel.add_child(title_box)
+	var title_content := VBoxContainer.new()
+	title_content.add_theme_constant_override("separation", 11)
+	title_box.add_child(title_content)
+	_label(title_content, "A E T H E R I A     /     A U R E L I O N", 14, Color(0.52, 0.82, 0.71))
+	var game_title := _label(title_content, "FANTASY:\nTHE AGE OF THE UNBOUND", 37, Color(0.95, 0.92, 0.8))
+	game_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var game_subtitle := _label(title_content, "THE FIRST FRONTIER", 17, Color(0.58, 0.89, 0.72))
+	game_subtitle.add_theme_color_override("font_color", Color(0.58, 0.89, 0.72))
+	_label(title_content, "A story can begin with a missing child. This one begins with the voice that called her into the rain.", 16, Color(0.8, 0.85, 0.79)).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var divider := HSeparator.new()
+	divider.add_theme_color_override("separator_color", Color(0.38, 0.62, 0.52, 0.6))
+	title_content.add_child(divider)
+	_label(title_content, "AURELION'S WESTERN MARCH IS QUIET. TOO QUIET.", 12, Color(0.65, 0.79, 0.7))
+	_label(title_content, "Three wagons vanished. A green light burns below Briarwood. Somewhere under the roots, a dead man's voice is speaking through a child's mouth.", 15, Color(0.87, 0.88, 0.8)).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(title_content, "Explore · survive · choose what deserves to remain free.", 14, Color(0.62, 0.79, 0.68))
+	var start_button := _button("BEGIN THE FIRST FRONTIER", true)
+	start_button.pressed.connect(_start_new_game)
+	title_content.add_child(start_button)
+	var continue_button := _button("CONTINUE JOURNEY", false)
+	continue_button.name = "Continue button"
+	continue_button.visible = FileAccess.file_exists(SAVE_PATH)
+	continue_button.pressed.connect(_continue_game)
+	title_content.add_child(continue_button)
+	var title_foot := _label(title_content, "MOUSE LOOK · WASD MOVE · TAB FIELD JOURNAL", 11, Color(0.5, 0.64, 0.59))
+	title_foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _label(parent: Node, text: String, size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+
+func _spacer() -> Control:
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return spacer
+
+
+func _bar(parent: Node, fill_color: Color) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(320.0, 10.0)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.show_percentage = false
+	bar.max_value = 100.0
+	bar.value = 100.0
+	bar.add_theme_stylebox_override("background", _panel_style(Color(0.055, 0.08, 0.078, 0.94), Color(0.22, 0.31, 0.29, 0.4)))
+	var fill := _panel_style(fill_color, fill_color.lightened(0.12))
+	bar.add_theme_stylebox_override("fill", fill)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(bar)
+	return bar
+
+
+func _button(text: String, primary: bool) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(0.0, 43.0 if primary else 34.0)
+	button.add_theme_font_size_override("font_size", 14 if primary else 12)
+	button.add_theme_color_override("font_color", Color(0.93, 0.93, 0.83))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 0.98, 0.84))
+	button.add_theme_stylebox_override("normal", _panel_style(Color(0.08, 0.22, 0.19, 0.96) if primary else Color(0.035, 0.08, 0.08, 0.96), Color(0.37, 0.69, 0.55, 0.75)))
+	button.add_theme_stylebox_override("hover", _panel_style(Color(0.12, 0.31, 0.25, 0.99), Color(0.58, 0.85, 0.65, 0.95)))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color(0.04, 0.13, 0.12, 1.0), Color(0.45, 0.76, 0.58, 0.9)))
+	button.focus_mode = Control.FOCUS_NONE
+	return button
+
+
+func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.border_width_left = 1
+	style.border_width_right = 1
+	style.border_width_top = 1
+	style.border_width_bottom = 1
+	style.corner_radius_top_left = 5
+	style.corner_radius_top_right = 5
+	style.corner_radius_bottom_left = 5
+	style.corner_radius_bottom_right = 5
+	style.content_margin_left = 16.0
+	style.content_margin_right = 16.0
+	style.content_margin_top = 12.0
+	style.content_margin_bottom = 12.0
+	return style
+
+
+func _start_new_game() -> void:
+	story_stage = 0
+	player_hp = 100.0
+	player_stamina = 100.0
+	player_aether = 70.0
+	player_hunger = 12.0
+	player_thirst = 16.0
+	player_xp = 0
+	gold = 8
+	tonics = 2
+	rations = 3
+	level = 1
+	promised_child = false
+	elowen_truth = false
+	warned_greyhaven = false
+	covenant_pact = false
+	has_signal_lens = false
+	stalker_active = false
+	stalker_dead = false
+	stalker_health = 82.0
+	warden_active = false
+	warden_health = 360.0
+	warden_phase = 1
+	warden_down = false
+	warden_bound = false
+	pylons_left = 3
+	active_divinity = ""
+	player.global_position = Vector3(0.0, ground_height(0.0, 6.0), 6.0)
+	stalker.visible = false
+	warden.visible = true
+	for pylon in pylons:
+		pylon.visible = true
+	title_panel.hide()
+	story_started = true
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	_toast("The rain begins at Greyhaven.")
+	_save_game()
+	_open_dialogue("MATRIARCH ELOWEN", "Three supply wagons have vanished between Mossfield and the old watch. Last night, a green light burned under Briarwood. This morning, a child's voice came out of it. Find the cart. Find who is speaking—and bring the child home if you can.", [
+		{"text": "“I will bring the child home.”  ·  Promise the living", "action": Callable(self, "_begin_promise")},
+		{"text": "“What are you afraid I will learn?”  ·  Press for the truth", "action": Callable(self, "_begin_truth")}
+	])
+
+
+func _continue_game() -> void:
+	title_panel.hide()
+	story_started = true
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	_toast("The March remembers you.")
+	_update_hud()
+
+
+func _begin_promise() -> void:
+	promised_child = true
+	story_stage = 1
+	_start_stalker()
+	_toast("Quest added · A Road Gone Quiet")
+	_save_game()
+
+
+func _begin_truth() -> void:
+	elowen_truth = true
+	story_stage = 1
+	_start_stalker()
+	_toast("Elowen admits the missing wagons carried a sealed lens.")
+	_save_game()
+
+
+func _start_stalker() -> void:
+	stalker_active = true
+	stalker.visible = true
+	enemy_cooldown = 1.25
+	_update_hud()
+
+
+func _interact() -> void:
+	if not player:
+		return
+	var best: Dictionary = {}
+	var best_dist := 5.0
+	for hotspot in hotspots:
+		var id: String = hotspot["id"]
+		var stage_ok := int(hotspot["stage"]) == story_stage
+		if id == "mara":
+			stage_ok = story_stage <= 1
+		if id == "cart":
+			stage_ok = story_stage == 1
+		if id == "warden":
+			stage_ok = story_stage == 4
+		if not stage_ok:
+			continue
+		var dist := _flat_distance(player.global_position, hotspot["pos"])
+		if dist < best_dist:
+			best_dist = dist
+			best = hotspot
+	if not best.is_empty():
+		match String(best["id"]):
+			"elowen":
+				_open_dialogue("MATRIARCH ELOWEN", "She keeps one hand on the town's old beacon key. “If the lens is still alive, it will lead you to the voice. If it isn't, then something below the roots has learned to imitate the dead.”", [
+					{"text": "Ask what was inside the wagons.", "action": Callable(self, "_begin_truth")},
+					{"text": "Leave for the broken cart.", "action": Callable(self, "_begin_promise")}
+				])
+			"cart":
+				_on_cart()
+			"ivo":
+				_on_ivo()
+			"soryn":
+				_on_soryn()
+			"warden":
+				_on_warden()
+			"mara":
+				_open_dialogue("MARA · MOSSFIELD", "“The courier turned at the split oak. I heard him ask the rain for directions. The rain answered in his brother's voice.” She draws a safe route in charcoal on your map.", [
+					{"text": "Mark the split oak and continue.", "action": Callable(self, "_mark_mossfield")}
+				])
+		return
+	if story_stage == 4 and warden_active:
+		for i in range(pylons.size()):
+			if pylons[i].visible and _flat_distance(player.global_position, pylons[i].global_position) < 4.8:
+				_break_pylon(i)
+				return
+	if _flat_distance(player.global_position, Vector3(14.2, player.global_position.y, -24.0)) < 7.0:
+		_drink()
+		return
+	_toast("Nothing answers here. Follow the pale green markers.")
+
+
+func _mark_mossfield() -> void:
+	gold += 3
+	_toast("Mossfield marked on your journal · 3 crowns received.")
+	_save_game()
+
+
+func _on_cart() -> void:
+	var detail := "The traces were cut, not torn. Under the driver's seat, a red mitten rests beside a glass signal lens. Something has wrapped a silver thread around the cart's axle."
+	if stalker_dead:
+		detail += " The copper button beneath the Stalker's collar matches the mitten's clasp."
+	elif stalker_active:
+		detail += " In the trees, a lean shape watches the light in your hands."
+	_open_dialogue("THE BROKEN COURIER CART", detail, [
+		{"text": "Take the lens. Follow the voice toward Old Watch.", "action": Callable(self, "_take_lens")},
+		{"text": "Study the mitten and promise to find the child.", "action": Callable(self, "_take_lens_child")}
+	])
+
+
+func _take_lens() -> void:
+	has_signal_lens = true
+	story_stage = 2
+	player_xp += 20
+	rations += 1
+	_toast("The signal lens points east · Old Watch is awake.")
+	_save_game()
+
+
+func _take_lens_child() -> void:
+	promised_child = true
+	_take_lens()
+	_open_dialogue("A CHILD'S MITTEN", "A little warmth remains in the wool. The lens answers it with a thin green pulse. On the inside of the cuff, someone stitched the name “Nera.”")
+
+
+func _on_ivo() -> void:
+	var lens_line := "The lens is warm in Ivo's hands. “My brother died before this tower was built. Yet the voice in that glass is his. The old shrine can answer it—but Greyhaven should be warned first.”"
+	_open_dialogue("CAPTAIN IVO · THE LAST WATCH", lens_line, [
+		{"text": "Aim the lens at the shrine. The voice is a lure.", "action": Callable(self, "_point_lens_to_shrine")},
+		{"text": "Aim it toward Greyhaven. Warn the living.", "action": Callable(self, "_warn_greyhaven")}
+	])
+
+
+func _point_lens_to_shrine() -> void:
+	warned_greyhaven = false
+	story_stage = 3
+	player_xp += 18
+	_toast("The beam finds a door among the shrine roots.")
+	_save_game()
+
+
+func _warn_greyhaven() -> void:
+	warned_greyhaven = true
+	story_stage = 3
+	gold += 12
+	player_xp += 18
+	_toast("Families leave Greyhaven before the storm arrives.")
+	_save_game()
+
+
+func _on_soryn() -> void:
+	_open_dialogue("SORYN · KEEPER OF THE GREEN THRESHOLD", "Pale roots wind around the old stairs. “Our order called the Warden a monster because we needed a name for fear. It has held the breach shut since my grandmother's grandmother.”", [
+		{"text": "Make a covenant. Keep the breach closed together.", "action": Callable(self, "_make_pact")},
+		{"text": "Take a warding mark. Enter the vault alone.", "action": Callable(self, "_take_ward")}
+	])
+
+
+func _make_pact() -> void:
+	covenant_pact = true
+	_begin_vault()
+	_toast("Covenant made · no chains between you.")
+
+
+func _take_ward() -> void:
+	covenant_pact = false
+	_begin_vault()
+	_toast("Soryn gives you a warding mark and steps aside.")
+
+
+func _begin_vault() -> void:
+	story_stage = 4
+	warden_active = true
+	warden.visible = true
+	warden_health = 360.0
+	warden_phase = 1
+	warden_down = false
+	pylons_left = 3
+	for pylon in pylons:
+		pylon.visible = true
+	enemy_cooldown = 3.8
+	_update_hud()
+	_save_game()
+
+
+func _on_warden() -> void:
+	if warden_down:
+		_open_ending()
+		return
+	_open_dialogue("THE VAULT WARDEN", "The machine of stone turns its face toward you. Its three green pylons begin to sing. A voice arrives through the rain: “You came to kill the door because no one told you it was afraid.”", [
+		{"text": "Break the pylons. Expose the Warden's heart.", "action": Callable(self, "_wake_warden")},
+		{"text": "“I will hear you when the fighting is done.”", "action": Callable(self, "_wake_warden")}
+	])
+
+
+func _wake_warden() -> void:
+	warden_active = true
+	enemy_cooldown = 3.0
+	_toast("Vault Warden · phase I · break the three rune pylons.")
+
+
+func _open_ending() -> void:
+	var story := "The Warden's shell is broken. Beneath it waits a single ember of Divinity and the mind that kept the breach closed. Your promise, your warning, and the covenant with Soryn still matter."
+	_open_dialogue("THE EMBER WAITS", story, [
+		{"text": "Seal the shard. Leave the Warden to guard by choice.", "action": Callable(self, "_ending_seal")},
+		{"text": "Claim the Ember Authority as your sole Divinity.", "action": Callable(self, "_ending_divinity")},
+		{"text": "Ask the Warden to bind itself to your sigil—by consent.", "action": Callable(self, "_ending_binding")}
+	])
+
+
+func _ending_seal() -> void:
+	active_divinity = ""
+	_finish_ending("THE FRONTIER HOLDS", "With Soryn beside you, the shard sinks into its stone cradle. The Warden wakes as the breach closes—not as your servant, but as its chosen keeper. Green fire returns to Old Watch. Weeks later, a little girl comes home carrying a red mitten.")
+
+
+func _ending_divinity() -> void:
+	active_divinity = "Ember Authority"
+	_finish_ending("A LIGHT THAT ANSWERS", "You draw the ember into yourself. The vault closes, but a new heat answers your pulse. Across Aetheria, six distant lights stir in reply. The Age of Unbinding has found a new name to remember.")
+
+
+func _ending_binding() -> void:
+	if covenant_pact:
+		warden_bound = true
+		_finish_ending("AN OATH WITHOUT CHAINS", "The Warden enters your sigil by choice. Its voice will travel with you, but it is not yours to command. “I have kept one door for an age. Now, perhaps, I can learn what lies beyond.”")
+	else:
+		_open_dialogue("THE WARDEN REFUSES", "“I will not exchange one prison for another.” The Warden remains free. Soryn's covenant could have changed this answer, but the choice is still yours.", [
+			{"text": "Honor its refusal. Seal the breach together.", "action": Callable(self, "_ending_seal")},
+			{"text": "Take the ember for yourself.", "action": Callable(self, "_ending_divinity")}
+		])
+
+
+func _finish_ending(title: String, ending: String) -> void:
+	story_stage = 5
+	warden_active = false
+	_all_ending_text = ending
+	_toast(title)
+	_save_game()
+	_open_dialogue(title, ending, [
+		{"text": "Return to the Western March. The story is yours to continue.", "action": Callable(self, "_return_to_march")}
+	])
+
+
+func _return_to_march() -> void:
+	if warden_down:
+		warden.visible = false
+	player_hp = 100.0
+	player.global_position = Vector3(0.0, ground_height(0.0, 6.0), 6.0)
+	_update_hud()
+	_save_game()
+	_toast("The first chapter is complete · the March remains open.")
+
+
+func _open_dialogue(title: String, body: String, options: Array = []) -> void:
+	if not dialogue_panel:
+		return
+	old_mouse_mode = Input.mouse_mode
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	dialog_title.text = title
+	dialog_body.text = body
+	for child in dialogue_choices.get_children():
+		child.queue_free()
+	for option in options:
+		var button := _button(String(option["text"]), false)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.pressed.connect(func():
+			_close_dialogue()
+			var action: Callable = option.get("action", Callable())
+			if action.is_valid():
+				action.call()
+		)
+		dialogue_choices.add_child(button)
+	dialogue_panel.show()
+	dialogue_open = true
+
+
+func _close_dialogue() -> void:
+	if dialogue_panel:
+		dialogue_panel.hide()
+	dialogue_open = false
+	if story_started and old_mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+
+func _toggle_journal() -> void:
+	if not journal_panel:
+		return
+	journal_open = not journal_open
+	journal_panel.visible = journal_open
+	if journal_open:
+		var journal_text := journal_panel.find_child("Journal text", true, false) as RichTextLabel
+		journal_text.text = _journal_copy()
+		old_mouse_mode = Input.mouse_mode
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	elif story_started and old_mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+
+func _journal_copy() -> String:
+	var chapter := "A ROAD GONE QUIET"
+	var objective := "Speak with Elowen. The courier road has fallen silent."
+	if story_stage == 1:
+		chapter = "TRACKS BENEATH THE FERNS"
+		objective = "Search the broken cart. Find the signal lens and the missing child's trail."
+	elif story_stage == 2:
+		chapter = "THE WATCH STILL LISTENS"
+		objective = "Bring the lens to Captain Ivo at Old Watch. Choose who to warn."
+	elif story_stage == 3:
+		chapter = "A SHARD IN THE ROOT"
+		objective = "Reach Soryn at the Sundered Shrine. The keeper may be more than a monster."
+	elif story_stage == 4:
+		chapter = "THE VAULT REMEMBERS"
+		objective = "Break the three resonance pylons. The Warden's core is veiled until they fall."
+	elif story_stage >= 5:
+		chapter = "WHAT THE MARCH REMEMBERS"
+		objective = "The vault has a keeper, the ember has an heir, or an old mind travels in your sigil."
+	var choices := ""
+	choices += "\n\n[b]Elowen:[/b] " + ("You promised to bring Nera home." if promised_child else ("You asked what she was hiding." if elowen_truth else "The road's silence is still unanswered."))
+	choices += "\n[b]Old Watch:[/b] " + ("Greyhaven was warned before the shrine." if warned_greyhaven else ("The beam was aimed at the shrine." if story_stage >= 3 else "The lens has not reached Ivo."))
+	choices += "\n[b]Verdant Covenant:[/b] " + ("You made an oath with Soryn." if covenant_pact else ("You took Soryn's warding mark." if story_stage >= 4 else "The keeper's offer waits at the shrine."))
+	choices += "\n[b]The Warden:[/b] " + (("Bound by consent." if warden_bound else ("Ember Authority · sole active Divinity." if active_divinity != "" else ("Free to guard the breach." if story_stage >= 5 else "Its voice waits beyond the vault."))))
+	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n[b]Pack:[/b] " + str(rations) + " trail rations · " + str(tonics) + " field tonics · " + str(gold) + " crowns · " + str(level) + " discipline rank"
+
+
+func _update_hud() -> void:
+	if not hud_objective or not player:
+		return
+	var objective := "Speak with Elowen. Three wagons vanished on the courier road."
+	var kicker := "ACT I  ·  THE WESTERN MARCH"
+	match story_stage:
+		1:
+			objective = "Search the broken cart. The Briar Stalker is hunting near the road."
+		2:
+			objective = "Follow the signal lens to Old Watch. Ivo knows the voice."
+		3:
+			objective = "Reach the Sundered Shrine. The keeper is waiting among the roots."
+		4:
+			objective = "Break %d rune pylons. Expose the Vault Warden's core." % pylons_left
+			kicker = "ACT I  ·  THE VAULT REMEMBERS"
+		5:
+			objective = "Chapter complete. The Western March remains open to you."
+			kicker = "ACT I  ·  WHAT THE MARCH REMEMBERS"
+	hud_objective.text = objective
+	objective_kicker.text = kicker
+	hud_health.value = player_hp
+	hud_stamina.value = player_stamina
+	hud_aether.value = player_aether / 70.0 * 100.0
+	health_label.text = "VITALITY  %03d" % roundi(player_hp)
+	stamina_label.text = "STAMINA  %03d" % roundi(player_stamina)
+	aether_label.text = "AETHER  %02d" % roundi(player_aether)
+	var survival := hud_health.get_parent().get_node_or_null("Survival readout") as Label
+	if survival:
+		survival.text = "HUNGER %02d  ·  THIRST %02d  ·  RATIONS %d  ·  TONICS %d" % [roundi(player_hunger), roundi(player_thirst), rations, tonics]
+	hud_boss.visible = warden_active and not warden_down
+	hud_boss_name.visible = hud_boss.visible
+	hud_boss.value = warden_health / 360.0 * 100.0
+	if hud_boss_name.visible:
+		hud_boss_name.text = "VAULT WARDEN  ·  PHASE %d  ·  %d RUNES" % [warden_phase, pylons_left]
+	var hint := ""
+	for hotspot in hotspots:
+		var allowed := int(hotspot["stage"]) == story_stage
+		if String(hotspot["id"]) == "mara":
+			allowed = story_stage <= 1
+		if String(hotspot["id"]) == "cart":
+			allowed = story_stage == 1
+		if String(hotspot["id"]) == "warden":
+			allowed = story_stage == 4
+		if allowed and _flat_distance(player.global_position, hotspot["pos"]) < 5.0:
+			hint = String(hotspot["hint"])
+			break
+	if story_stage == 4 and hint == "":
+		for pylon in pylons:
+			if pylon.visible and _flat_distance(player.global_position, pylon.global_position) < 5.0:
+				hint = "SPACE · Strike a resonance pylon"
+				break
+	if _flat_distance(player.global_position, Vector3(14.2, player.global_position.y, -24.0)) < 7.0:
+		hint = "E · Drink from the rain-fed stream"
+	hud_hint.text = hint
+	hud_hint.visible = hint != "" and not dialogue_open and not journal_open
+
+
+func _toast(message: String) -> void:
+	if not hud_message:
+		return
+	hud_message.text = message
+	hud_message.visible = true
+	message_clock = 3.1
+
+
+func _save_game() -> void:
+	if not player:
+		return
+	var config := ConfigFile.new()
+	config.set_value("journey", "stage", story_stage)
+	config.set_value("journey", "position", player.global_position)
+	config.set_value("journey", "hp", player_hp)
+	config.set_value("journey", "stamina", player_stamina)
+	config.set_value("journey", "aether", player_aether)
+	config.set_value("journey", "hunger", player_hunger)
+	config.set_value("journey", "thirst", player_thirst)
+	config.set_value("journey", "xp", player_xp)
+	config.set_value("journey", "gold", gold)
+	config.set_value("journey", "rations", rations)
+	config.set_value("journey", "tonics", tonics)
+	config.set_value("journey", "level", level)
+	config.set_value("journey", "promised", promised_child)
+	config.set_value("journey", "truth", elowen_truth)
+	config.set_value("journey", "warned", warned_greyhaven)
+	config.set_value("journey", "pact", covenant_pact)
+	config.set_value("journey", "lens", has_signal_lens)
+	config.set_value("journey", "stalker_dead", stalker_dead)
+	config.set_value("journey", "warden_active", warden_active)
+	config.set_value("journey", "warden_hp", warden_health)
+	config.set_value("journey", "warden_phase", warden_phase)
+	config.set_value("journey", "warden_down", warden_down)
+	config.set_value("journey", "pylons_left", pylons_left)
+	config.set_value("journey", "divinity", active_divinity)
+	config.set_value("journey", "bound", warden_bound)
+	config.set_value("journey", "ending", _all_ending_text)
+	config.save(SAVE_PATH)
+
+
+func _load_game() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		return
+	story_stage = int(config.get_value("journey", "stage", 0))
+	player.global_position = config.get_value("journey", "position", Vector3(0.0, 0.0, 6.0))
+	player_hp = float(config.get_value("journey", "hp", 100.0))
+	player_stamina = float(config.get_value("journey", "stamina", 100.0))
+	player_aether = float(config.get_value("journey", "aether", 70.0))
+	player_hunger = float(config.get_value("journey", "hunger", 12.0))
+	player_thirst = float(config.get_value("journey", "thirst", 16.0))
+	player_xp = int(config.get_value("journey", "xp", 0))
+	gold = int(config.get_value("journey", "gold", 8))
+	rations = int(config.get_value("journey", "rations", 3))
+	tonics = int(config.get_value("journey", "tonics", 2))
+	level = int(config.get_value("journey", "level", 1))
+	promised_child = bool(config.get_value("journey", "promised", false))
+	elowen_truth = bool(config.get_value("journey", "truth", false))
+	warned_greyhaven = bool(config.get_value("journey", "warned", false))
+	covenant_pact = bool(config.get_value("journey", "pact", false))
+	has_signal_lens = bool(config.get_value("journey", "lens", false))
+	stalker_dead = bool(config.get_value("journey", "stalker_dead", false))
+	stalker_active = story_stage >= 1 and not stalker_dead
+	stalker_health = 82.0
+	stalker.visible = stalker_active
+	warden_active = bool(config.get_value("journey", "warden_active", false))
+	warden_health = float(config.get_value("journey", "warden_hp", 360.0))
+	warden_phase = int(config.get_value("journey", "warden_phase", 1))
+	warden_down = bool(config.get_value("journey", "warden_down", false))
+	pylons_left = int(config.get_value("journey", "pylons_left", 3))
+	active_divinity = String(config.get_value("journey", "divinity", ""))
+	warden_bound = bool(config.get_value("journey", "bound", false))
+	_all_ending_text = String(config.get_value("journey", "ending", ""))
+	warden.visible = not warden_down
+	for i in range(pylons.size()):
+		pylons[i].visible = i < pylons_left
+
+
+func _level_up_if_ready() -> void:
+	var threshold := level * 60
+	if player_xp >= threshold:
+		player_xp -= threshold
+		level += 1
+		player_hp = minf(100.0, player_hp + 12.0)
+		player_stamina = minf(100.0, player_stamina + 12.0)
+		_toast("Discipline deepened · rank %d" % level)
+
