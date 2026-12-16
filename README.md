@@ -25,7 +25,7 @@ Follow the first chapter of Aetheria’s Age of Unbinding through six connected 
 | Heavy strike | Shift | — |
 | Ember lance | Q | Ember |
 | Dodge | R | Dodge |
-| Guard | Hold the Guard button | — |
+| Guard | Guard button | Guard |
 | Eat a trail ration | F | — |
 | Drink from waterskin | V | — |
 | Drink a field tonic | H | — |
