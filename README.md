@@ -8,6 +8,7 @@
 Follow the first chapter of Aetheria’s Age of Unbinding through six connected places in Aurelion’s Western March: Greyhaven, Mossfield, Briarwood, Old Watch, the Sundered Shrine, and the Sundering Vault. The story begins with a missing courier and a child’s voice coming from a buried beacon. What sounds like a rescue becomes a question of whether an ancient keeper is a monster, a prisoner, or the only thing still holding a wound in the world closed.
 
 - Explore the frontier on foot, discover hidden supplies, and follow marked routes.
+- Name your Wayfarer and choose a lineage and origin. Those choices change starting vitality, stamina, Aether, or supplies.
 - Meet Elowen, Mara, Ivo, and Soryn. Their accounts and the choices you make change the journal and ending.
 - Fight a roaming Briar Stalker and the three-phase Vault Warden. Read attack tells, dodge or guard, manage stamina, and disable the Warden’s charged rune pylons.
 - Use Ember magic, train a discipline, collect supplies, eat, drink, and recover at the stream.
@@ -28,7 +29,7 @@ Follow the first chapter of Aetheria’s Age of Unbinding through six connected 
 | Eat a trail ration | F | — |
 | Drink from waterskin | V | — |
 | Drink a field tonic | H | — |
-| Map / journal / pack | Map / J / I | Top buttons |
+| Map / journal / pack | Tab / J / I | Top buttons |
 
 ### Project contents
 

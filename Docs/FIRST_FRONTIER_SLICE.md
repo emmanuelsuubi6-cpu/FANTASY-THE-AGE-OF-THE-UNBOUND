@@ -18,6 +18,7 @@ In the rain-soaked western march of Aurelion, three supply wagons disappear. A l
 ## Gameplay systems in this slice
 
 - Continuous four-direction exploration, region landmarks, route chart, local journal, bestiary, equipment inventory, and readable interaction prompts.
+- A named Wayfarer with selectable Human, Sylvan, Stonekin, Drakari, Umbral, Tideborn, or Aether-touched lineage and four origins. Origin and lineage adjust starting supplies or attributes.
 - Real-time stamina-based strikes, a heavy attack, a dodge, guarding, a ranged Ember spell, telegraphed enemy attacks, enemy recovery windows, a staggerable boss, and boss phase changes.
 - Health, stamina, Aether, experience, levels, weapon reinforcement state, rations, water, tonics, herbs, ore, shards, and crowns.
 - Food and water reduce gradual survival pressure; the clear stream refills the waterskin. Defeat causes retreat rather than character deletion.
