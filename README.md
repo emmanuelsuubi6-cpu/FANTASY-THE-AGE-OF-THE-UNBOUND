@@ -1,43 +1,54 @@
 # Fantasy: The Age of the Unbound
-## The First Frontier — playable story prologue
 
-**Open web/index.html in a current desktop or mobile browser.** The game is a single HTML file and needs no build step, package install, account, or network connection. A local save is kept in that browser.
+## The First Frontier
+
+The first chapter of Aetheria's Age of Unbinding follows a missing courier and a child's voice coming from a buried beacon. The Western March spans Greyhaven, Mossfield, Briarwood, Old Watch, the Sundered Shrine, and the Sundering Vault. Its final question is whether the ancient keeper is a monster, a prisoner, or the only thing still holding the world closed.
+
+### Windows 3D build
+
+The native Godot 4.8 project is in native/AetheriaFrontier/. The Windows release output is dist/windows/Aetheria.exe in the local build workspace; the game data is embedded in the executable. It uses Godot's Forward+ renderer, dynamic shadows, atmospheric fog and rain, custom wind and water shaders, physics-based movement, a branching story, combat, survival supplies, a three-phase boss, and local save data.
+
+Open native/AetheriaFrontier/project.godot with Godot 4.8 to edit or run the scene. Its Windows Desktop export preset writes dist/windows/Aetheria.exe.
+
+### Browser prologue
+
+Open web/index.html in a current desktop or mobile browser. It is a dependency-free 2D version of the same story and requires no build step or network connection. Browser saves stay in that browser profile.
 
 ### What you can play
 
-Follow the first chapter of Aetheria’s Age of Unbinding through six connected places in Aurelion’s Western March: Greyhaven, Mossfield, Briarwood, Old Watch, the Sundered Shrine, and the Sundering Vault. The story begins with a missing courier and a child’s voice coming from a buried beacon. What sounds like a rescue becomes a question of whether an ancient keeper is a monster, a prisoner, or the only thing still holding a wound in the world closed.
+- Explore the rain-soaked frontier and meet Elowen, Mara, Ivo, and Soryn.
+- Follow the signal lens from the broken cart to Old Watch and the shrine.
+- Choose whether to promise help, warn Greyhaven, and make a covenant with Soryn.
+- Fight the Briar Stalker and Vault Warden, manage stamina and Ember magic, dodge or guard, and disable three resonance pylons.
+- Decide whether the Warden stays free, enters your sigil by consent, or yields its Ember Authority.
+- Open the field journal with Tab. The Windows build saves automatically in the player's Godot user-data folder.
 
-- Explore the frontier on foot, discover hidden supplies, and follow marked routes.
-- Name your Wayfarer and choose a lineage and origin. Those choices change starting vitality, stamina, Aether, or supplies.
-- Meet Elowen, Mara, Ivo, and Soryn. Their accounts and the choices you make change the journal and ending.
-- Fight a roaming Briar Stalker and the three-phase Vault Warden. Read attack tells, dodge or guard, manage stamina, and disable the Warden’s charged rune pylons.
-- Use Ember magic, train a discipline, collect supplies, eat, drink, and recover at the stream.
-- Choose to seal the shard, claim its Ember Divinity, or ask the Warden to bind itself to your sigil. Divinity replacement seals the old power; the Warden can refuse the binding.
-- Save automatically and manually in the current browser.
+### Windows controls
 
-### Controls
-
-| Action | Keyboard | Touch |
-|---|---|---|
-| Move | WASD or arrow keys | Direction pad |
-| Interact / speak | E | Talk |
-| Quick strike | Space | Strike |
-| Heavy strike | Shift | — |
-| Ember lance | Q | Ember |
-| Dodge | R | Dodge |
-| Guard | Guard button | Guard |
-| Eat a trail ration | F | — |
-| Drink from waterskin | V | — |
-| Drink a field tonic | H | — |
-| Map / journal / pack | Tab / J / I | Top buttons |
+| Action | Keyboard / mouse |
+|---|---|
+| Move | WASD or arrow keys |
+| Look | Mouse |
+| Interact / speak | E |
+| Quick strike | Space or left click |
+| Heavy strike | Shift |
+| Ember lance | Q |
+| Dodge | R |
+| Guard | Hold G |
+| Eat a trail ration | F |
+| Drink rainwater | V |
+| Use a field tonic | H |
+| Journal | Tab |
 
 ### Project contents
 
-- web/index.html — complete, dependency-free playable prologue.
-- Docs/FIRST_FRONTIER_SLICE.md — story, encounters, systems and content included in this slice.
-- Docs/MASTER_DESIGN.md, Docs/SYSTEMS_SPEC.md, and Docs/CONTENT_BIBLE.md — the broader game design and world.
-- Source/Aetheria/ and Aetheria.uproject — Unreal Engine 5 starter module and project descriptor.
+- native/AetheriaFrontier/ — Godot 4.8 3D Windows game source.
+- web/index.html — dependency-free browser prologue.
+- Docs/FIRST_FRONTIER_SLICE.md — story and systems in this chapter.
+- Docs/MASTER_DESIGN.md, Docs/SYSTEMS_SPEC.md, and Docs/CONTENT_BIBLE.md — the wider world and production design.
+- Source/Aetheria/ and Aetheria.uproject — Unreal Engine starter scaffolding for the longer-term production target.
 
-### Build status
+### Scope
 
-The First Frontier browser prologue is playable source, not a finished seven-continent AAA release or a signed native executable. The repository’s Unreal files remain starter scaffolding: they still need a matching Unreal Engine installation, production art and animation, gameplay integration, performance work, and hardware QA. Android APK/AAB, iOS IPA, and Windows installer builds are not included. See [Docs/KNOWN_LIMITATIONS.md](Docs/KNOWN_LIMITATIONS.md) and [Docs/PLATFORM_BUILDS.md](Docs/PLATFORM_BUILDS.md).
+This is a playable story vertical slice, not a finished commercial AAA open-world game. It does not contain the seven-continent world, full faction simulation, production character animation, broad spell construction, multiplayer, or platform QA. The current Windows build is unsigned and has not been validated on a clean Windows machine. Android and iOS packages are not included. See Docs/KNOWN_LIMITATIONS.md and Docs/PLATFORM_BUILDS.md.
+
