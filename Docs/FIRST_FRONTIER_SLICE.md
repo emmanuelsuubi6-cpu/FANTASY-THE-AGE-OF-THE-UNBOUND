@@ -28,3 +28,12 @@ In the rain-soaked western march of Aurelion, three supply wagons disappear. A l
 ## Deliberate scope
 
 This release is a polished browser prologue and vertical slice for the First Frontier. It does not implement the full seven-continent world, autonomous faction/economy simulation, companion campaign, complete spell-construction system, or native Unreal gameplay. Those remain separate production milestones; see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) and [ROADMAP.md](ROADMAP.md).
+
+## Native Windows 3D adaptation
+
+The separate Godot project in native/AetheriaFrontier/ retells the same chapter as a third-person 3D action RPG. It includes Greyhaven, the courier road, Old Watch, the Sundered Shrine, and a single connected Vault arena. Character movement uses Godot's 3D physics body; Forward+ rendering adds dynamic shadows, rain, fog, emissive rune lights, shader-driven wind and water, and a generated ambient drone.
+
+The player follows the lens, speaks with Ivo and Soryn, encounters the Briar Stalker, breaks three resonance pylons, and fights the Vault Warden through three phases. The ending changes with the player's promise, warning, covenant, and choice to leave the Warden free, bind it by consent, or claim its Ember Authority. Progress autosaves to the platform's user-data folder.
+
+This adaptation uses procedural meshes and is a focused single-player vertical slice. It is separate from the browser implementation and the Unreal starter module. It does not include production animation, voiced dialogue, a full seven-continent world, multiplayer, or clean-device release QA. See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+
