@@ -149,6 +149,19 @@ func _run_smoke() -> void:
 		_fail("Rootbound Names quest did not consume its ingredients.")
 		return
 
+	# Verify the field guide's journal, inventory, atlas, codex and help pages.
+	var quests_page := String(game.call("_field_guide_copy", "QUESTS"))
+	var pack_page := String(game.call("_field_guide_copy", "PACK"))
+	var atlas_page := String(game.call("_field_guide_copy", "ATLAS"))
+	var codex_page := String(game.call("_field_guide_copy", "CODEX"))
+	var help_page := String(game.call("_field_guide_copy", "HELP"))
+	if not quests_page.contains("A ROAD GONE QUIET") or not pack_page.contains("INVENTORY & EQUIPMENT"):
+		_fail("Field guide quest or inventory page did not render.")
+		return
+	if not atlas_page.contains("WESTERN MARCH ATLAS") or not codex_page.contains("THE FIRST AGE") or not help_page.contains("ACCESSIBILITY"):
+		_fail("Field guide atlas, codex or help page did not render.")
+		return
+
 	# Verify Soryn's offline covenant companion follows, waits, and heals.
 	if game.get("soryn_companion") == null:
 		_fail("Soryn companion actor was not created.")
@@ -190,5 +203,5 @@ func _run_smoke() -> void:
 		return
 
 	game.call("_save_game")
-	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's and Soryn's optional solo quests, companion follow/wait/healing and save recovery.")
+	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's and Soryn's optional solo quests, field guide journal/inventory/atlas/codex/help pages, companion follow/wait/healing and save recovery.")
 	quit(0)

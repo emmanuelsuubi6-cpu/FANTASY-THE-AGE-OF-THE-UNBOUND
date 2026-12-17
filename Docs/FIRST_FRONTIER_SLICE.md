@@ -37,3 +37,15 @@ The player follows the lens, speaks with Ivo and Soryn, encounters the Briar Sta
 
 This adaptation uses procedural meshes and is a focused single-player vertical slice. It is separate from the browser implementation and the Unreal starter module. It does not include production animation, voiced dialogue, a full seven-continent world, multiplayer, or clean-device release QA. See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
+
+
+## Field guide (0.6.0 development)
+
+The in-game field guide is opened with Tab and provides:
+- **Quests:** current chapter objective, branching choices, three side stories, companion status and local calendar.
+- **Pack:** equipment summary, provisions, gathered materials, crowns and progression ranks.
+- **Atlas:** player coordinates and named landmarks from Greyhaven to the Sealed Vault.
+- **Codex:** the Firstborn, Seven Seals, Eternal Soul, Verdant Covenant and Vault Warden.
+- **Help:** keyboard/touch controls, survival loop, companion commands and offline-save notes.
+
+The guide also includes a manual local save action. Keyboard shortcuts: I opens Pack, M opens Atlas, K opens Codex, Tab opens Quests. This is a functional in-game text atlas and codex, not a fully illustrated navigable map.
