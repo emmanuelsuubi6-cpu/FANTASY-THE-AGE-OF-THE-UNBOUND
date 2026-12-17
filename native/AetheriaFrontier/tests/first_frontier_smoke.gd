@@ -239,6 +239,12 @@ func _run_smoke() -> void:
 	if float(game.get("player_hp")) != 100.0 or int(game.get("world_day")) != 4 or float(game.get("world_hour")) != 8.0:
 		_fail("Homestead rest did not restore the player and advance the calendar.")
 		return
+	game.call("_save_game")
+	game.set("homestead_level", 0)
+	game.call("_load_game")
+	if int(game.get("homestead_level")) != 2 or not bool(game.get("homestead_root").visible) or not bool(game.get("homestead_upgrade_root").visible):
+		_fail("Homestead ownership and improvements did not persist across save/load.")
+		return
 
 	# Verify the covenant's once-per-day lethal-damage revive.
 	game.set("covenant_pact", true)
