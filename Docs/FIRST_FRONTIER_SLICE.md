@@ -54,3 +54,8 @@ The guide also includes a manual local save action. Keyboard shortcuts: I opens 
 ## Optional dungeon: Whispering Hollow
 
 Unlocked after reaching Old Watch, the arch east of the watch leads to a compact optional echo chamber. Recover three memory echoes, then leave through the marked return point. Completion grants 55 crowns, two field tonics and 70 experience. Echo collection and completion are stored in the offline save. The chamber is a compact handcrafted encounter space, not a multi-floor dungeon.
+
+
+## Save slots
+
+The title screen offers three independent local journey slots. Each slot writes its own save and backup file. Continue loads the selected slot; a new journey resets its quest, dungeon, companion and calendar state without deleting the other slots. The field guide's Save Journey action performs a manual save. There is no cloud sync or network dependency.

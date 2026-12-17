@@ -228,5 +228,22 @@ func _run_smoke() -> void:
 		return
 
 	game.call("_save_game")
-	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's and Soryn's optional solo quests, field guide journal/inventory/atlas/codex/help pages, Whispering Hollow dungeon completion/rewards, companion follow/wait/healing and save recovery.")
+	# Verify that a second local slot remains independent of the primary journey.
+	game.set("current_save_slot", 2)
+	game.set("moonleaf", 3)
+	game.call("_save_game")
+	game.set("moonleaf", 0)
+	game.call("_load_game")
+	if int(game.get("moonleaf")) != 3:
+		_fail("Second save slot did not restore its independent inventory.")
+		return
+	game.set("current_save_slot", 1)
+	game.call("_load_game")
+	if int(game.get("moonleaf")) != 7:
+		_fail("Switching back to the primary save slot did not restore its own journey.")
+		return
+	# Restore primary slot as the default for the rest of the smoke test.
+	game.call("_save_game")
+	print("ELYNDRA SMOKE TEST PASSED: scene, fieldcraft, survival, three optional quests, Whispering Hollow, field guide, companion AI, backup recovery and independent save slots.")
+ scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's and Soryn's optional solo quests, field guide journal/inventory/atlas/codex/help pages, Whispering Hollow dungeon completion/rewards, companion follow/wait/healing and save recovery.")
 	quit(0)
