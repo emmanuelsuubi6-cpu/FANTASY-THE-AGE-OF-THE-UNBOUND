@@ -8,7 +8,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 config/description="ELYNDRA is a living fantasy universe. This 3D First Frontier chapter begins in Aetherion at the edge of the Sylvaris wilds."
 
 [display]
-window/handheld/orientation=1
+window/handheld/orientation=0
 window/size/viewport_width=1600
 window/size/viewport_height=900
 window/size/window_width_override=1440
