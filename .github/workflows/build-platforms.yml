@@ -142,7 +142,7 @@ jobs:
 
   build-ios:
     name: Export iOS Xcode project
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - name: Checkout source
@@ -158,6 +158,10 @@ jobs:
           APP_PATH="$(find "${RUNNER_TEMP}/godot" -maxdepth 5 -name Godot.app -type d -print -quit)"
           test -n "${APP_PATH}"
           xattr -dr com.apple.quarantine "${APP_PATH}" || true
+          XCODE_PATH="/Applications/Xcode_26.3.app"
+          test -d "${XCODE_PATH}"
+          sudo xcode-select -s "${XCODE_PATH}/Contents/Developer"
+          echo "DEVELOPER_DIR=${XCODE_PATH}/Contents/Developer" >> "${GITHUB_ENV}"
           GODOT_BIN="${APP_PATH}/Contents/MacOS/Godot"
           test -x "${GODOT_BIN}"
           curl -fsSL "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz" -o "${RUNNER_TEMP}/godot/templates.tpz"
