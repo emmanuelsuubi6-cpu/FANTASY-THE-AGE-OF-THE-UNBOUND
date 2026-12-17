@@ -4,7 +4,7 @@
 
 ELYNDRA is an ambitious fantasy action RPG and life-simulation project. Its long-term vision spans seven kingdoms, a branching mythic narrative, professions, family dynasties, property and settlement building, trade, politics, with a complete offline single-player campaign.
 
-Current native build: **0.6.1**. This repository contains the **First Frontier playable vertical slice**: a native 3D Godot chapter and a self-contained browser prologue. It is a real, playable foundation for the larger design, not a claim that the full seven-kingdom game is already complete.
+Current native build: **0.6.2**. This repository contains the **First Frontier playable vertical slice**: a native 3D Godot chapter and a self-contained browser prologue. It is a real, playable foundation for the larger design, not a claim that the full seven-kingdom game is already complete.
 
 ## Visual fidelity upgrade
 
