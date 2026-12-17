@@ -4,7 +4,7 @@
 
 ELYNDRA is an ambitious fantasy action RPG and life-simulation project. Its long-term vision spans seven kingdoms, a branching mythic narrative, professions, family dynasties, property and settlement building, trade, politics, with a complete offline single-player campaign.
 
-This repository contains the **First Frontier playable vertical slice**: a native 3D Godot chapter and a self-contained browser prologue. It is a real, playable foundation for the larger design, not a claim that the full seven-kingdom game is already complete.
+Current native build: **0.6.1**. This repository contains the **First Frontier playable vertical slice**: a native 3D Godot chapter and a self-contained browser prologue. It is a real, playable foundation for the larger design, not a claim that the full seven-kingdom game is already complete.
 
 ## Visual fidelity upgrade
 
@@ -22,7 +22,7 @@ The native First Frontier generates deterministic 512×512 PBR albedo, normal, a
 - Android test package: dist/android/ELYNDRA-Android-arm64.apk
 - iOS CI output: dist/ios/ELYNDRA-iOS-XcodeProject.zip
 
-Open native/AetheriaFrontier/project.godot in Godot 4.8 to run or edit the 3D chapter. The scene uses a procedural frontier, dynamic lighting, atmospheric fog, rain, wind and water shaders, physics-based movement, branching dialogue, combat, survival supplies, a multi-phase Vault Warden, and local autosaves.
+Open native/AetheriaFrontier/project.godot in Godot 4.8 to run or edit the 3D chapter. The scene uses a procedural frontier, dynamic lighting, atmospheric fog, rain, wind and water shaders, physics-based movement, branching dialogue, combat, survival supplies, a multi-phase Vault Warden, and three independent offline save slots with backup recovery.
 
 ### Browser prologue
 Open web/index.html in a current desktop or mobile browser. The 2D prologue is self-contained and needs no framework or network connection. It includes keyboard and touch input, exploration, combat, story choices, inventory and local browser saves.
@@ -33,6 +33,9 @@ A courier disappears on Aetherion's rain-soaked western march. A signal lens poi
 
 - Meet Elowen, Mara, Ivo and Soryn. A covenant with Soryn unlocks a solo companion who follows, can be asked to wait or rejoin, and restores vitality during difficult encounters.
 - Complete three optional offline side stories: help Mara treat Mossfield's neighbours, rebuild Captain Ivo's Old Watch beacon, and restore Soryn's Rootbound Names archive.
+- Explore the optional Whispering Hollow chamber, recover three memory echoes and return to the March with rewards.
+- Open the tabbed field guide for quests, inventory/equipment, an illustrated local atlas, lore codex, help and accessibility settings.
+- Forge up to three ranks of Marchsteel blade and reinforced travel leathers at Greyhaven; weapon and armor ranks alter combat damage.
 - Investigate the broken courier cart and recover the signal lens.
 - Choose whether to promise help, warn Greyhaven and make a covenant.
 - Gather Moonleaf, Sunmoss and Ironwood along the March, then return to Greyhaven's fieldcraft bench to brew tonics and prepare trail rations.
