@@ -79,3 +79,12 @@ This update improves the existing First Frontier vertical slice. It does not com
 - Carries discipline level, weapon/armor ranks and Fieldcraft progression into a fresh chapter.
 - Raises returning-player starting crowns and increases enemy durability/damage.
 - Persists New Age+ state and tests the carryover path.
+
+
+## 0.6.3 — Covenant's Last Breath
+
+- Added Soryn's once-per-day revive when a lethal hit would defeat the player.
+- Revive restores health, stamina and a minimum reserve of Aether, with a short companion healing cooldown.
+- The revive day is persisted in the selected local save slot.
+- Expanded gameplay integration tests for first revive and same-day cooldown.
+- Updated platform version metadata to 0.6.3 (Android version code 8).

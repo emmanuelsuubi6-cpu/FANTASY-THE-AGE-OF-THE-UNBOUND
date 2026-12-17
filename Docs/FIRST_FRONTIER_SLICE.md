@@ -74,3 +74,8 @@ The Atlas tab now renders a local 384 × 384 illustrated map texture. It traces 
 ## New Age+ replay
 
 After completing an ending, the player can begin a New Age+ cycle. The chapter restarts while retaining discipline level, weapon/armor ranks and Fieldcraft progression. The returning player begins with at least 75 crowns. The Briar Stalker and Vault Warden are tougher, and enemy strikes deal increased damage. The New Age+ state is saved locally.
+
+
+## Companion covenant revive
+
+With the Verdant Covenant active, Soryn can prevent one lethal defeat per in-game day. The revive restores 55 health, full stamina and at least 35 Aether, then enters a short support cooldown. A second lethal hit on the same day sends the player back to Greyhaven as usual. The cooldown day is persisted.
