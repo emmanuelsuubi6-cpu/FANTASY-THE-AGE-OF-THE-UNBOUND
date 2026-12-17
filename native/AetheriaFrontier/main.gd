@@ -814,10 +814,47 @@ func _make_humanoid(parent: Node3D, robe_color: Color, armor_color: Color, playe
 	leg.height = 0.76
 	for side in [-1.0, 1.0]:
 		_add_child_mesh(parent, leg, armor, Vector3(side * 0.19, 0.42, 0.0))
+		var boot := CylinderMesh.new()
+		boot.top_radius = 0.17
+		boot.bottom_radius = 0.2
+		boot.height = 0.34
+		boot.radial_segments = 8
+		_add_child_mesh(parent, boot, _standard(Color(0.12, 0.085, 0.06), 0.0, 0.92), Vector3(side * 0.19, 0.17, -0.045))
 		var arm := CapsuleMesh.new()
 		arm.radius = 0.13
 		arm.height = 0.78
 		_add_child_mesh(parent, arm, robe, Vector3(side * 0.49, 1.18, 0.0), Vector3.ONE, Vector3(0.0, 0.0, -side * 0.12))
+		var bracer := CylinderMesh.new()
+		bracer.top_radius = 0.145
+		bracer.bottom_radius = 0.17
+		bracer.height = 0.38
+		bracer.radial_segments = 8
+		_add_child_mesh(parent, bracer, armor, Vector3(side * 0.5, 0.91, -0.015), Vector3.ONE, Vector3(0.0, 0.0, -side * 0.12))
+	# Layered leather belt, chest harness and embroidered mantle trim.
+	var belt := TorusMesh.new()
+	belt.inner_radius = 0.34
+	belt.outer_radius = 0.4
+	belt.rings = 6
+	belt.ring_segments = 20
+	var belt_mesh := _add_child_mesh(parent, belt, _standard(Color(0.1, 0.065, 0.045), 0.0, 0.88), Vector3(0.0, 0.83, 0.0))
+	belt_mesh.rotation.x = PI * 0.5
+	var buckle := BoxMesh.new()
+	buckle.size = Vector3(0.19, 0.16, 0.07)
+	_add_child_mesh(parent, buckle, mat_silver, Vector3(0.0, 0.84, -0.39))
+	var tabard := BoxMesh.new()
+	tabard.size = Vector3(0.48, 0.68, 0.12)
+	_add_child_mesh(parent, tabard, robe, Vector3(0.0, 0.72, -0.34), Vector3.ONE, Vector3(0.04, 0.0, 0.0))
+	var collar := TorusMesh.new()
+	collar.inner_radius = 0.25
+	collar.outer_radius = 0.31
+	var collar_mesh := _add_child_mesh(parent, collar, armor, Vector3(0.0, 1.69, 0.0))
+	collar_mesh.rotation.x = PI * 0.5
+	var eye_mat := _standard(Color(0.025, 0.035, 0.032), 0.0, 0.35)
+	var eye := SphereMesh.new()
+	eye.radius = 0.026
+	eye.height = 0.052
+	for side in [-1.0, 1.0]:
+		_add_child_mesh(parent, eye, eye_mat, Vector3(side * 0.105, 2.03, -0.258))
 	if player_character:
 		var pauldron := SphereMesh.new()
 		pauldron.radius = 0.31
