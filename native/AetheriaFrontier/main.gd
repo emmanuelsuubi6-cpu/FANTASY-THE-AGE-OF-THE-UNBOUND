@@ -1355,7 +1355,7 @@ func _setup_hotspots() -> void:
 		{"id": "warden", "title": "The Vault Warden", "pos": Vector3(0.0, 0.0, -96.0), "stage": 4, "hint": "E · Enter the resonance circle"},
 		{"id": "mara", "title": "Mara of Mossfield", "pos": Vector3(4.4, 0.0, 10.8), "stage": 0, "hint": "E · Ask Mara about the road"},
 		{"id": "workbench", "title": "Greyhaven fieldcraft bench", "pos": Vector3(7.0, 0.0, 17.0), "stage": 1, "hint": "E · Use the fieldcraft bench"},
-		{"id": "campfire", "title": "Wayfarer campfire", "pos": Vector3(5.0, 0.0, 19.0), "stage": 0, "hint": "E · Rest at the campfire"},
+		{"id": "campfire", "title": "Wayfarer campfire", "pos": Vector3(-4.0, 0.0, 18.0), "stage": 0, "hint": "E · Rest at the campfire"},
 		{"id": "gather_moonleaf_01", "title": "Moonleaf cluster", "pos": Vector3(-15.0, 0.0, -19.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
 		{"id": "gather_moonleaf_02", "title": "Moonleaf cluster", "pos": Vector3(26.0, 0.0, -34.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
 		{"id": "gather_moonleaf_03", "title": "Moonleaf cluster", "pos": Vector3(35.0, 0.0, 29.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
