@@ -31,7 +31,7 @@ The preset targets arm64-v8a. CI creates a temporary debug key; its APK is for s
 
 ## iOS build
 
-Godot iOS exports require macOS with Xcode and matching Godot export templates. The checked-in preset is named iOS and targets ARM64 devices with bundle identifier com.elyndra.ageofeternity.
+Godot iOS exports require macOS with Xcode and matching Godot export templates. The CI export job uses GitHub's macos-26 Apple Silicon runner so the Xcode/iOS SDK is modern enough for the shipped Godot 4.8 iOS template libraries. The checked-in preset is named iOS and targets ARM64 devices with bundle identifier com.elyndra.ageofeternity.
 
 1. Install Godot 4.8 stable and matching export templates on macOS.
 2. Open native/AetheriaFrontier/project.godot.
@@ -40,7 +40,7 @@ Godot iOS exports require macOS with Xcode and matching Godot export templates. 
 5. In Signing & Capabilities, select the Apple Developer team, confirm the bundle ID is registered to that team, and resolve provisioning.
 6. Build to a connected device or archive for distribution.
 
-The GitHub workflow uploads elyndra-ios-xcode-project, an Xcode project ZIP. Its preset uses 0000000000 as a generation placeholder when no APPLE_TEAM_ID repository secret is configured. Add the 10-character Apple Team ID as the APPLE_TEAM_ID Actions secret to bake the correct team into future exports. This is not a signing certificate or provisioning profile. The workflow validates the generated project with `xcodebuild -list` and performs an unsigned ARM64 iOS device-target compile using `xcodebuild ... CODE_SIGNING_ALLOWED=NO build`. It deliberately exports the Xcode project only, not an IPA; no Apple credentials are stored in the repository. Android and iOS share the mobile render tier with reduced texture dimensions, terrain density, foliage, rain, shadow distance and volumetric fog.
+The GitHub workflow uses a macos-26 runner for iOS export and Xcode validation, then uploads elyndra-ios-xcode-project, an Xcode project ZIP. Its preset uses 0000000000 as a generation placeholder when no APPLE_TEAM_ID repository secret is configured. Add the 10-character Apple Team ID as the APPLE_TEAM_ID Actions secret to bake the correct team into future exports. This is not a signing certificate or provisioning profile. The workflow validates the generated project with `xcodebuild -list` and performs an unsigned ARM64 iOS device-target compile using `xcodebuild ... CODE_SIGNING_ALLOWED=NO build`. It deliberately exports the Xcode project only, not an IPA; no Apple credentials are stored in the repository. Android and iOS share the mobile render tier with reduced texture dimensions, terrain density, foliage, rain, shadow distance and volumetric fog.
 
 ## Automated GitHub builds
 
