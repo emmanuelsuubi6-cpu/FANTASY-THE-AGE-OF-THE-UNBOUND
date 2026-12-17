@@ -3027,7 +3027,9 @@ func _toggle_journal() -> void:
 	if journal_open:
 		var journal_text := journal_panel.find_child("Journal text", true, false) as RichTextLabel
 		field_guide_page = "QUESTS"
-	journal_text.text = _field_guide_copy(field_guide_page)
+		journal_text.text = _field_guide_copy(field_guide_page)
+		if field_guide_title:
+			field_guide_title.text = "FIELD GUIDE  ·  QUESTS  ·  THE WESTERN MARCH"
 		old_mouse_mode = Input.mouse_mode
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	elif story_started and old_mouse_mode == Input.MOUSE_MODE_CAPTURED:
