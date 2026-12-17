@@ -43,6 +43,7 @@ A courier disappears on Aetherion's rain-soaked western march. A signal lens poi
 - Fight the Briar Stalker and the Vault Warden.
 - Learn the Warden's three-phase resonance pattern and disable its pylons.
 - Decide whether the Warden remains free, joins your sigil by consent, or yields its Ember Authority.
+- Begin a harder New Age+ cycle after an ending, retaining discipline and forged equipment.
 - Continue exploring after the chapter ending; choices persist in local save data.
 
 ## Controls

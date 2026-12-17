@@ -69,3 +69,8 @@ The Greyhaven workbench now offers up to three ranks of Marchsteel blade forging
 ## Illustrated atlas update (0.6.1 development)
 
 The Atlas tab now renders a local 384 × 384 illustrated map texture. It traces the Greyhaven courier road to Old Watch, the Sundered Shrine and the Sealed Vault, marks the Whispering Hollow branch, and places the player's current position. The image is generated locally and works offline.
+
+
+## New Age+ replay
+
+After completing an ending, the player can begin a New Age+ cycle. The chapter restarts while retaining discipline level, weapon/armor ranks and Fieldcraft progression. The returning player begins with at least 75 crowns. The Briar Stalker and Vault Warden are tougher, and enemy strikes deal increased damage. The New Age+ state is saved locally.

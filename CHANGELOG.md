@@ -71,3 +71,11 @@ This update improves the existing First Frontier vertical slice. It does not com
 - Added controller mappings for interaction, dodge, light/heavy attacks, Ember, companion stance and field guide navigation.
 - Added controller mapping reference to the in-game Help page.
 - Updated platform version metadata to 0.6.2 (Android version code 7).
+
+
+### 0.6.2 follow-up — New Age+
+
+- Added an ending-screen New Age+ option.
+- Carries discipline level, weapon/armor ranks and Fieldcraft progression into a fresh chapter.
+- Raises returning-player starting crowns and increases enemy durability/damage.
+- Persists New Age+ state and tests the carryover path.
