@@ -79,3 +79,8 @@ After completing an ending, the player can begin a New Age+ cycle. The chapter r
 ## Companion covenant revive
 
 With the Verdant Covenant active, Soryn can prevent one lethal defeat per in-game day. The revive restores 55 health, full stamina and at least 35 Aether, then enters a short support cooldown. A second lethal hit on the same day sends the player back to Greyhaven as usual. The cooldown day is persisted.
+
+
+## Portable journey backups
+
+From the field guide, Export writes the selected slot to a user-chosen .elyndra file. Import validates the file and schema before copying it into the selected slot, preserving that slot's previous save as its backup. Keep exported files in a safe location; this feature does not upload them to a cloud service.

@@ -88,3 +88,12 @@ This update improves the existing First Frontier vertical slice. It does not com
 - The revive day is persisted in the selected local save slot.
 - Expanded gameplay integration tests for first revive and same-day cooldown.
 - Updated platform version metadata to 0.6.3 (Android version code 8).
+
+
+## 0.6.4 — Wayfarer's Backup
+
+- Added file-based journey backup export and import from the in-game field guide.
+- Validates backup readability, schema compatibility and required journey data before replacing the selected slot.
+- Preserves the existing slot backup before import and reports failures without intentionally replacing a valid save.
+- Expanded the headless integration suite to export, modify and restore a journey backup.
+- Updated platform version metadata to 0.6.4 (Android version code 9).
