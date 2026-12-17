@@ -72,6 +72,7 @@ var companion_heal_cooldown := 0.0
 var gather_node_meshes: Dictionary = {}
 var level := 1
 var story_stage := 0
+var new_game_plus := false
 var story_started := false
 var journal_open := false
 var field_guide_page := "QUESTS"
@@ -1943,7 +1944,7 @@ func _enemy_strike(damage: float, message: String) -> void:
 		_toast("You slip through the strike. The enemy is open.")
 		player_stamina = minf(100.0, player_stamina + 8.0)
 		return
-	var actual := damage * (0.28 if is_guarding else 1.0) * (1.0 - float(armor_rank) * 0.08)
+	var actual := damage * (0.28 if is_guarding else 1.0) * (1.0 - float(armor_rank) * 0.08) * (1.15 if new_game_plus else 1.0)
 	player_hp = maxf(1.0, player_hp - actual)
 	player_invulnerable = 0.55
 	_toast(message if not is_guarding else "Your guard turns the blow aside.")
@@ -2411,6 +2412,7 @@ func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
 
 func _start_new_game() -> void:
 	story_stage = 0
+	new_game_plus = false
 	world_day = 1
 	world_hour = 9.0
 	last_fieldcraft_regrowth_day = 1
@@ -2479,6 +2481,29 @@ func _start_new_game() -> void:
 	])
 
 
+func _start_new_game_plus() -> void:
+	var carried_level := level
+	var carried_weapon := weapon_rank
+	var carried_armor := armor_rank
+	var carried_fieldcraft_rank := fieldcraft_rank
+	var carried_fieldcraft_xp := fieldcraft_xp
+	var carried_gold := gold
+	_start_new_game()
+	new_game_plus = true
+	level = carried_level
+	weapon_rank = carried_weapon
+	armor_rank = carried_armor
+	fieldcraft_rank = carried_fieldcraft_rank
+	fieldcraft_xp = carried_fieldcraft_xp
+	gold = maxi(75, carried_gold)
+	player_hp = 100.0
+	player_stamina = 100.0
+	player_aether = 70.0
+	_save_game()
+	_update_hud()
+	_toast("A New Age begins · forged gear and discipline retained; the March grows more dangerous.")
+
+
 func _continue_game() -> void:
 	_load_game()
 	title_panel.hide()
@@ -2506,6 +2531,7 @@ func _begin_truth() -> void:
 
 func _start_stalker() -> void:
 	stalker_active = true
+	stalker_health = 110.0 if new_game_plus else 82.0
 	stalker_windup = 0.0
 	stalker_attack_cooldown = 0.9
 	if stalker_warning_ring:
@@ -3002,7 +3028,7 @@ func _begin_vault() -> void:
 	story_stage = 4
 	warden_active = true
 	warden.visible = true
-	warden_health = 360.0
+	warden_health = 450.0 if new_game_plus else 360.0
 	warden_phase = 1
 	warden_down = false
 	pylons_left = 3
@@ -3066,7 +3092,8 @@ func _finish_ending(title: String, ending: String) -> void:
 	_toast(title)
 	_save_game()
 	_open_dialogue(title, ending, [
-		{"text": "Return to the Western March. The story is yours to continue.", "action": Callable(self, "_return_to_march")}
+		{"text": "Return to the Western March. The story is yours to continue.", "action": Callable(self, "_return_to_march")},
+		{"text": "Begin a New Age+ · carry your rank and forged gear into a harder cycle.", "action": Callable(self, "_start_new_game_plus")}
 	])
 
 
@@ -3381,7 +3408,7 @@ func _journal_copy() -> String:
 	var dungeon_quest := "\n\n[b]Optional dungeon · Whispering Hollow:[/b] " + ("Complete. Three memory echoes have been returned to the rain." if dungeon_state == 2 else ("Recover %d / 3 memory echoes in the Hollow." % int(dungeon_echoes_found.count(true)) if dungeon_state == 1 else "The old arch waits east of Old Watch."))
 	var soryn_quest := "\n\n[b]Side story · The Rootbound Names:[/b] " + ("Complete. The shrine's living archive is open." if soryn_quest_state == 2 else ("Bring 1 Moonleaf, 1 Sunmoss and 1 Ironwood to Soryn." if soryn_quest_state == 1 else "Not yet accepted. Speak with Soryn after reaching the Vault."))
 	var companion_status := "\n\n[b]Verdant companion:[/b] " + ("Soryn is waiting at the last place you left him." if companion_waiting else ("Soryn follows your road and tends your wounds." if covenant_pact else "No companion oath has been made."))
-	var calendar := "\n\n[b]March calendar:[/b] Day %d · %02d:%02d" % [world_day, int(floor(world_hour)), int(floor((world_hour - floor(world_hour)) * 60.0))]
+	var calendar := "\n\n[b]March calendar:[/b] Day %d · %02d:%02d%s" % [world_day, int(floor(world_hour)), int(floor((world_hour - floor(world_hour)) * 60.0)), " · New Age+ cycle" if new_game_plus else ""]
 	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + watch_quest + soryn_quest + dungeon_quest + companion_status + calendar
 
 
@@ -3508,6 +3535,7 @@ func _save_game() -> void:
 	config.set_value("journey", "player_name", player_name)
 	config.set_value("journey", "stalker_hp", stalker_health)
 	config.set_value("journey", "stage", story_stage)
+	config.set_value("journey", "new_game_plus", new_game_plus)
 	config.set_value("journey", "position", player.global_position)
 	config.set_value("journey", "hp", player_hp)
 	config.set_value("journey", "stamina", player_stamina)
@@ -3595,6 +3623,7 @@ func _load_game() -> void:
 	if dungeon_inside:
 		player.global_position = Vector3(72.0, ground_height(72.0, -42.0) + 0.25, -31.0)
 	story_stage = clampi(int(config.get_value("journey", "stage", 0)), 0, 5)
+	new_game_plus = bool(config.get_value("journey", "new_game_plus", false))
 	player.global_position = config.get_value("journey", "position", Vector3(0.0, 0.0, 6.0))
 	player_hp = clampf(float(config.get_value("journey", "hp", 100.0)), 1.0, 100.0)
 	player_stamina = clampf(float(config.get_value("journey", "stamina", 100.0)), 0.0, 100.0)

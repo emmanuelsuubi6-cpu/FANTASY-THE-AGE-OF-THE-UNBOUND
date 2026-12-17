@@ -278,6 +278,24 @@ func _run_smoke() -> void:
 	if not is_equal_approx(float(game.get("audio_volume")), 0.35) or not is_equal_approx(float(game.get("text_scale")), 1.25):
 		_fail("Sound or text-size settings did not persist in the local save.")
 		return
+	# Verify New Game+ restarts the story while carrying discipline and forged equipment.
+	game.set("level", 6)
+	game.set("weapon_rank", 2)
+	game.set("armor_rank", 1)
+	game.set("fieldcraft_rank", 4)
+	game.set("fieldcraft_xp", 17)
+	game.set("gold", 44)
+	game.call("_start_new_game_plus")
+	if not bool(game.get("new_game_plus")) or int(game.get("story_stage")) != 0:
+		_fail("New Game+ did not restart the chapter in its harder cycle.")
+		return
+	if int(game.get("level")) != 6 or int(game.get("weapon_rank")) != 2 or int(game.get("armor_rank")) != 1 or int(game.get("fieldcraft_rank")) != 4:
+		_fail("New Game+ did not retain the player's discipline and equipment.")
+		return
+	if int(game.get("gold")) < 75:
+		_fail("New Game+ did not provide its returning-player starting purse.")
+		return
+
 	# Verify that a second local slot remains independent of the primary journey.
 	game.set("current_save_slot", 2)
 	game.set("moonleaf", 3)
@@ -294,5 +312,5 @@ func _run_smoke() -> void:
 		return
 	# Restore primary slot as the default for the rest of the smoke test.
 	game.call("_save_game")
-	print("ELYNDRA SMOKE TEST PASSED: scene, fieldcraft, survival, three optional quests, field guide pages, Whispering Hollow dungeon, equipment forging, companion AI, backup recovery and three independent save slots.")
+	print("ELYNDRA SMOKE TEST PASSED: scene, fieldcraft, survival, three optional quests, field guide pages, Whispering Hollow dungeon, equipment forging, New Game+, companion AI, backup recovery and three independent save slots.")
 	quit(0)
