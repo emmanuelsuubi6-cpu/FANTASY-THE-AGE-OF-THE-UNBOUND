@@ -75,6 +75,8 @@ var journal_open := false
 var field_guide_page := "QUESTS"
 var field_guide_title: Label
 var field_guide_text: RichTextLabel
+var save_slot_selector: OptionButton
+var current_save_slot := 1
 var dialogue_open := false
 var elowen_truth := false
 var promised_child := false
@@ -146,7 +148,6 @@ func _ready() -> void:
 	_build_ambience()
 	_build_ui()
 	_setup_hotspots()
-	_load_game()
 	_update_hud()
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
@@ -2247,12 +2248,20 @@ func _build_ui() -> void:
 	_label(title_content, "AURELION'S WESTERN MARCH IS QUIET. TOO QUIET.", 12, Color(0.65, 0.79, 0.7))
 	_label(title_content, "Three wagons vanished. A green light burns below Briarwood. Somewhere under the roots, a dead man's voice is speaking through a child's mouth.", 15, Color(0.87, 0.88, 0.8)).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(title_content, "Explore · survive · choose what deserves to remain free.", 14, Color(0.62, 0.79, 0.68))
+	_label(title_content, "LOCAL JOURNEY SLOT", 11, Color(0.57, 0.78, 0.69))
+	save_slot_selector = OptionButton.new()
+	save_slot_selector.add_item("Slot 1 · Wayfarer")
+	save_slot_selector.add_item("Slot 2 · Wanderer")
+	save_slot_selector.add_item("Slot 3 · Pilgrim")
+	save_slot_selector.selected = 0
+	save_slot_selector.item_selected.connect(_on_save_slot_selected)
+	title_content.add_child(save_slot_selector)
 	var start_button := _button("BEGIN THE FIRST FRONTIER", true)
 	start_button.pressed.connect(_start_new_game)
 	title_content.add_child(start_button)
 	var continue_button := _button("CONTINUE JOURNEY", false)
 	continue_button.name = "Continue button"
-	continue_button.visible = FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists(SAVE_BACKUP_PATH)
+	continue_button.visible = FileAccess.file_exists(_save_path()) or FileAccess.file_exists(_backup_path())
 	continue_button.pressed.connect(_continue_game)
 	title_content.add_child(continue_button)
 	var title_foot := _label(title_content, "MOUSE LOOK · WASD MOVE · TAB FIELD JOURNAL", 11, Color(0.5, 0.64, 0.59))
@@ -2326,6 +2335,18 @@ func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
 
 func _start_new_game() -> void:
 	story_stage = 0
+	world_day = 1
+	world_hour = 9.0
+	last_fieldcraft_regrowth_day = 1
+	mossfield_quest_state = 0
+	watch_quest_state = 0
+	soryn_quest_state = 0
+	dungeon_state = 0
+	dungeon_inside = false
+	dungeon_echoes_found = [false, false, false]
+	for echo_node in dungeon_echo_nodes:
+		echo_node.visible = true
+	companion_waiting = false
 	player_hp = 100.0
 	player_stamina = 100.0
 	player_aether = 70.0
@@ -2381,6 +2402,7 @@ func _start_new_game() -> void:
 
 
 func _continue_game() -> void:
+	_load_game()
 	title_panel.hide()
 	story_started = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -3198,12 +3220,27 @@ func _toast(message: String) -> void:
 	message_clock = 3.1
 
 
+func _save_path() -> String:
+	return SAVE_PATH if current_save_slot == 1 else "user://frontier_slot_%d.save" % current_save_slot
+
+
+func _backup_path() -> String:
+	return SAVE_BACKUP_PATH if current_save_slot == 1 else "user://frontier_slot_%d.save.bak" % current_save_slot
+
+
+func _on_save_slot_selected(index: int) -> void:
+	current_save_slot = clampi(index + 1, 1, 3)
+	var continue_button := title_panel.find_child("Continue button", true, false) as Button if title_panel else null
+	if continue_button:
+		continue_button.visible = FileAccess.file_exists(_save_path()) or FileAccess.file_exists(_backup_path())
+
+
 func _save_game() -> void:
 	if not player:
 		return
 	var previous := ConfigFile.new()
-	if FileAccess.file_exists(SAVE_PATH) and previous.load(SAVE_PATH) == OK:
-		previous.save(SAVE_BACKUP_PATH)
+	if FileAccess.file_exists(_save_path()) and previous.load(_save_path()) == OK:
+		previous.save(_backup_path())
 	var config := ConfigFile.new()
 	config.set_value("meta", "schema", 7)
 	config.set_value("journey", "world_hour", world_hour)
@@ -3250,19 +3287,19 @@ func _save_game() -> void:
 	config.set_value("journey", "divinity", active_divinity)
 	config.set_value("journey", "bound", warden_bound)
 	config.set_value("journey", "ending", _all_ending_text)
-	var save_error := config.save(SAVE_PATH)
+	var save_error := config.save(_save_path())
 	if save_error != OK:
 		_toast("Save failed. Your previous safety copy is preserved.")
 
 
 func _load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH) and not FileAccess.file_exists(SAVE_BACKUP_PATH):
+	if not FileAccess.file_exists(_save_path()) and not FileAccess.file_exists(_backup_path()):
 		return
 	var config := ConfigFile.new()
-	var load_error := config.load(SAVE_PATH)
+	var load_error := config.load(_save_path())
 	if load_error != OK:
 		var backup := ConfigFile.new()
-		if backup.load(SAVE_BACKUP_PATH) != OK:
+		if backup.load(_backup_path()) != OK:
 			_toast("The journey file could not be read. A new journey is available.")
 			return
 		config = backup
