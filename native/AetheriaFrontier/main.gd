@@ -89,6 +89,7 @@ var import_save_dialog: FileDialog
 var current_save_slot := 1
 var camera_sensitivity := 1.0
 var text_scale := 1.0
+var combat_difficulty := 1.0
 var audio_volume := 0.08
 var settings_controls: Control
 var setting_sliders: Dictionary = {}
@@ -2016,7 +2017,7 @@ func _enemy_strike(damage: float, message: String) -> void:
 		_toast("You slip through the strike. The enemy is open.")
 		player_stamina = minf(100.0, player_stamina + 8.0)
 		return
-	var actual := damage * (0.28 if is_guarding else 1.0) * (1.0 - float(armor_rank) * 0.08) * (1.15 if new_game_plus else 1.0)
+	var actual := damage * combat_difficulty * (0.28 if is_guarding else 1.0) * (1.0 - float(armor_rank) * 0.08) * (1.15 if new_game_plus else 1.0)
 	player_hp = maxf(1.0, player_hp - actual)
 	player_invulnerable = 0.55
 	_toast(message if not is_guarding else "Your guard turns the blow aside.")
@@ -2366,6 +2367,7 @@ func _build_ui() -> void:
 	_add_setting_slider(settings_controls, "Camera distance", 6.0, 13.0, 0.5, camera_distance, _set_camera_distance)
 	_add_setting_slider(settings_controls, "Ambient sound", 0.0, 1.0, 0.01, audio_volume, _set_audio_volume)
 	_add_setting_slider(settings_controls, "Text size", 0.8, 1.6, 0.05, text_scale, _set_text_scale)
+	_add_setting_slider(settings_controls, "Combat difficulty", 0.75, 1.5, 0.05, combat_difficulty, _set_combat_difficulty)
 	var journal_actions := HBoxContainer.new()
 	journal_actions.add_theme_constant_override("separation", 8)
 	journal_box.add_child(journal_actions)
@@ -2640,7 +2642,7 @@ func _begin_truth() -> void:
 
 func _start_stalker() -> void:
 	stalker_active = true
-	stalker_health = 110.0 if new_game_plus else 82.0
+	stalker_health = (110.0 if new_game_plus else 82.0) * combat_difficulty
 	stalker_windup = 0.0
 	stalker_attack_cooldown = 0.9
 	if stalker_warning_ring:
@@ -3212,7 +3214,7 @@ func _begin_vault() -> void:
 	story_stage = 4
 	warden_active = true
 	warden.visible = true
-	warden_health = 450.0 if new_game_plus else 360.0
+	warden_health = (450.0 if new_game_plus else 360.0) * combat_difficulty
 	warden_phase = 1
 	warden_down = false
 	pylons_left = 3
@@ -3532,6 +3534,11 @@ func _set_audio_volume(value: float) -> void:
 	_save_game()
 
 
+func _set_combat_difficulty(value: float) -> void:
+	combat_difficulty = value
+	_save_game()
+
+
 func _set_text_scale(value: float) -> void:
 	text_scale = value
 	if field_guide_text:
@@ -3667,7 +3674,7 @@ func _field_guide_copy(page: String) -> String:
 		"CODEX":
 			return "[font_size=21][color=#9cd9b8]CODEX · THE FIRST AGE[/color][/font_size]\n\n[b]The Firstborn[/b]\nThe first peoples shaped the living world before the Seven Seals were raised. Their names survive in roots, stone and the memories of the old shrines.\n\n[b]The Seven Seals[/b]\nSeven ancient bindings hold the fracture between the waking world and the unmade dark. Their balance is the hidden measure of every kingdom.\n\n[b]The Eternal Soul[/b]\nA soul is not a vessel to be owned. It is the continuity of a life, its choices and the memories freely carried forward.\n\n[b]The Verdant Covenant[/b]\nSoryn's order once guarded the breach. Its final keeper chose to protect the living rather than obey the fear of the old council.\n\n[b]The Vault Warden[/b]\nThe Warden is bound to the breach, not to the throne. Its purpose can be understood, challenged or renewed."
 		"SETTINGS":
-			return "[font_size=21][color=#9cd9b8]GAMEPLAY & ACCESSIBILITY SETTINGS[/color][/font_size]\n\nAdjust camera response, follow distance, ambient sound and readable text size. These preferences are stored in your selected local journey slot.\n\nThe camera settings apply immediately. Text size affects dialogue and the field guide. Sound controls adjust the procedural ambience."
+			return "[font_size=21][color=#9cd9b8]GAMEPLAY & ACCESSIBILITY SETTINGS[/color][/font_size]\n\nAdjust camera response, follow distance, ambient sound, readable text size and combat difficulty. These preferences are stored in your selected local journey slot.\n\nThe camera settings apply immediately. Text size affects dialogue and the field guide. Sound controls adjust the procedural ambience."
 		"HELP":
 			return "[font_size=21][color=#9cd9b8]FIELD MANUAL & ACCESSIBILITY[/color][/font_size]\n\n[b]Keyboard[/b]\nWASD / arrows: move · mouse: look · Space / left mouse: light strike · Shift: heavy strike · Q: Ember · R: dodge · G: guard · E: interact · Tab: quests · I: inventory · M: atlas · K: codex · Esc: release mouse / close panel.\n\n[b]Survival[/b]\nF: eat a ration · V: drink · H: use a tonic. Rest at the campfire to recover. Hunger and thirst rise slowly; replenish them before they become critical.\n\n[b]Companion[/b]\nC toggles Soryn between follow and wait after the covenant is formed. Heals are automatic when you are nearby and injured.\n\n[b]Touchscreen[/b]\nLeft virtual pad moves. Drag the central area to look. Right-side controls attack, cast, dodge and guard. Lower controls use provisions, open the journal and command Soryn.\n\n[b]Controller[/b]\nLeft stick moves · right stick looks · A interacts · B dodges · X light strike · Y Ember · right shoulder heavy strike · left shoulder commands Soryn · Start opens the field guide · Back closes the active panel.\n\n[b]Accessibility[/b]\nThe field journal contains the complete control reference and readable text descriptions for every marked landmark. Pause camera movement with Esc before reading. The game is offline and all progress is stored on this device."
 		_:
@@ -3831,6 +3838,7 @@ func _save_game() -> void:
 	config.set_value("settings", "camera_distance", camera_distance)
 	config.set_value("settings", "audio_volume", audio_volume)
 	config.set_value("settings", "text_scale", text_scale)
+	config.set_value("settings", "combat_difficulty", combat_difficulty)
 	config.set_value("journey", "player_name", player_name)
 	config.set_value("journey", "stalker_hp", stalker_health)
 	config.set_value("journey", "stage", story_stage)
@@ -3892,6 +3900,7 @@ func _load_game() -> void:
 	camera_distance = clampf(float(config.get_value("settings", "camera_distance", 9.4)), 6.0, 13.0)
 	audio_volume = clampf(float(config.get_value("settings", "audio_volume", 0.08)), 0.0, 1.0)
 	text_scale = clampf(float(config.get_value("settings", "text_scale", 1.0)), 0.8, 1.6)
+	combat_difficulty = clampf(float(config.get_value("settings", "combat_difficulty", 1.0)), 0.75, 1.5)
 	if ambient_player:
 		ambient_player.volume_db = linear_to_db(maxf(0.001, audio_volume))
 	if field_guide_text:
@@ -3902,7 +3911,8 @@ func _load_game() -> void:
 		"Camera sensitivity": camera_sensitivity,
 		"Camera distance": camera_distance,
 		"Ambient sound": audio_volume,
-		"Text size": text_scale
+		"Text size": text_scale,
+		"Combat difficulty": combat_difficulty
 	}
 	for setting_name in loaded_settings.keys():
 		if setting_sliders.has(setting_name):
