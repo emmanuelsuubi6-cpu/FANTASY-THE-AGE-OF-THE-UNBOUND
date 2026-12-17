@@ -26,7 +26,7 @@
     <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
 </defs>
-<rect width="1024" height="1024" rx="190" fill="url(#bg)"/>
+<rect width="1024" height="1024" fill="url(#bg)"/>
 <rect width="1024" height="1024" rx="190" fill="url(#aura)"/>
 <circle cx="512" cy="468" r="325" fill="none" stroke="#789a74" stroke-opacity=".13" stroke-width="5"/>
 <circle cx="512" cy="468" r="286" fill="none" stroke="url(#gold)" stroke-opacity=".76" stroke-width="13" stroke-dasharray="440 34 170 34 440 34 170 34" transform="rotate(-90 512 468)"/>

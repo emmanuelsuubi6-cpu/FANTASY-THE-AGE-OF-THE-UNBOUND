@@ -197,9 +197,22 @@ jobs:
           "${GODOT_BIN}" --headless --editor --path native/AetheriaFrontier --quit
           mkdir -p dist/ios
           "${GODOT_BIN}" --headless --path native/AetheriaFrontier \
-            --export-debug "iOS" "${GITHUB_WORKSPACE}/dist/ios/ELYNDRA-iOS-XcodeProject.zip"
+            --export-debug "iOS" "${GITHUB_WORKSPACE}/dist/ios/ELYNDRA-iOS-XcodeProject"
+          PROJECT_PATH="dist/ios/ELYNDRA-iOS-XcodeProject/ELYNDRA-iOS-XcodeProject.xcodeproj"
+          test -s "${PROJECT_PATH}/project.pbxproj"
+          xcodebuild -list -project "${PROJECT_PATH}"
+          ditto -c -k --sequesterRsrc --keepParent "dist/ios/ELYNDRA-iOS-XcodeProject" "dist/ios/ELYNDRA-iOS-XcodeProject.zip"
           test -s dist/ios/ELYNDRA-iOS-XcodeProject.zip
-          unzip -Z1 dist/ios/ELYNDRA-iOS-XcodeProject.zip | grep -Eq '\.xcodeproj/project\.pbxproj$'
+          unzip -Z1 dist/ios/ELYNDRA-iOS-XcodeProject.zip | grep -Eq '\.xcodeproj/project\.pbxproj
+
+      - name: Upload iOS Xcode project
+        uses: actions/upload-artifact@v4
+        with:
+          name: elyndra-ios-xcode-project
+          path: dist/ios/ELYNDRA-iOS-XcodeProject.zip
+          if-no-files-found: error
+          retention-days: 30
+
 
       - name: Upload iOS Xcode project
         uses: actions/upload-artifact@v4
