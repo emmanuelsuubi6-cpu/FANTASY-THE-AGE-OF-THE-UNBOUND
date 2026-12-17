@@ -84,6 +84,9 @@ func _run_smoke() -> void:
 	if float(game.get("player_hp")) < 79.0 or float(game.get("player_stamina")) != 100.0 or float(game.get("player_aether")) != 70.0:
 		_fail("Camp rest did not restore the player's combat resources.")
 		return
+	if not gathered_mesh.visible or bool(gathered.get("gather_moonleaf_01", true)):
+		_fail("Camp rest did not renew harvested fieldcraft sites after the two-dawn window.")
+		return
 
 	# Complete Mara's optional solo quest and verify its local rewards.
 	game.set("mossfield_quest_state", 0)
@@ -122,6 +125,28 @@ func _run_smoke() -> void:
 		return
 	if int(game.get("ironwood")) != 0 or int(game.get("sunmoss")) != 0:
 		_fail("Old Watch beacon side quest did not consume its materials.")
+		return
+
+	# Complete Soryn's third optional solo quest after the vault choice.
+	game.set("soryn_quest_state", 0)
+	game.call("_accept_soryn_quest")
+	game.set("moonleaf", 1)
+	game.set("sunmoss", 1)
+	game.set("ironwood", 1)
+	var rootbound_gold_before := int(game.get("gold"))
+	var rootbound_level_before := int(game.get("level"))
+	var rootbound_xp_before := int(game.get("player_xp"))
+	var rootbound_tonics_before := int(game.get("tonics"))
+	game.call("_complete_soryn_quest")
+	var rootbound_progressed := int(game.get("level")) > rootbound_level_before or int(game.get("player_xp")) >= rootbound_xp_before + 40
+	if int(game.get("soryn_quest_state")) != 2:
+		_fail("Rootbound Names quest did not complete.")
+		return
+	if int(game.get("gold")) != rootbound_gold_before + 32 or not rootbound_progressed or int(game.get("tonics")) != rootbound_tonics_before + 1:
+		_fail("Rootbound Names quest rewards were not granted.")
+		return
+	if int(game.get("moonleaf")) != 0 or int(game.get("sunmoss")) != 0 or int(game.get("ironwood")) != 0:
+		_fail("Rootbound Names quest did not consume its ingredients.")
 		return
 
 	# Verify Soryn's offline covenant companion follows, waits, and heals.
@@ -165,5 +190,5 @@ func _run_smoke() -> void:
 		return
 
 	game.call("_save_game")
-	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's optional beacon quest, Soryn companion follow/wait/healing and save recovery.")
+	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's and Soryn's optional solo quests, companion follow/wait/healing and save recovery.")
 	quit(0)

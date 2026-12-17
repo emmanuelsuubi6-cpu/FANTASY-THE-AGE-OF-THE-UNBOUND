@@ -20,7 +20,9 @@ ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and
 - [x] Add a local day-night cycle, campfire rest, restorative recovery and persisted calendar.
 - [x] Add Mara's optional single-player quest, persistent completion and local rewards.
 - [x] Add Captain Ivo's optional beacon-repair quest with persistent completion and local rewards.
-- Add at least three optional quests, one dungeon branch and a post-ending free-roam state.
+- [x] Add Soryn's optional Rootbound Names story, renewable fieldcraft resources, and local rewards.
+- [x] Add at least three optional quests.
+- Add one optional dungeon branch and expand post-ending free-roam activities.
 - Add controller support, remapping, subtitles, text scaling, audio sliders and graphics presets.
 - Add save slots, manual save, autosave notifications, versioned migration and export/import backup.
 

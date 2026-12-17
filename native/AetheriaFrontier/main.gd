@@ -59,6 +59,8 @@ var fieldcraft_rank := 1
 var gathered_nodes: Dictionary = {}
 var mossfield_quest_state := 0
 var watch_quest_state := 0
+var soryn_quest_state := 0
+var last_fieldcraft_regrowth_day := 1
 var companion_waiting := false
 var companion_heal_cooldown := 0.0
 var gather_node_meshes: Dictionary = {}
@@ -2600,10 +2602,49 @@ func _warn_greyhaven() -> void:
 
 
 func _on_soryn() -> void:
+	if story_stage >= 4:
+		if soryn_quest_state == 0:
+			_open_dialogue("SORYN · THE ROOTBOUND NAMES", "The shrine's oldest roots have gone grey. Soryn touches the bark, listening. “Three names were carved here before the seals were made. The Warden remembers them, but the roots cannot hear. Bring one Moonleaf, one Sunmoss and one Ironwood. I can wake the names without binding them to us.”", [
+				{"text": "I will restore the names. The roots should remember.", "action": Callable(self, "_accept_soryn_quest")},
+				{"text": "Let the shrine rest for now.", "action": Callable(self, "_close_dialogue")}
+			])
+		elif soryn_quest_state == 1:
+			if moonleaf >= 1 and sunmoss >= 1 and ironwood >= 1:
+				_open_dialogue("SORYN · THE LIVING ARCHIVE", "The three materials answer one another in Soryn's hands. Roots uncoil from the stone and reveal three names, each still warm with a life once lived. “Memory is not a chain,” Soryn says. “It is a door held open.”", [
+					{"text": "Give the materials and awaken the shrine.", "action": Callable(self, "_complete_soryn_quest")}
+				])
+			else:
+				_open_dialogue("SORYN · THE ROOTBOUND NAMES", "“One Moonleaf, one Sunmoss and one Ironwood. The March will renew its gathered growth after two dawns. The names can wait.”")
+		else:
+			_open_dialogue("SORYN · THE LIVING ARCHIVE", "The old names glow softly beneath the shrine. Soryn keeps the archive open to every traveller who comes seeking what was lost.")
+		return
 	_open_dialogue("SORYN · KEEPER OF THE GREEN THRESHOLD", "Pale roots wind around the old stairs. “Our order called the Warden a monster because we needed a name for fear. It has held the breach shut since my grandmother's grandmother.”", [
 		{"text": "Make a covenant. Keep the breach closed together.", "action": Callable(self, "_make_pact")},
 		{"text": "Take a warding mark. Enter the vault alone.", "action": Callable(self, "_take_ward")}
 	])
+
+
+func _accept_soryn_quest() -> void:
+	soryn_quest_state = 1
+	_toast("Side quest accepted · The Rootbound Names.")
+	_save_game()
+	_update_hud()
+
+
+func _complete_soryn_quest() -> void:
+	if soryn_quest_state != 1 or moonleaf < 1 or sunmoss < 1 or ironwood < 1:
+		return
+	moonleaf -= 1
+	sunmoss -= 1
+	ironwood -= 1
+	soryn_quest_state = 2
+	gold += 32
+	tonics += 1
+	player_xp += 40
+	_level_up_if_ready()
+	_save_game()
+	_update_hud()
+	_toast("The Rootbound Names awaken · 32 crowns, a tonic and 40 experience.")
 
 
 func _toggle_companion_stance() -> void:
@@ -2781,6 +2822,7 @@ func _rest_at_camp() -> void:
 		return
 	world_day += 1
 	world_hour = 7.0
+	_regrow_gathering_sites_if_due()
 	player_hp = minf(100.0, player_hp + 55.0)
 	player_stamina = 100.0
 	player_aether = 70.0
@@ -2791,6 +2833,20 @@ func _rest_at_camp() -> void:
 	_update_hud()
 	_toast("Dawn breaks over Greyhaven. Your wounds are mended; hunger and thirst have returned.")
 	
+
+func _regrow_gathering_sites_if_due() -> void:
+	if world_day - last_fieldcraft_regrowth_day < 2:
+		return
+	for node_id in gathered_nodes.keys():
+		gathered_nodes[node_id] = false
+		if gather_node_meshes.has(node_id):
+			var gather_node: Node3D = gather_node_meshes[node_id]
+			if is_instance_valid(gather_node):
+				gather_node.visible = true
+	last_fieldcraft_regrowth_day = world_day
+	_toast("Dawn renewal · the March's gathered plants and roots have regrown.")
+	_save_game()
+
 
 func _update_world_clock() -> void:
 	if world_clock_label:
@@ -2849,9 +2905,10 @@ func _journal_copy() -> String:
 	var fieldcraft := "\n\n[b]Fieldcraft rank %d:[/b] %d / %d experience · %d Moonleaf · %d Sunmoss · %d Ironwood" % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
 	var side_quest := "\n\n[b]Side story · A Remedy for Mossfield:[/b] " + ("Complete. The lane is safe." if mossfield_quest_state == 2 else ("Gather 2 Moonleaf and 1 Sunmoss for Mara." if mossfield_quest_state == 1 else "Not yet accepted. Ask Mara about the sick neighbours."))
 	var watch_quest := "\n\n[b]Side story · A Beacon for Old Watch:[/b] " + ("Complete. The green beacon shines over the March." if watch_quest_state == 2 else ("Bring 2 Ironwood and 1 Sunmoss to Captain Ivo." if watch_quest_state == 1 else "Not yet accepted. Speak with Ivo about the beacon."))
+	var soryn_quest := "\n\n[b]Side story · The Rootbound Names:[/b] " + ("Complete. The shrine's living archive is open." if soryn_quest_state == 2 else ("Bring 1 Moonleaf, 1 Sunmoss and 1 Ironwood to Soryn." if soryn_quest_state == 1 else "Not yet accepted. Speak with Soryn after reaching the Vault."))
 	var companion_status := "\n\n[b]Verdant companion:[/b] " + ("Soryn is waiting at the last place you left him." if companion_waiting else ("Soryn follows your road and tends your wounds." if covenant_pact else "No companion oath has been made."))
 	var calendar := "\n\n[b]March calendar:[/b] Day %d · %02d:%02d" % [world_day, int(floor(world_hour)), int(floor((world_hour - floor(world_hour)) * 60.0))]
-	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + watch_quest + companion_status + calendar
+	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + watch_quest + soryn_quest + companion_status + calendar
 
 
 func _update_hud() -> void:
@@ -2895,6 +2952,8 @@ func _update_hud() -> void:
 			allowed = story_stage <= 1 or mossfield_quest_state == 1
 		if String(hotspot["id"]) == "ivo":
 			allowed = story_stage == 2 or watch_quest_state == 1
+		if String(hotspot["id"]) == "soryn":
+			allowed = story_stage == 3 or (story_stage >= 4 and soryn_quest_state < 2)
 		if String(hotspot["id"]) == "cart":
 			allowed = story_stage == 1
 		if String(hotspot["id"]) == "warden":
@@ -2936,11 +2995,13 @@ func _save_game() -> void:
 	if FileAccess.file_exists(SAVE_PATH) and previous.load(SAVE_PATH) == OK:
 		previous.save(SAVE_BACKUP_PATH)
 	var config := ConfigFile.new()
-	config.set_value("meta", "schema", 6)
+	config.set_value("meta", "schema", 7)
 	config.set_value("journey", "world_hour", world_hour)
 	config.set_value("journey", "world_day", world_day)
 	config.set_value("journey", "mossfield_quest", mossfield_quest_state)
 	config.set_value("journey", "watch_quest", watch_quest_state)
+	config.set_value("journey", "soryn_quest", soryn_quest_state)
+	config.set_value("journey", "last_fieldcraft_regrowth_day", last_fieldcraft_regrowth_day)
 	config.set_value("journey", "player_name", player_name)
 	config.set_value("journey", "stalker_hp", stalker_health)
 	config.set_value("journey", "stage", story_stage)
@@ -2997,6 +3058,8 @@ func _load_game() -> void:
 	world_day = clampi(int(config.get_value("journey", "world_day", 1)), 1, 9999)
 	mossfield_quest_state = clampi(int(config.get_value("journey", "mossfield_quest", 0)), 0, 2)
 	watch_quest_state = clampi(int(config.get_value("journey", "watch_quest", 0)), 0, 2)
+	soryn_quest_state = clampi(int(config.get_value("journey", "soryn_quest", 0)), 0, 2)
+	last_fieldcraft_regrowth_day = clampi(int(config.get_value("journey", "last_fieldcraft_regrowth_day", 1)), 1, 9999)
 	story_stage = clampi(int(config.get_value("journey", "stage", 0)), 0, 5)
 	player.global_position = config.get_value("journey", "position", Vector3(0.0, 0.0, 6.0))
 	player_hp = clampf(float(config.get_value("journey", "hp", 100.0)), 1.0, 100.0)

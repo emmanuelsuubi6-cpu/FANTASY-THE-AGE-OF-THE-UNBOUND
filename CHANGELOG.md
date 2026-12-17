@@ -35,3 +35,12 @@ This update improves the existing First Frontier vertical slice. It does not com
 - Added a journal companion status and the `C` stance control.
 - Expanded smoke coverage to verify companion creation, healing and stance changes.
 - Prevented overlapping platform builds from cancelling an in-progress iOS export.
+
+
+## 0.5.0 — The Rootbound Names
+
+- Added Soryn's third optional quest to restore the shrine's living archive.
+- Added two-dawn fieldcraft resource renewal at camp, with regrowth state saved locally.
+- Expanded the journal with all three optional story states.
+- Updated app versions to 0.5.0 (Android version code 4) and save schema 7.
+- Expanded integration coverage to validate the third quest and its rewards.
