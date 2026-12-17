@@ -110,12 +110,14 @@ func _run_smoke() -> void:
 	game.set("sunmoss", 1)
 	var beacon_gold_before := int(game.get("gold"))
 	var beacon_xp_before := int(game.get("player_xp"))
+	var beacon_level_before := int(game.get("level"))
 	var beacon_tonics_before := int(game.get("tonics"))
 	game.call("_complete_watch_quest")
 	if int(game.get("watch_quest_state")) != 2:
 		_fail("Old Watch beacon side quest did not complete.")
 		return
-	if int(game.get("gold")) != beacon_gold_before + 26 or int(game.get("player_xp")) < beacon_xp_before + 35 or int(game.get("tonics")) != beacon_tonics_before + 1:
+	var beacon_progressed := int(game.get("level")) > beacon_level_before or int(game.get("player_xp")) >= beacon_xp_before + 35
+	if int(game.get("gold")) != beacon_gold_before + 26 or not beacon_progressed or int(game.get("tonics")) != beacon_tonics_before + 1:
 		_fail("Old Watch beacon side quest rewards were not granted.")
 		return
 	if int(game.get("ironwood")) != 0 or int(game.get("sunmoss")) != 0:

@@ -324,7 +324,7 @@ func _build_environment() -> void:
 	sky.sky_material = sky_material
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
-	environment.ambient_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_energy = 0.68
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_exposure = 1.0
@@ -1327,7 +1327,7 @@ func _build_rain() -> void:
 	rain.position = Vector3(0.0, 9.0, 6.0)
 	var drop := BoxMesh.new()
 	drop.size = Vector3(0.018, 0.56, 0.018)
-	rain.draw_pass_1 = drop
+	rain.mesh = drop
 	var rain_mat := StandardMaterial3D.new()
 	rain_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	rain_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -1442,7 +1442,7 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	message_clock = maxf(0.0, message_clock - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
-	if rain and player:
+	if rain and rain.is_inside_tree() and player and player.is_inside_tree():
 		rain.global_position = player.global_position + Vector3(0.0, 9.0, 0.0)
 	for i in range(map_marker_nodes.size()):
 		var mote := map_marker_nodes[i]
