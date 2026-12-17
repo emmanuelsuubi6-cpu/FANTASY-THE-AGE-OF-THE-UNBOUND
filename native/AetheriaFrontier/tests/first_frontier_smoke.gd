@@ -162,6 +162,31 @@ func _run_smoke() -> void:
 		_fail("Field guide atlas, codex or help page did not render.")
 		return
 
+	# Complete the optional Whispering Hollow dungeon and validate its rewards.
+	game.set("dungeon_state", 0)
+	game.set("dungeon_inside", false)
+	game.set("dungeon_echoes_found", [false, false, false])
+	var echo_nodes: Array = game.get("dungeon_echo_nodes")
+	if echo_nodes.size() != 3:
+		_fail("Whispering Hollow did not create three memory echoes.")
+		return
+	var hollow_gold_before := int(game.get("gold"))
+	var hollow_xp_before := int(game.get("player_xp"))
+	var hollow_tonics_before := int(game.get("tonics"))
+	game.call("_enter_whispering_hollow")
+	for echo_index in range(3):
+		game.call("_collect_dungeon_echo", echo_index)
+	if int(game.get("dungeon_state")) != 2 or bool(game.get("dungeon_inside")):
+		_fail("Whispering Hollow did not complete after recovering its three echoes.")
+		return
+	if int(game.get("gold")) != hollow_gold_before + 55 or int(game.get("player_xp")) < hollow_xp_before + 70 or int(game.get("tonics")) != hollow_tonics_before + 2:
+		_fail("Whispering Hollow rewards were not granted.")
+		return
+	if bool(echo_nodes[0].visible) or bool(echo_nodes[1].visible) or bool(echo_nodes[2].visible):
+		_fail("Recovered memory echoes remained visible.")
+		return
+	game.call("_leave_whispering_hollow")
+
 	# Verify Soryn's offline covenant companion follows, waits, and heals.
 	if game.get("soryn_companion") == null:
 		_fail("Soryn companion actor was not created.")
@@ -203,5 +228,5 @@ func _run_smoke() -> void:
 		return
 
 	game.call("_save_game")
-	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's and Soryn's optional solo quests, field guide journal/inventory/atlas/codex/help pages, companion follow/wait/healing and save recovery.")
+	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's and Soryn's optional solo quests, field guide journal/inventory/atlas/codex/help pages, Whispering Hollow dungeon completion/rewards, companion follow/wait/healing and save recovery.")
 	quit(0)

@@ -49,3 +49,8 @@ The in-game field guide is opened with Tab and provides:
 - **Help:** keyboard/touch controls, survival loop, companion commands and offline-save notes.
 
 The guide also includes a manual local save action. Keyboard shortcuts: I opens Pack, M opens Atlas, K opens Codex, Tab opens Quests. This is a functional in-game text atlas and codex, not a fully illustrated navigable map.
+
+
+## Optional dungeon: Whispering Hollow
+
+Unlocked after reaching Old Watch, the arch east of the watch leads to a compact optional echo chamber. Recover three memory echoes, then leave through the marked return point. Completion grants 55 crowns, two field tonics and 70 experience. Echo collection and completion are stored in the offline save. The chamber is a compact handcrafted encounter space, not a multi-floor dungeon.
