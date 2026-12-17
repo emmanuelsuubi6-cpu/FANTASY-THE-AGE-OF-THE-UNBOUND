@@ -1630,11 +1630,15 @@ func _damage_stalker(amount: float) -> void:
 	if stalker_health <= 0.0:
 		stalker_dead = true
 		stalker_active = false
+		stalker_windup = 0.0
+		if stalker_warning_ring:
+			stalker_warning_ring.visible = false
 		stalker.visible = false
 		player_xp += 42
 		_level_up_if_ready()
 		gold += 5
 		_toast("The Briar Stalker yields · a copper button lies beneath its collar.")
+		_save_game()
 	else:
 		_toast("Briar Stalker · %d vitality" % roundi(stalker_health))
 	_update_hud()
