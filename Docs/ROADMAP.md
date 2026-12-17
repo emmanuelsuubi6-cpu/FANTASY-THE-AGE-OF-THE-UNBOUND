@@ -1,36 +1,42 @@
-# Production Roadmap
+# ELYNDRA — Production Roadmap
+**Baseline: December 2026**
 
-## Milestone 0: Repository foundation
-- [x] Master design, system contracts and content bible.
-- [x] Playable browser systems prototype.
-- [x] Godot 4.8 3D First Frontier vertical slice and embedded Windows x86_64 export.
-- [x] UE5 C++ starter module.
-- [x] CI static validation.
-- [ ] Generate and compile UE project in selected engine version.
+## Delivered repository foundation
+- [x] Core vision, seven-kingdom setting, content bible and systems contracts.
+- [x] Browser-based 2D First Frontier prologue with local saves and keyboard/touch input.
+- [x] Godot 4.8 native 3D First Frontier chapter with exploration, dialogue, combat, survival, a multi-phase boss and branching finale.
+- [x] Windows x64 export preset.
+- [x] Android ARM64 export preset and on-screen touch input layer.
+- [x] CI workflow configured for Windows and Android test artifacts.
+- [ ] Verify CI artifacts and complete clean-device QA.
 
-## Milestone 1: Core prototype
-- [x] Player identity, frontier travel and interactions.
-- [x] Stamina, defense, spell action and boss phase demonstration.
-- [x] Survival, gathering, crafting and local save demonstration.
-- [x] Binding and single-active-Divinity demonstration.
-- [x] Native 3D movement, branching chapter, reactive combat, autosave, and a multi-phase Vault Warden.
-- [x] Procedural frontier scene with wind, water, rain, fog, dynamic lighting, and resonance pylons.
-- [ ] Animation-driven real-time combat in UE.
-- [ ] Automated gameplay tests and input rebinding.
+## Milestone 1 — First Frontier release candidate
+Validate Windows on clean Windows 10/11 machines; install and smoke-test Android ARM64 on low-, mid- and high-tier devices; verify saves, suspend/resume, touch controls, thermals and memory; add controller remapping, accessibility settings, options and privacy-conscious crash reporting.
 
-## Milestone 2: Vertical slice
-Greyhaven hub, NPC schedules, wilderness route, dungeon, boss, three factions, companion, one bindable entity, save migration/recovery tests and performance targets on minimum Windows/Android/iOS hardware.
+**Acceptance:** no critical crash or save-loss defect in the declared test matrix; artifacts reproducible from tagged source.
 
-## Milestone 3: First Frontier
-Expand quests, creatures, crafting, economy, settlement content, systemic events, simulation LOD, accessibility, localization, QA and optimization.
+## Milestone 2 — Vertical slice expansion
+Add one complete profession path, a workshop and regional trade loop; NPC schedules, needs, relationships and witnessed-event memory; a companion arc and second dungeon; a home parcel with furnishing, storage and construction; save migration, backup/restore and automated gameplay tests.
 
-## Milestone 4: Release
-Windows, Android and iOS release candidates, store compliance, signing, privacy and support operations.
+**Acceptance:** adventure, profession and home loops each have a short playable arc with visible consequences.
 
-## Post-launch
-Multiplayer feasibility only after single-player release stability.
+## Milestone 3 — Aetherion regional sandbox
+Expand Greyhaven with districts, services, citizens and local politics. Add village growth, property, contracts, crafting quality, transport, supply chains, faction influence, law, governance, settlement events, family foundations and bounded inheritance.
 
-## Acceptance
-Combat costs/range/recovery are clear; bosses have learnable counterplay; no save contains more than one active Divinity; mercy and binding are separately tested; survival communicates cause/remedy; central quest can be completed, deferred or ignored; simulation uses near/far fidelity tiers; builds pass real-device QA.
+**Acceptance:** the player can complete the regional story or ignore it and still maintain a coherent profession and life loop.
 
+## Milestone 4 — Seven-kingdom campaign
+Build distinct capital and frontier regions for Sylvaris, Drakmor, Qasyr, Vinterra, Thalassia and Noctyra. Add cultural histories, traversal, regional economies, complete Fracturing of Eternity narrative, multiple claimants and endings, creature ecology, dungeons, factions and companions.
 
+**Acceptance:** each kingdom has a recognizable gameplay identity, not merely a different art set.
+
+## Milestone 5 — Persistent world and MMORPG feasibility
+Prototype server-authoritative co-op, then limited shared-world zones. Build identity, persistence, authority, abuse reporting, moderation, anti-cheat and operations tooling. Validate economy integrity, home privacy, instance rules, rollback recovery, population density and simulation LOD.
+
+**Acceptance:** shared-world play is secure and stable without undermining solo play or allowing permanent territory lockout.
+
+## Milestone 6 — Commercial production
+Production art/animation, voice acting, original music, cinematic direction, localization, accessibility certification, platform certification, legal review, customer support and release operations.
+
+## Explicit current-build boundary
+The current vertical slice is not a finished AAA MMORPG, does not contain all seven kingdoms, and does not implement the complete family, empire, economy or NPC simulation systems. Those are production milestones, not hidden features.

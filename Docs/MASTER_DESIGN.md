@@ -1,59 +1,101 @@
-# Master Game Design Document
-Version 1.2 | First Frontier production baseline
+# ELYNDRA — Master Game Design Document
+**The Age of Eternity | Creative and systems foundation | v1.0**
 
-## Vision
-Aetheria is a persistent fantasy world where players may become adventurers, artisans, traders, explorers, faction operatives, homesteaders or seekers of supernatural power. The world advances through schedules, ecology, trade, weather and political pressures whether or not the player is present.
+## 1. Product identity
+**Genre:** Fantasy action RPG, open-world life simulator, sandbox and long-term MMORPG architecture.  
+**Platforms:** Windows PC and Android prototype; future console targets.  
+**Camera:** First-person and third-person are intended production options. The current native slice is third-person.  
+**Play styles:** Solo narrative, optional co-op, social sandbox and persistent shared-world ambitions.
 
-## World
-Seven continents:
-- Aurelion: fertile heartlands, old crowns and contested roads.
-- Sylvaris: ancient forests, living ruins and spirit covenants.
-- Drakmor: volcanic ranges, dragon-blooded lineages and forge cities.
-- Vharos: salt deserts, buried empires and caravan powers.
-- Frostheim: glacial holds, long nights and survival cultures.
-- Ashenreach: scarred lands, forbidden research and ash storms.
-- Aetherfall: fractured sky-isles, unstable ley lines and Sundering scars.
+### North-star promise
+ELYNDRA is a world where the player chooses what a meaningful life looks like. A hero, farmer, architect, merchant, explorer, mage, parent, guildmaster, noble or monarch should all be valid identities. The main story invites participation; it does not own the player's time.
 
-The First Frontier is a borderland in Aurelion adjoining Sylvaris: Greyhaven, Mossfield, Briarwood, Old Watch, Sundered Shrine and Sundering Vault.
+### Design pillars
+1. **Self-authored life:** Identity grows through actions, relationships, work, discoveries and commitments, not a mandatory class.
+2. **A world with memory:** NPCs, institutions and places respond to visible actions and retain proportionate memories.
+3. **Consequential freedom:** Choices change access, trust, trade, local leadership and settlement futures.
+4. **Meaningful density:** Regions prioritize handcrafted landmarks, layered routes, secrets and systemic activity over empty square kilometres.
+5. **Shared authorship, protected agency:** Multiplayer creates social stories without forcing every activity into competition or making solo play second-class.
+6. **Distinct mythic identity:** The Firstborn, Eternal Soul, Seven Seals and kingdom cultures form one coherent original setting.
 
-## Lore
-Seven Primordials shaped existence. Their conflict, the First Sundering, fractured their power into Aether Shards. The Age of Unbinding brings unstable magic, ancient discoveries, political rivalries and signs of their return. The central story is optional.
+## 2. Cosmology and central narrative
+The Firstborn brought life, time and magic into being. It was neither a simple demon nor a benevolent god. Its power was too fundamental for mortal institutions to understand. Seven ancient civilizations joined to bind it beneath the world. Each civilization became the foundation of a kingdom; each inherited a Seal, a duty and a partial version of the history.
 
-## Player identity
-Species, origin, background, culture, appearance and disciplines define identity. Origins influence starting equipment, contacts, dialogue and reputation, never permanently locking progression. Planned species: Human, Sylvan, Stonekin, Drakari, Umbral, Tideborn and Aether-touched.
+The Seals are failing. Magic changes unpredictably, dead cities stir, dragons return, and people disappear near places where the world's memory is thin. The **Eternal Soul** is an unusual capacity to perceive and influence the ancient bonds. It is not a compulsory hero badge and does not make the player the only person who matters. Seven influential claimants have their own histories, interpretations and agendas.
 
-## Combat
-Readable character-action strings meet deliberate stamina and defense: weapon-specific light/heavy chains, dodge, parry, block, grapples, finishers, stagger, telegraphed enemy intent, multi-phase bosses and environmental opportunities. Responsive input, hit confirmation and readable recovery windows are mandatory.
+## 3. The seven kingdoms
 
-## Magic
-Modular schools include elemental, divine, spiritual, forbidden, fundamental, rune, bloodline and experimental magic. A spell defines form, element, delivery, modifiers, cost, risk and mastery. Combinations require compatibility rules and explicit failure outcomes. Forbidden magic may cause corruption and social consequences.
+### Aetherion — The Human Kingdom
+Royal courts, noble houses, fortified cities, tournaments, guild charters and dense trade routes. Its tension is whether political order protects ordinary people or preserves inherited power. Themes: authority, ambition and civilization.
 
-## Progression
-Warrior, Knight, Rogue, Archer, Mage, Cleric, Ranger and Alchemist are foundational disciplines. Hybrids emerge through mastery and discoveries: Spellblade, Paladin, Shadowcaster and Dragon Knight. No permanent class selection.
+### Sylvaris — The Elven Dominion
+Ancient forests, living settlements, spirit paths, magical wildlife, old gods and long-lived houses. Its people disagree over whether the forest should adapt or remain inviolate. Themes: nature, memory and immortality.
 
-## Survival
-Hunger, thirst, fatigue, temperature, injury, illness, poison, sleep debt and magical corruption have staged, understandable effects. Food, water, shelter, clothing, medicine and rest provide counterplay.
+### Drakmor — The Mountain Holds
+Mountain fortresses, subterranean cities, vast mines, master forges, engineering guilds and colossal things beneath the stone. Wealth and craft carry status, but extraction has consequences. Themes: invention, endurance and legacy.
 
-## Simulation
-NPCs have roles, schedules, needs, relationships, memories and faction affiliations. Near-field actors run detailed simulation; distant actors use coarse time-step updates. Economies respond to stock, demand, routes, weather and conflict. Wildlife uses habitat, food, threat and breeding rules. Political change is event-driven and auditable.
+### Qasyr — The Sun Empire
+Desert seas, oasis capitals, caravan roads, astronomical temples, buried libraries and ancient waterworks. Trade and scholarship compete with ruling-house monopolies. Themes: discovery, commerce and knowledge.
 
-## Economy and factions
-Gathering, crafting, quality, durability, trade, property, workshops, settlements and organizations share resource definitions. Kingdoms, guilds, faiths, criminal networks, armies and magical institutions track goals, assets, influence, relations and territory.
+### Vinterra — The Frozen North
+Glacial coasts, pine forests, longhouses, frozen oceans, dragon-haunted peaks and survival cultures. Communities value shared obligation, but old oaths can become chains. Themes: courage, survival and forgotten history.
 
-## Creatures and bosses
-Creatures support ecology, hunting, study, taming and companionship where appropriate. Bosses have type tags, independent rarity and rank, signature mechanics, passives, actives, ultimate, phases, enrage, weaknesses, resistances, psychology, death behavior and binding eligibility.
+### Thalassia — The Oceanic Kingdom
+Island republics, coral cities, shipwrights, navigators, pirates, sea temples and underwater civilizations. Tidal routes shape politics and commerce. Themes: freedom, exploration and the unknown.
 
-## Binded entities and Divinities
-Eligible defeated entities may request mercy. Negotiation, vessel compatibility and ritual success are distinct. Bound minds retain memories, personalities, desires, abilities and possible rebellion. Divinities are supernatural authorities; exactly one may be active. Replacement requires an explicit ritual and a resolved disposition for the former authority.
+### Noctyra — The Shattered Realm
+Corrupted valleys, fallen capitals, forbidden academies, fractured time and civilizations that should have remained buried. It is dangerous, but not every inhabitant is irredeemable. Themes: consequence, mystery and forbidden power.
 
-## Equipment
-Rarity and rank are independent. Reinforcement spans +0 to +20. Infusion changes magical properties; Awakening reveals identity; Binding houses a living entity. These systems interact only through explicit compatibility rules.
+Each kingdom contains capitals, secondary cities, villages, hamlets, forts, wilderness, dungeons, ruins and secret places. Regional identity comes from architecture, materials, clothing, food, law, music, ecology and social customs, not only colour palettes.
 
-## Narrative and interface
-Hand-authored central and regional arcs coexist with companion stories and systemic events. Character, equipment, inventory, magic, skills, journal, map, crafting, factions, relationships and bestiary are first-class screens.
+## 4. Player identity and progression
+Playable peoples: Humans, High Elves, Wood Elves, Dwarves, Dragonkin, Beastfolk, Vampyric Bloodlines and Ancientborn. Species provide distinctive physiology and cultural context without permanently locking a player out of a profession or relationship.
 
-## Technical direction
-UE5 target, modular C++ gameplay systems, Blueprint presentation/content, data assets/tables, World Partition for large regions, level streaming for interiors, Gameplay Tags/Abilities where appropriate, deterministic simulation inputs, versioned saves and automated tests.
+The creator covers face, body proportions, height, build, skin, hair, voice, markings, scars, jewellery, background, childhood, starting culture and personality tendencies. Origin influences contacts, dialogue, knowledge and modest equipment, never permanent career access.
 
-## Multiplayer
-Post-launch only. Keep architecture extensible without compromising single-player delivery.
+There is **no fixed class**. Progression grows through use, training, mentors, books, quests, crafted tools and discoveries. Martial disciplines, magic schools, trade skills and social skills can be combined. Power has costs: time, materials, injury risk, reputation, legal status or magical corruption.
+
+## 5. Core gameplay loops
+- **Adventure:** prepare → travel → observe → investigate → fight/negotiate/sneak → recover → report or keep the discovery.
+- **Profession:** source materials → produce goods or services → establish quality and reputation → fulfil demand → reinvest in tools, staff and premises.
+- **Life:** build a home → form relationships → participate in community → raise or mentor a family → preserve a legacy.
+- **Settlement:** acquire a site → survey and plan → secure permits and materials → construct → attract residents → provide services → govern and defend.
+- **Power:** join or create an institution → earn trust → build influence → negotiate, compete or command → live with the consequences.
+
+Each loop needs a satisfying early-game version and a deeper long-term layer. None requires completion of the central narrative.
+
+## 6. Combat, magic and exploration
+Combat is readable, responsive and tactical. Weapons have distinct reach, commitment, recovery, stamina use and counterplay. Defence includes dodge, guard, parry and positioning. Enemies communicate intent with animation, sound and readable telegraphs. Bosses change behaviour by phase and reward learning, not only higher damage.
+
+Magic combines school, form, delivery, target, element, cost, risk and mastery. Schools include elemental, nature, spiritual, divine, bloodline, rune, alchemical, forbidden and fundamental magic. Experimentation is encouraged, but combinations need clear rules and visible failure states.
+
+Exploration combines landmarks, environmental storytelling, archaeology, ecology, traversal, dynamic weather and discoveries that can alter local knowledge or value.
+
+## 7. Life, family and property simulation
+Homes support ownership, renting, furnishing, storage, crafting stations and household routines. Family systems support courtship, consent, marriage, adoption where appropriate, parenting, education, inheritance and intergenerational relationships. Children are authored characters with needs and age-appropriate agency, never passive inventory.
+
+NPC relationships are not a single affection score. Trust, affection, respect, fear, obligation, rivalry and familiarity are distinct and contextual. Romance requires compatibility, mutual choice, time and meaningful interaction.
+
+Dynasties preserve names, property, stories, traits and social standing across generations. Succession rules are understandable and allow player choice. Family play is never a progression prerequisite.
+
+## 8. Construction, economy and governance
+Construction begins with modular homes and workshops and expands toward farms, roads, public buildings, walls, keeps and planned settlements. Building systems account for footprint, terrain, materials, structural requirements, labour, access, services and local rules.
+
+Economies respond to production, stock, demand, transport cost, season, conflict, taxation and scarcity. Player businesses can hire NPC staff, fulfil contracts, build supplier relationships and gain local reputation. Trade needs anti-duplication controls and a readable market history.
+
+Kingdom leadership is a late-game social role, not a simple level-up. Governance includes legitimacy, law, taxes, public works, diplomacy, succession, security and citizen welfare. Player rule is constrained by institutions, opposition, logistics and consequences.
+
+## 9. Living-world simulation
+NPCs have identities, roles, schedules, needs, homes/workplaces, relationships, memories, goals and faction ties. Detailed simulation runs near the player; distant actors use coarse time steps and event summaries. The player can discover evidence of off-screen activity.
+
+The world advances through seasons, weather, harvest, migration, wildlife, trade, conflicts, construction and political events. Simulation rules are deterministic where practical, inspectable in logs and resilient to offline time jumps.
+
+## 10. Narrative, multiplayer and technology
+The central arc, **The Fracturing of Eternity**, is a web of regional paths, alliances, claimants and endings. It can be advanced, paused or ignored. Companions have independent goals and loyalty boundaries. Antagonists have coherent motives and can be negotiated with where the story supports it.
+
+The first product is single-player. Multiplayer should be added only when persistence, authority, cheating, economy integrity, moderation, privacy and service costs can be operated responsibly. The target is server-authoritative co-op and shared-world play with solo-friendly story instances and protected personal spaces.
+
+The current playable frontier uses Godot 4.8. The Unreal C++ scaffold is retained for eventual production-engine evaluation, not represented as a compiled game. Final engine selection requires a measured prototype covering world streaming, animation, AI population, mobile rendering, build automation, source-control workflow and production cost.
+
+## 11. Product boundary
+The repository currently demonstrates one authored frontier chapter in native 3D and browser 2D. It is the first production slice, not the finished seven-kingdom game. Full MMO operations, deep family simulation, large-scale city building, world simulation and production art require later milestones documented in ROADMAP.md.

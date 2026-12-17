@@ -2,12 +2,13 @@
 config_version=5
 
 [application]
-config/name="Fantasy: The Age of the Unbound — The First Frontier"
+config/name="ELYNDRA: The Age of Eternity — The First Frontier"
 run/main_scene="res://frontier.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
-config/description="A story-driven 3D fantasy action RPG chapter set in Aurelion's rain-soaked Western March."
+config/description="ELYNDRA is a living fantasy universe. This 3D First Frontier chapter begins in Aetherion at the edge of the Sylvaris wilds."
 
 [display]
+window/handheld/orientation=1
 window/size/viewport_width=1600
 window/size/viewport_height=900
 window/size/window_width_override=1440
@@ -48,3 +49,6 @@ lights_and_shadows/directional_shadow/size=4096
 textures/default_filters/use_nearest_mipmap_filter=false
 textures/vram_compression/import_etc2_astc=true
 
+
+[autoload]
+MobileControls="*res://mobile_controls.gd"

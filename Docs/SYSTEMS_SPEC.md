@@ -1,36 +1,80 @@
-# Systems Specification
-Version 1.0 | Gameplay contracts
+# ELYNDRA — Gameplay and Simulation Systems Specification
+**Systems contract | v1.0**
 
-## Boss classifications
-Types: Sin, Primordial, Divine, Demonic, Dragon, Undead, Beast, Elemental, Abyssal, Human, Colossal, Construct, Arcane, Celestial, World, Hidden, Corrupted, Faction. Multiple tags allowed.
-Rarity: Common, Uncommon, Rare, Epic, Legendary, Mythical, Divine, Primordial.
-Rank: E, D, C, B, A, S, SS, SSS, EX.
-Type describes nature; rarity describes scarcity/status; rank describes assessed threat. They are independent axes.
+This document defines implementation invariants and acceptance criteria. Values are tuning proposals, not immutable lore.
 
-## Boss data
-Required fields: stable ID, display name, type tags, rarity, rank, level band, health/stamina/poise, moveset, phase definitions, AI profile, resistances, weaknesses, reward table, death behavior and binding policy.
-Every boss has a signature mechanic, passive, active abilities, signature moves, ultimate, phase transitions, enrage behavior, weakness/resistance profile and personality.
+## Player identity and progression
+A player record contains stable ID, schema version, display identity, species, origin, attributes, learned disciplines, equipment, inventory, currencies, needs, reputation, quests, relationships, properties and discovery flags. Species and origin provide distinctive starting context without permanently locking careers or relationships.
 
-## Psychology
-Attributes normalized 0..100: fear of death, pride, intelligence, cunning, willpower, greed, loyalty, hatred, desperation and self-preservation. Personality biases tactical choices, surrender, dialogue and mercy; it never replaces tactical evaluation.
+There are no permanent classes. Skills advance through use, training, mentors, books, crafted tools, quests and discoveries. Mastery has diminishing returns and needs more than repeated low-value actions. Training may cost time, materials, reputation, injury risk or magical corruption.
 
-## Mercy and binding
-Mercy request eligibility checks consciousness, communication, transferable essence, defeat state, personality and lore flags. Binding success separately checks vessel compatibility, ritual quality, player attributes and entity resistance.
+**Acceptance:** hybrid builds preserve earlier discipline progress; major capabilities have at least one non-combat path to learn.
 
-Prototype formulas, attributes 0..100:
-requestChance = clamp(base + fear*0.18 + desperation*0.22 + selfPreservation*0.12 - pride*0.16 - willpower*0.10, 0, 95)
-bindingChance = clamp(ritual + charisma*0.10 + wisdom*0.12 + intelligence*0.12 + willpower*0.10 + arcaneAffinity*0.16 + luck*0.05 - entityWill*0.18 - vesselMismatch, 5, 95)
-These are tuning parameters, not canon. Roll only after eligibility; communicate outcomes.
+## Combat
+An attack defines input window, stamina/Aether cost, startup, active frames, recovery, reach, poise damage, tags and interrupt rules. Defence defines timing, direction, stamina cost, invulnerability window and failure response. Enemies communicate intent through clear animation, sound or telegraph.
 
-## Binded progression
-Dormant -> Awakened -> Resonant -> Sovereign -> Transcendent. Each stage has unlock criteria, ability budget, dialogue state, loyalty/desire state and save representation. Loyalty is not mind control. Rebellion requires narrative cause, warning and counterplay.
+Boss data includes stable ID, tags, rarity, threat rank, health/poise, moveset, phases, telegraphs, passives, active abilities, ultimate, enrage, resistances, weaknesses, reward table, death behaviour and mercy/binding policy. Type, rarity and threat rank are separate concepts.
 
-## Divinity invariant
-activeDivinityCount <= 1 is a hard invariant, enforced by domain services and validated on load. New acquisition enters sealed/inventory state. Replacement validates candidate, resolves former Divinity disposition, then commits atomically. Failed rituals leave the prior state unchanged.
+**Acceptance:** each boss has learnable counterplay, a testable phase transition and a deliberate weakness. Damage becomes server-authoritative in multiplayer.
 
-## Equipment
-Rarity: Common through Primordial plus Unique and Transcendent special classifications. Rank: E through EX. Reinforcement +0..+20: +0 unreinforced, +1..5 Basic, +6..10 Advanced, +11..15 Master, +16..20 Exceptional. Infusion, Awakening and Binding have separate compatibility gates.
+## Magic
+A spell defines school, source, form, delivery, target rules, element, modifiers, cost, cast time, cooldown, mastery, failure behaviour and legal/social consequences. Invalid combinations fail legibly and do not silently consume resources. Forbidden magic can cause corruption, injury or faction consequences with counterplay.
 
-## Survival and persistence
-Needs use normalized 0..100 with rates by time, activity and environment. Thresholds create warning, penalty and critical states. Rest does not cure poison or illness without treatment. Offline catch-up is capped and avoids lethal surprise.
-Save envelope: schemaVersion, buildVersion, worldSeed, savedAt, player, worldClock, regionStates, actors, factions, economy, quests, inventory, equipment, boundEntities, divinities and discoveryFlags. Use atomic writes, rotating backup, checksum and migration chain.
+## Survival and needs
+Hunger, thirst, fatigue, temperature, injury, illness, poison, sleep debt and magical corruption use normalized values with environment- and activity-dependent rates. Thresholds create warnings, penalties and critical states. Food, water, shelter, clothing, medicine and rest offer explicit remedies.
+
+Offline catch-up is capped and must not kill a character without warning, grace rules or explicit opt-in survival mode.
+
+## NPC identity, schedules and memory
+An NPC record includes stable ID, name, species, age band, role, home, workplace, schedule, needs, personality, goals, relationships, faction, inventory, state and bounded memory log. Memory is event-based and selective: event, participants, location, time, confidence, emotional weight, decay policy and disclosure rules. An NPC must not know what they could not witness or plausibly learn.
+
+Relationships are multidimensional: trust, affection, respect, fear, obligation, rivalry and familiarity. Dialogue and actions update only relevant dimensions.
+
+**Acceptance:** an NPC can remember a witnessed crime, forget low-value repetition, report evidence through plausible channels and change routines after a major event.
+
+## Family and legacy
+Partnership and marriage require consent and mutual relationship conditions. Parenting, education, household duties, family conflict, inheritance and succession are distinct systems. Children have age-appropriate routines and protected interaction content, never adult romance or sexual content.
+
+Dynasties store lineage, names, traits, events, property interests, obligations and public reputation. Succession follows a selected will or kingdom law; contested succession becomes an authored political process rather than silent item loss.
+
+**Acceptance:** inheritance cannot duplicate property or currency; successors can inspect the prior generation's legacy.
+
+## Property and construction
+A property has owner, parcel ID, rights, zoning, access, fee/tax state, structures, upkeep, residents, storage and transaction history. Construction defines footprint, terrain, materials, workers, duration, access, structural constraints and completion state.
+
+Placement validates ownership, collision, terrain slope, road access and resource availability before committing. Storage has capacity limits. Multiplayer transactions are atomic.
+
+## Economy and trade
+Items have stable IDs, category, recipe, quality, durability, weight, volume, base value, regional demand and provenance where needed. Production consumes inputs and time. Markets respond to stock, demand, distance, season, taxes, route safety and local policy.
+
+A transaction records buyer, seller, item, quantity, price, fee, time and settlement. Currency and inventory changes commit atomically. Duplication, rollback and disconnected-transaction exploits are release blockers.
+
+## Factions, law and sovereignty
+Factions track goals, hierarchy, territory, assets, obligations, relations, legitimacy and standing. Crime requires jurisdiction, evidence, witnesses, investigation and legal outcome. Diplomacy supports treaties, access, trade, war declarations and negotiated settlements.
+
+Rulers are constrained by logistics, institutions, legitimacy and resistance. No player may permanently lock everyone else out of core progression.
+
+## Quest and narrative state
+Quest state is event-driven and versioned. Branch choices store input, context, timestamp and consequences. The central story is optional; regional and profession paths remain independently playable. Authored objectives may support combat, stealth, trade, crafting, persuasion or discovery. Failure changes state instead of silently blocking all play.
+
+## World simulation
+World time advances on a canonical server clock in shared play. Seasons, weather, ecology, production, migration and politics use bounded simulation steps. Near-field actors run detailed AI; distant actors use coarse updates and event summaries. Simulation should be replayable in tests from a world seed and event sequence.
+
+## Persistence and network authority
+Save envelope: schemaVersion, buildVersion, worldSeed, savedAt, player, worldClock, regionStates, actors, factions, economy, quests, inventory, equipment, relationships, properties, dynasties and discoveryFlags.
+
+Single-player saves use atomic writes, rotating backups, checksums and migration chains. Shared-world state is server-authoritative. Clients submit intents; the server validates movement, damage, ownership, trade, crafting, quest rewards and territory changes.
+
+**Divinity invariant:** activeDivinityCount <= 1 per character. New acquisitions enter a sealed/inventory state. Replacement resolves the former authority before atomic commit. Validate the invariant on load.
+
+## Multiplayer operations and safety
+Persistent online play requires account identity, rate limiting, abuse reports, moderation, audit logs, anti-cheat telemetry, rollback tools, backups, data retention rules and incident response. Homes and private story instances need access controls. These are requirements for a later service, not implemented features in the current build.
+
+## Test gates
+- Unit tests for combat costs, spell compatibility, inventory capacity and currency arithmetic.
+- State-machine tests for quest branches, boss phases and binding.
+- Property and inheritance transaction tests.
+- Save migration, checksum, backup and recovery tests.
+- NPC perception/memory tests that prevent omniscient knowledge.
+- Load tests for simulation budgets and shared-world authority.
+- Device tests for input, rendering, thermals, suspend/resume and accessibility.

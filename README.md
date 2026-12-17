@@ -1,54 +1,84 @@
-# Fantasy: The Age of the Unbound
+# ELYNDRA: The Age of Eternity
 
-## The First Frontier
+**A living fantasy universe. A playable frontier. A world designed around the life you choose.**
 
-The first chapter of Aetheria's Age of Unbinding follows a missing courier and a child's voice coming from a buried beacon. The Western March spans Greyhaven, Mossfield, Briarwood, Old Watch, the Sundered Shrine, and the Sundering Vault. Its final question is whether the ancient keeper is a monster, a prisoner, or the only thing still holding the world closed.
+ELYNDRA is an ambitious fantasy action RPG and life-simulation project. Its long-term vision spans seven kingdoms, a branching mythic narrative, professions, family dynasties, property and settlement building, trade, politics, and an optional shared online world.
 
-### Windows 3D build
+This repository contains the **First Frontier playable vertical slice**: a native 3D Godot chapter and a self-contained browser prologue. It is a real, playable foundation for the larger design, not a claim that the full AAA MMORPG is already complete.
 
-The native Godot 4.8 project is in native/AetheriaFrontier/. The Windows release output is dist/windows/Aetheria.exe in the local build workspace; the game data is embedded in the executable. It uses Godot's Forward+ renderer, dynamic shadows, atmospheric fog and rain, custom wind and water shaders, physics-based movement, a branching story, combat, survival supplies, a three-phase boss, and local save data.
+## Play the current slice
 
-Open native/AetheriaFrontier/project.godot with Godot 4.8 to edit or run the scene. Its Windows Desktop export preset writes dist/windows/Aetheria.exe.
+### Native 3D build
+- Godot project: `native/AetheriaFrontier/`
+- Engine baseline: **Godot 4.8 stable**
+- Windows x64 preset: **Windows Desktop**
+- Android preset: **Android ARM64**
+- Windows output: `dist/windows/ELYNDRA.exe`
+- Android test package: `dist/android/ELYNDRA-Android-arm64.apk`
+
+Open `native/AetheriaFrontier/project.godot` in Godot 4.8 to run or edit the 3D chapter. The scene uses a procedural frontier, dynamic lighting, atmospheric fog, rain, wind and water shaders, physics-based movement, branching dialogue, combat, survival supplies, a multi-phase Vault Warden, and local autosaves.
 
 ### Browser prologue
+Open `web/index.html` in a current desktop or mobile browser. The 2D prologue is self-contained and needs no framework or network connection. It includes keyboard and touch input, exploration, combat, story choices, inventory and local browser saves.
 
-Open web/index.html in a current desktop or mobile browser. It is a dependency-free 2D version of the same story and requires no build step or network connection. Browser saves stay in that browser profile.
+## First Frontier chapter
 
-### What you can play
+A courier disappears on Aetherion's rain-soaked western march. A signal lens points toward a buried voice beneath Briarwood. The Wayfarer follows the trail through Greyhaven, the forest, Old Watch, the Sundered Shrine and the Sundering Vault.
 
-- Explore the rain-soaked frontier and meet Elowen, Mara, Ivo, and Soryn.
-- Follow the signal lens from the broken cart to Old Watch and the shrine.
-- Choose whether to promise help, warn Greyhaven, and make a covenant with Soryn.
-- Fight the Briar Stalker and Vault Warden, manage stamina and Ember magic, dodge or guard, and disable three resonance pylons.
-- Decide whether the Warden stays free, enters your sigil by consent, or yields its Ember Authority.
-- Open the field journal with Tab. The Windows build saves automatically in the player's Godot user-data folder.
+- Meet Elowen, Mara, Ivo and Soryn.
+- Investigate the broken courier cart and recover the signal lens.
+- Choose whether to promise help, warn Greyhaven and make a covenant.
+- Fight the Briar Stalker and the Vault Warden.
+- Learn the Warden's three-phase resonance pattern and disable its pylons.
+- Decide whether the Warden remains free, joins your sigil by consent, or yields its Ember Authority.
+- Continue exploring after the chapter ending; choices persist in local save data.
 
-### Windows controls
+## Controls
 
-| Action | Keyboard / mouse |
+**Windows**
+| Action | Input |
 |---|---|
 | Move | WASD or arrow keys |
 | Look | Mouse |
-| Interact / speak | E |
-| Quick strike | Space or left click |
+| Interact | E |
+| Light strike | Space / left mouse |
 | Heavy strike | Shift |
-| Ember lance | Q |
+| Ember spell | Q |
 | Dodge | R |
 | Guard | Hold G |
-| Eat a trail ration | F |
-| Drink rainwater | V |
-| Use a field tonic | H |
+| Ration / water / tonic | F / V / H |
 | Journal | Tab |
 
-### Project contents
+**Android**
+Landscape touch controls are enabled on touchscreen devices. The left pad moves; the right-side buttons map to Talk, Dodge, Ember, Strike, Heavy, Guard and Journal.
 
-- native/AetheriaFrontier/ — Godot 4.8 3D Windows game source.
-- web/index.html — dependency-free browser prologue.
-- Docs/FIRST_FRONTIER_SLICE.md — story and systems in this chapter.
-- Docs/MASTER_DESIGN.md, Docs/SYSTEMS_SPEC.md, and Docs/CONTENT_BIBLE.md — the wider world and production design.
-- Source/Aetheria/ and Aetheria.uproject — Unreal Engine starter scaffolding for the longer-term production target.
+## Build locally
 
-### Scope
+1. Install Godot **4.8 stable** and matching export templates.
+2. Open `native/AetheriaFrontier/project.godot`.
+3. Select **Windows Desktop** or **Android ARM64** in Project → Export.
+4. Set Android SDK and JDK 17 paths in Editor Settings for Android export.
+5. Export to the paths listed above.
 
-This is a playable story vertical slice, not a finished commercial AAA open-world game. It does not contain the seven-continent world, full faction simulation, production character animation, broad spell construction, multiplayer, or platform QA. The current Windows build is unsigned and has not been validated on a clean Windows machine. Android and iOS packages are not included. See Docs/KNOWN_LIMITATIONS.md and Docs/PLATFORM_BUILDS.md.
+The GitHub Actions workflow `.github/workflows/build-platforms.yml` builds Windows x64 and an Android ARM64 debug APK on pushes to `main` or `feat/**`, and on manual dispatch. Download the resulting artifacts from the repository's Actions run:
 
+- `elyndra-windows-x64`
+- `elyndra-android-arm64-debug`
+- `elyndra-checksums`
+
+The Android APK is a **debug/sideload test build**, not a Play Store-signed release. The Windows executable is unsigned. Store distribution needs release signing and device QA.
+
+## Repository map
+
+- `native/AetheriaFrontier/` — Godot 4.8 native 3D vertical slice and Android touch controls.
+- `web/index.html` — dependency-free browser prologue.
+- `Docs/MASTER_DESIGN.md` — ELYNDRA game design foundation.
+- `Docs/CONTENT_BIBLE.md` — seven kingdoms, factions and first chapter.
+- `Docs/SYSTEMS_SPEC.md` — gameplay and simulation contracts.
+- `Docs/ROADMAP.md` — staged product development.
+- `Docs/PLATFORM_BUILDS.md` — local and CI packaging guidance.
+- `Source/Aetheria/` and `Aetheria.uproject` — Unreal Engine C++ starter scaffold reserved for future production-engine evaluation.
+
+## Product truth and scope
+
+The current deliverable is a playable single-player vertical slice. It is not yet the complete seven-kingdom open world, a live MMORPG, or a commercial AAA release. The full vision still requires production world content, character animation and art, voiced narrative, a persistent simulation backend, multiplayer infrastructure, extensive QA, accessibility/localization, platform certification, and release signing. See [Known Limitations](Docs/KNOWN_LIMITATIONS.md) and the [Production Roadmap](Docs/ROADMAP.md).

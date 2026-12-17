@@ -1,33 +1,25 @@
 # Known Limitations and Build Status
 
-## Browser prologue
+## Implemented in the repository
+- Self-contained browser 2D First Frontier prologue with authored scenes, exploration, combat, choices and local browser saves.
+- Godot 4.8 native 3D First Frontier chapter with procedural terrain/architecture, dynamic lighting, rain, fog, wind/water shaders, physics movement, dialogue, combat, survival resources, boss phases, branching outcomes and local autosave.
+- Android on-screen controls injected into Godot's input pipeline.
+- Windows Desktop and Android ARM64 export presets.
+- GitHub Actions workflow configured for Windows x64 and Android ARM64 debug APK exports plus checksums.
 
-web/index.html is a complete, playable story prologue for the First Frontier. It has hand-authored story scenes, branching choices, continuous exploration, original canvas-rendered scenery and characters, real-time combat, a multi-phase boss encounter, survival resources, a journal, and local browser persistence.
+## Not implemented
+This repository is not a finished commercial AAA open-world RPG or MMORPG. It does not yet contain all seven kingdoms, a persistent shared world, production NPC autonomy, multiplayer, a complete city/kingdom simulator, deep family/dynasty gameplay, production character models/animation, voice acting or a complete original score.
 
-- The world is a handcrafted 2D game scene, not a 3D Unreal environment.
-- Story and region simulation are authored for the prologue; a persistent systemic world simulation is not present.
-- Save/load is local to one browser profile and device. It does not synchronize across devices or provide account recovery.
-- The browser build has not been packaged as a Windows installer, Android APK/AAB, or iOS IPA.
+The native chapter is a focused single-player vertical slice using procedural meshes. It has not received production art/animation, broad accessibility/localization or formal hardware QA.
 
-## Unreal production
+## Platform status
+- Windows output is configured as an unsigned executable; clean-machine compatibility and performance QA remain required.
+- Android export targets arm64-v8a. CI is configured to produce a debug/sideload APK, not a release-signed Play Store package. Physical-device install, GPU compatibility, thermal and suspend/resume tests remain release gates.
+- The existing browser game stores saves locally to its browser profile.
+- Unreal project files are starter scaffolding only and are not compiled into the current native build.
 
-Aetheria.uproject and Source/Aetheria/ are starter scaffolding. They are not yet an editor-ready, compiled Unreal release. The module needs a verified Unreal Engine/toolchain version, gameplay implementation, assets, maps, input and UI integration, and target-device performance work.
+## Live operations
+No multiplayer service, account system, live economy, moderation operation, payment service or server-authoritative world simulation is running. The system specification describes future requirements, not implemented features.
 
-Unreal platform builds require the relevant Unreal toolchain and SDKs. iOS distribution additionally requires macOS, Xcode, signing credentials, and device testing. No Unreal executable, APK, AAB, or IPA is included here.
-
-## Godot Windows vertical slice
-
-native/AetheriaFrontier/ contains a separate Godot 4.8 3D adaptation of the First Frontier. A local Windows x86_64 export is available at dist/windows/Aetheria.exe; its PCK is embedded in the executable. The scene uses procedural geometry, custom wind and water shaders, Forward+ lighting and shadows, fog, rain, a generated ambient drone, physics-based movement, combat, branching story choices, autosave, and a multi-phase Vault Warden.
-
-- This is a focused vertical slice, not the seven-continent open-world game.
-- Environment and characters use procedural meshes; production character art, animation, voice acting, and a full audio score are not present.
-- NPC routines, factions, economy, settlements, broad spell construction, multiplayer, controller remapping, and localization remain future work.
-- The Windows binary is unsigned. It has not had clean-machine, performance, accessibility, or hardware QA.
-- The native chapter is an additional Godot build. The Unreal project remains starter scaffolding and is not the engine used for this executable.
-
-## Remaining full-game scope
-
-Seven continents, systemic faction and economy simulation, NPC schedules, the full bestiary and Seven Sin Sovereigns, companions, settlements, broad modular spell authoring, accessibility/localization, production art/animation/audio, native packaging, and platform QA remain future production work.
-
-Do not describe this repository as a finished commercial open-world RPG or a platform-ready release.
-
+## Production dependencies
+A commercial release still requires production engineering, art, animation, audio, narrative, QA, optimization, localization, legal/IP review, platform certification, distribution signing and customer support. Do not describe the product as fully shipped until those gates pass.

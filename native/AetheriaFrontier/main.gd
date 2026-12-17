@@ -1407,7 +1407,7 @@ func _build_ui() -> void:
 	hud_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud_objective.custom_minimum_size.y = 62.0
 
-	var region := _label(root, "AURELION     /     WESTERN MARCH", 13, Color(0.74, 0.81, 0.76))
+	var region := _label(root, "AETHERION     /     WESTERN MARCH", 13, Color(0.74, 0.81, 0.76))
 	region.anchor_left = 1.0
 	region.anchor_right = 1.0
 	region.offset_left = -370.0
@@ -1596,8 +1596,8 @@ func _build_ui() -> void:
 	var title_content := VBoxContainer.new()
 	title_content.add_theme_constant_override("separation", 11)
 	title_box.add_child(title_content)
-	_label(title_content, "A E T H E R I A     /     A U R E L I O N", 14, Color(0.52, 0.82, 0.71))
-	var game_title := _label(title_content, "FANTASY:\nTHE AGE OF THE UNBOUND", 37, Color(0.95, 0.92, 0.8))
+	_label(title_content, "E L Y N D R A     /     A E T H E R I O N", 14, Color(0.52, 0.82, 0.71))
+	var game_title := _label(title_content, "ELYNDRA:\nTHE AGE OF ETERNITY", 37, Color(0.95, 0.92, 0.8))
 	game_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var game_subtitle := _label(title_content, "THE FIRST FRONTIER", 17, Color(0.58, 0.89, 0.72))
 	game_subtitle.add_theme_color_override("font_color", Color(0.58, 0.89, 0.72))
