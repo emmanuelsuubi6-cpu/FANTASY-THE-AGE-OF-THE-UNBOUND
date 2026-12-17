@@ -1,0 +1,92 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run_smoke")
+
+
+func _fail(message: String) -> void:
+	push_error("ELYNDRA SMOKE TEST FAILED: " + message)
+	quit(1)
+
+
+func _run_smoke() -> void:
+	var packed := load("res://frontier.tscn") as PackedScene
+	if packed == null:
+		_fail("Frontier scene could not be loaded.")
+		return
+	var game := packed.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+
+	if not game.has_method("_gather_resource") or not game.has_method("_craft_field_tonic"):
+		_fail("Fieldcraft gameplay methods are missing.")
+		return
+
+	var sites: Dictionary = game.get("gather_node_meshes")
+	if sites.size() != 7:
+		_fail("Expected seven visible gathering sites; got %d." % sites.size())
+		return
+	if game.get("stalker_warning_ring") == null or game.get("warden_glow") == null:
+		_fail("Combat telegraph or Warden core was not created.")
+		return
+
+	var before_moonleaf := int(game.get("moonleaf"))
+	game.call("_gather_resource", {"id": "gather_moonleaf_01", "resource": "moonleaf"})
+	if int(game.get("moonleaf")) != before_moonleaf + 1:
+		_fail("Gathering did not add one Moonleaf.")
+		return
+	var gathered: Dictionary = game.get("gathered_nodes")
+	if not bool(gathered.get("gather_moonleaf_01", false)):
+		_fail("Gathering site depletion was not recorded.")
+		return
+	var gathered_mesh: Node3D = sites["gather_moonleaf_01"]
+	if gathered_mesh.visible:
+		_fail("A harvested node remained visible.")
+		return
+
+	game.set("moonleaf", 2)
+	game.set("sunmoss", 1)
+	var tonics_before := int(game.get("tonics"))
+	game.call("_craft_field_tonic")
+	if int(game.get("tonics")) != tonics_before + 1:
+		_fail("Field tonic recipe did not craft one tonic.")
+		return
+	game.call("_close_dialogue")
+
+	game.set("moonleaf", 1)
+	game.set("ironwood", 1)
+	var rations_before := int(game.get("rations"))
+	game.call("_craft_trail_rations")
+	if int(game.get("rations")) != rations_before + 2:
+		_fail("Trail ration recipe did not craft two rations.")
+		return
+	game.call("_close_dialogue")
+
+	game.set("fieldcraft_rank", 1)
+	game.set("fieldcraft_xp", 0)
+	game.call("_award_fieldcraft", 90)
+	if int(game.get("fieldcraft_rank")) != 3:
+		_fail("Fieldcraft did not advance through ranks 2 and 3.")
+		return
+
+	# Prove that a broken primary save falls back to the previous valid version.
+	game.set("moonleaf", 7)
+	game.call("_save_game")
+	game.set("moonleaf", 8)
+	game.call("_save_game")
+	var save_file := FileAccess.open("user://frontier.save", FileAccess.WRITE)
+	if save_file == null:
+		_fail("Could not open primary save to test recovery.")
+		return
+	save_file.store_string("[broken save data")
+	save_file.close()
+	game.set("moonleaf", 0)
+	game.call("_load_game")
+	if int(game.get("moonleaf")) != 7:
+		_fail("Corrupt primary save did not restore the previous valid copy.")
+		return
+
+	game.call("_save_game")
+	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks and save recovery.")
+	quit(0)

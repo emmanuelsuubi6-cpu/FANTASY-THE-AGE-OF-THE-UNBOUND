@@ -20,6 +20,7 @@ jobs:
           test -s native/AetheriaFrontier/project.godot
           test -s native/AetheriaFrontier/export_presets.cfg
           test -s native/AetheriaFrontier/main.gd
+          test -s native/AetheriaFrontier/tests/first_frontier_smoke.gd
       - name: JavaScript syntax
         run: |
           python3 - <<'PY'
