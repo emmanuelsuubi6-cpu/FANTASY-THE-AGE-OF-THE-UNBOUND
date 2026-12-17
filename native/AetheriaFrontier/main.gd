@@ -3254,13 +3254,15 @@ func _atlas_world_to_pixel(world_position: Vector3, size: int) -> Vector2i:
 
 
 func _draw_atlas_line(image: Image, from: Vector2i, to: Vector2i, color: Color, thickness: int = 1) -> void:
-	var steps := maxi(1, int(from.distance_to(to)))
+	var from_float := Vector2(float(from.x), float(from.y))
+	var to_float := Vector2(float(to.x), float(to.y))
+	var steps := maxi(1, int(from_float.distance_to(to_float)))
 	for step in range(steps + 1):
-		var point := from.lerp(to, float(step) / float(steps))
+		var point: Vector2 = from_float.lerp(to_float, float(step) / float(steps))
 		for dx in range(-thickness, thickness + 1):
 			for dy in range(-thickness, thickness + 1):
-				var x := int(point.x) + dx
-				var y := int(point.y) + dy
+				var x := roundi(point.x) + dx
+				var y := roundi(point.y) + dy
 				if x >= 0 and y >= 0 and x < image.get_width() and y < image.get_height():
 					image.set_pixel(x, y, color)
 
