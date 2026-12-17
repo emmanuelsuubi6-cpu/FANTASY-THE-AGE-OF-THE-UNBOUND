@@ -4,7 +4,7 @@ This pass raises the First Frontier's visual baseline without introducing extern
 
 ## Procedural PBR material library
 
-The native Godot chapter now generates five deterministic, tileable 512 × 512 material sets at startup:
+The native Godot chapter now generates five deterministic, tileable PBR material sets at startup: 512 × 512 on desktop and 256 × 256 on mobile:
 
 - Weathered path earth
 - Mossy architectural stone
@@ -26,7 +26,7 @@ Humanoid characters now include layered tabards, a leather belt and buckle, a ma
 
 ## Quality and performance notes
 
-- The material maps are 512 × 512, generated locally; they are not downloaded or stored as imported texture files.
+- The material maps are 512 × 512 on desktop and 256 × 256 on mobile, generated locally; they are not downloaded or stored as imported texture files.
 - Geometry remains procedurally authored Godot mesh primitives and mesh assemblies. This is a stylized vertical-slice art pass, not a finished AAA photogrammetry or sculpted asset library.
 - The increased foliage and trim add draw calls. Profile on representative Android hardware before raising shadow resolution, foliage density, or mesh subdivision further.
 - Use GPU instancing / MultiMesh for repeated foliage and prop families before scaling the forest substantially.
@@ -36,3 +36,7 @@ Humanoid characters now include layered tabards, a leather belt and buckle, a ma
 ## Validation
 
 The project is validated through the repository's GitHub Actions pipeline. The platform export workflow imports the Godot project and exports Windows x64 and Android ARM64 builds. A successful export confirms project import and packaging, not physical-device performance or artistic acceptance.
+
+## Mobile performance tier
+
+Android and iOS builds detect the mobile platform and use a conservative rendering budget: 256 × 256 procedural PBR maps, lower terrain tessellation, fewer forest trees, fewer rain particles, shorter directional shadow distance, and no volumetric fog. Desktop keeps the full 512 × 512 maps, denser forest, heavier rain and volumetric fog. Both tiers share the same gameplay and save format.

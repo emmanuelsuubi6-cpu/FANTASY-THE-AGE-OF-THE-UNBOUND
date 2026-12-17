@@ -7,11 +7,12 @@
 - [x] Godot 4.8 native 3D First Frontier chapter with exploration, dialogue, combat, survival, a multi-phase boss and branching finale.
 - [x] Windows x64 export preset.
 - [x] Android ARM64 export preset and on-screen touch input layer.
-- [x] CI workflow configured for Windows and Android test artifacts.
-- [ ] Verify CI artifacts and complete clean-device QA.
+- [x] iOS ARM64 Xcode-project export preset and macOS CI pipeline.
+- [x] Automated Windows x64 and Android ARM64 build, headless native boot and browser syntax validation.
+- [ ] Complete clean-device QA and Apple signing/provisioning for iOS distribution.
 
 ## Milestone 1 — First Frontier release candidate
-Validate Windows on clean Windows 10/11 machines; install and smoke-test Android ARM64 on low-, mid- and high-tier devices; verify saves, suspend/resume, touch controls, thermals and memory; add controller remapping, accessibility settings, options and privacy-conscious crash reporting.
+Validate Windows on clean Windows 10/11 machines; install and smoke-test Android ARM64 on low-, mid- and high-tier devices; sign and deploy the iOS Xcode project through an Apple Developer team; verify save recovery, suspend/resume, touch controls, thermals and memory; add controller remapping, accessibility settings, options and privacy-conscious crash reporting.
 
 **Acceptance:** no critical crash or save-loss defect in the declared test matrix; artifacts reproducible from tagged source.
 

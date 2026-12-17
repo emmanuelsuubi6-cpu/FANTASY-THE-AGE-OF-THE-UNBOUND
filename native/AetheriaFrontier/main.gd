@@ -1,6 +1,7 @@
 extends Node3D
 
 const SAVE_PATH := "user://frontier.save"
+const SAVE_BACKUP_PATH := "user://frontier.save.bak"
 const WORLD_HALF := 106.0
 
 var rng := RandomNumberGenerator.new()
@@ -114,6 +115,10 @@ func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 
+func _is_mobile_target() -> bool:
+	return OS.has_feature("mobile") or OS.get_name() == "Android" or OS.get_name() == "iOS"
+
+
 func _create_materials() -> void:
 	var ground_shader := Shader.new()
 	ground_shader.code = """
@@ -215,7 +220,7 @@ func _standard(color: Color, metallic: float = 0.0, roughness: float = 0.75) -> 
 
 
 func _surface_material(base: Color, seed: int, roughness_value: float, metallic_value: float) -> StandardMaterial3D:
-	var size := 512
+	var size := 256 if _is_mobile_target() else 512
 	var albedo_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	var normal_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	var rough_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
@@ -299,7 +304,7 @@ func _build_environment() -> void:
 	environment.fog_light_color = Color(0.28, 0.39, 0.40)
 	environment.fog_density = 0.012
 	environment.fog_sky_affect = 0.7
-	environment.volumetric_fog_enabled = true
+	environment.volumetric_fog_enabled = not _is_mobile_target()
 	environment.volumetric_fog_density = 0.012
 	environment.volumetric_fog_albedo = Color(0.46, 0.58, 0.58)
 	environment.volumetric_fog_length = 90.0
@@ -313,7 +318,7 @@ func _build_environment() -> void:
 	sun.light_color = Color(0.78, 0.85, 0.78)
 	sun.light_energy = 1.65
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 100.0
+	sun.directional_shadow_max_distance = 58.0 if _is_mobile_target() else 100.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.light_angular_distance = 0.7
 	add_child(sun)
@@ -338,7 +343,7 @@ func ground_height(x: float, z: float) -> float:
 func _build_terrain() -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var resolution := 148
+	var resolution := 108 if _is_mobile_target() else 148
 	var span := WORLD_HALF * 2.0
 	var step := span / float(resolution)
 	for zi in range(resolution):
@@ -562,7 +567,8 @@ func _build_vault() -> void:
 
 
 func _build_forest() -> void:
-	for i in range(210):
+	var tree_count := 88 if _is_mobile_target() else 210
+	for i in range(tree_count):
 		var x := rng.randf_range(-94.0, 94.0)
 		var z := rng.randf_range(-98.0, 91.0)
 		if absf(x) < 7.5 and z < 23.0 and z > -115.0:
@@ -998,7 +1004,7 @@ func _add_child_mesh(parent: Node3D, mesh: Mesh, material: Material, position: V
 func _build_rain() -> void:
 	rain = CPUParticles3D.new()
 	rain.name = "Cold rain over the Western March"
-	rain.amount = 950
+	rain.amount = 300 if _is_mobile_target() else 950
 	rain.lifetime = 1.25
 	rain.emitting = true
 	rain.direction = Vector3(-0.08, -1.0, 0.04)
@@ -2249,7 +2255,13 @@ func _toast(message: String) -> void:
 func _save_game() -> void:
 	if not player:
 		return
+	var previous := ConfigFile.new()
+	if FileAccess.file_exists(SAVE_PATH) and previous.load(SAVE_PATH) == OK:
+		previous.save(SAVE_BACKUP_PATH)
 	var config := ConfigFile.new()
+	config.set_value("meta", "schema", 2)
+	config.set_value("journey", "player_name", player_name)
+	config.set_value("journey", "stalker_hp", stalker_health)
 	config.set_value("journey", "stage", story_stage)
 	config.set_value("journey", "position", player.global_position)
 	config.set_value("journey", "hp", player_hp)
@@ -2276,22 +2288,31 @@ func _save_game() -> void:
 	config.set_value("journey", "divinity", active_divinity)
 	config.set_value("journey", "bound", warden_bound)
 	config.set_value("journey", "ending", _all_ending_text)
-	config.save(SAVE_PATH)
+	var save_error := config.save(SAVE_PATH)
+	if save_error != OK:
+		_toast("Save failed. Your previous safety copy is preserved.")
 
 
 func _load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(SAVE_PATH) and not FileAccess.file_exists(SAVE_BACKUP_PATH):
 		return
 	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) != OK:
-		return
-	story_stage = int(config.get_value("journey", "stage", 0))
+	var load_error := config.load(SAVE_PATH)
+	if load_error != OK:
+		var backup := ConfigFile.new()
+		if backup.load(SAVE_BACKUP_PATH) != OK:
+			_toast("The journey file could not be read. A new journey is available.")
+			return
+		config = backup
+		_toast("Journey recovered from its previous safety copy.")
+	story_stage = clampi(int(config.get_value("journey", "stage", 0)), 0, 5)
 	player.global_position = config.get_value("journey", "position", Vector3(0.0, 0.0, 6.0))
-	player_hp = float(config.get_value("journey", "hp", 100.0))
-	player_stamina = float(config.get_value("journey", "stamina", 100.0))
-	player_aether = float(config.get_value("journey", "aether", 70.0))
-	player_hunger = float(config.get_value("journey", "hunger", 12.0))
-	player_thirst = float(config.get_value("journey", "thirst", 16.0))
+	player_hp = clampf(float(config.get_value("journey", "hp", 100.0)), 1.0, 100.0)
+	player_stamina = clampf(float(config.get_value("journey", "stamina", 100.0)), 0.0, 100.0)
+	player_aether = clampf(float(config.get_value("journey", "aether", 70.0)), 0.0, 70.0)
+	player_hunger = clampf(float(config.get_value("journey", "hunger", 12.0)), 0.0, 100.0)
+	player_thirst = clampf(float(config.get_value("journey", "thirst", 16.0)), 0.0, 100.0)
+	player_name = String(config.get_value("journey", "player_name", player_name))
 	player_xp = int(config.get_value("journey", "xp", 0))
 	gold = int(config.get_value("journey", "gold", 8))
 	rations = int(config.get_value("journey", "rations", 3))
@@ -2304,7 +2325,7 @@ func _load_game() -> void:
 	has_signal_lens = bool(config.get_value("journey", "lens", false))
 	stalker_dead = bool(config.get_value("journey", "stalker_dead", false))
 	stalker_active = story_stage >= 1 and not stalker_dead
-	stalker_health = 82.0
+	stalker_health = clampf(float(config.get_value("journey", "stalker_hp", 82.0)), 0.0, 82.0)
 	stalker.visible = stalker_active
 	warden_active = bool(config.get_value("journey", "warden_active", false))
 	warden_health = float(config.get_value("journey", "warden_hp", 360.0))

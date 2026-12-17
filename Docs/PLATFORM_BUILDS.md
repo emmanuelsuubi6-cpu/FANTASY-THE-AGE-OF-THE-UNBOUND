@@ -4,7 +4,7 @@
 
 - **Windows x64:** Godot 4.8 stable, Windows Desktop export, unsigned executable with embedded game data.
 - **Android ARM64:** Godot 4.8 stable, debug APK for sideload testing, landscape orientation and on-screen controls.
-- **iOS ARM64:** Godot 4.8 stable, exported Xcode project. The CI artifact is unsigned and project-only; an Apple Developer team, signing identity and provisioning are required to create a device-installable IPA or App Store archive.
+- **iOS ARM64:** Godot 4.8 stable, exported Xcode project. Mobile builds use a lighter render tier. The CI artifact is unsigned and project-only; an Apple Developer team, signing identity and provisioning are required to create a device-installable IPA or App Store archive.
 - **Browser:** standalone HTML prologue.
 - **Unreal:** C++ starter scaffold retained for engine evaluation; it is not the current executable target.
 
@@ -40,7 +40,7 @@ Godot iOS exports require macOS with Xcode and matching Godot export templates. 
 5. In Signing & Capabilities, select the Apple Developer team, confirm the bundle ID is registered to that team, and resolve provisioning.
 6. Build to a connected device or archive for distribution.
 
-The GitHub workflow uploads elyndra-ios-xcode-project, an Xcode project ZIP. Its preset uses 0000000000 as a generation placeholder when no APPLE_TEAM_ID repository secret is configured. Add the 10-character Apple Team ID as the APPLE_TEAM_ID Actions secret to bake the correct team into future exports. This is not a signing certificate or provisioning profile. The workflow deliberately exports the Xcode project only, not an IPA; no Apple credentials are stored in the repository.
+The GitHub workflow uploads elyndra-ios-xcode-project, an Xcode project ZIP. Its preset uses 0000000000 as a generation placeholder when no APPLE_TEAM_ID repository secret is configured. Add the 10-character Apple Team ID as the APPLE_TEAM_ID Actions secret to bake the correct team into future exports. This is not a signing certificate or provisioning profile. The workflow deliberately exports the Xcode project only, not an IPA; no Apple credentials are stored in the repository. Android and iOS share the mobile render tier with reduced texture dimensions, terrain density, foliage, rain, shadow distance and volumetric fog.
 
 ## Automated GitHub builds
 
