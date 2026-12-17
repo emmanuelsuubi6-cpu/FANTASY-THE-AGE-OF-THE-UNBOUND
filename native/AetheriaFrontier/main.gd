@@ -61,6 +61,10 @@ var mossfield_quest_state := 0
 var watch_quest_state := 0
 var soryn_quest_state := 0
 var last_fieldcraft_regrowth_day := 1
+var dungeon_state := 0
+var dungeon_inside := false
+var dungeon_echoes_found := [false, false, false]
+var dungeon_echo_nodes: Array[MeshInstance3D] = []
 var companion_waiting := false
 var companion_heal_cooldown := 0.0
 var gather_node_meshes: Dictionary = {}
@@ -434,7 +438,60 @@ func _build_frontier() -> void:
 	_build_forest()
 	_build_stream()
 	_build_gathering_sites()
+	_build_whispering_hollow()
 	_build_motes()
+
+
+func _build_whispering_hollow() -> void:
+	var entrance := Vector3(35.0, ground_height(35.0, -42.0), -42.0)
+	var arch_post := CylinderMesh.new()
+	arch_post.top_radius = 0.42
+	arch_post.bottom_radius = 0.58
+	arch_post.height = 5.2
+	arch_post.radial_segments = 8
+	for side in [-1.0, 1.0]:
+		_add_mesh(arch_post, mat_stone, entrance + Vector3(side * 2.1, 2.6, 0.0))
+	var lintel := BoxMesh.new()
+	lintel.size = Vector3(5.1, 0.62, 0.9)
+	_add_mesh(lintel, mat_stone, entrance + Vector3(0.0, 5.05, 0.0))
+	var gate := TorusMesh.new()
+	gate.inner_radius = 1.45
+	gate.outer_radius = 1.7
+	var gate_mat := _standard(Color(0.1, 0.55, 0.48), 0.25, 0.3)
+	gate_mat.emission_enabled = true
+	gate_mat.emission = Color(0.04, 0.52, 0.42)
+	gate_mat.emission_energy_multiplier = 1.5
+	_add_mesh(gate, gate_mat, entrance + Vector3(0.0, 2.5, -0.42), Vector3.ONE, Vector3(PI * 0.5, 0.0, 0.0))
+	_add_stone_marker("WHISPERING HOLLOW", entrance + Vector3(0.0, 0.1, 2.8), Color(0.43, 0.86, 0.73))
+
+	var center := Vector3(72.0, ground_height(72.0, -42.0), -42.0)
+	var floor := CylinderMesh.new()
+	floor.top_radius = 13.0
+	floor.bottom_radius = 13.0
+	floor.height = 0.48
+	floor.radial_segments = 32
+	_add_mesh(floor, mat_stone, center + Vector3(0.0, 0.12, 0.0))
+	var wall := BoxMesh.new()
+	wall.size = Vector3(1.1, 6.5, 25.0)
+	for side in [-1.0, 1.0]:
+		_add_mesh(wall, mat_stone, center + Vector3(side * 12.2, 3.2, 0.0))
+	var rear_wall := BoxMesh.new()
+	rear_wall.size = Vector3(25.0, 6.5, 1.1)
+	_add_mesh(rear_wall, mat_stone, center + Vector3(0.0, 3.2, -12.2))
+	var crystal_mesh := PrismMesh.new()
+	crystal_mesh.size = Vector3(1.8, 3.8, 1.8)
+	for i in range(3):
+		var angle := TAU * float(i) / 3.0
+		var pos := center + Vector3(cos(angle) * 7.0, 2.1, sin(angle) * 7.0)
+		var echo := MeshInstance3D.new()
+		echo.name = "Whisper Echo %d" % (i + 1)
+		echo.mesh = crystal_mesh
+		echo.material_override = mat_rune
+		echo.position = pos
+		echo.rotation.y = angle
+		add_child(echo)
+		dungeon_echo_nodes.append(echo)
+	_add_stone_marker("THE ECHO CHAMBER", center + Vector3(0.0, 0.1, 9.2), Color(0.44, 0.9, 0.77))
 
 
 func _build_road() -> void:
@@ -1363,6 +1420,11 @@ func _setup_hotspots() -> void:
 		{"id": "ivo", "title": "Captain Ivo", "pos": Vector3(-7.0, 0.0, -48.0), "stage": 2, "hint": "E · Speak with Captain Ivo"},
 		{"id": "soryn", "title": "Soryn of the Covenant", "pos": Vector3(2.0, 0.0, -69.0), "stage": 3, "hint": "E · Speak with Soryn"},
 		{"id": "warden", "title": "The Vault Warden", "pos": Vector3(0.0, 0.0, -96.0), "stage": 4, "hint": "E · Enter the resonance circle"},
+		{"id": "dungeon_entry", "title": "Whispering Hollow entrance", "pos": Vector3(35.0, 0.0, -42.0), "stage": 2, "hint": "E · Enter Whispering Hollow"},
+		{"id": "dungeon_exit", "title": "Whispering Hollow exit", "pos": Vector3(72.0, 0.0, -31.0), "stage": 2, "hint": "E · Return to the March"},
+		{"id": "dungeon_echo_1", "title": "First memory echo", "pos": Vector3(79.0, 0.0, -42.0), "stage": 2, "hint": "E · Recover the first memory echo"},
+		{"id": "dungeon_echo_2", "title": "Second memory echo", "pos": Vector3(68.5, 0.0, -48.0), "stage": 2, "hint": "E · Recover the second memory echo"},
+		{"id": "dungeon_echo_3", "title": "Third memory echo", "pos": Vector3(68.5, 0.0, -36.0), "stage": 2, "hint": "E · Recover the third memory echo"},
 		{"id": "mara", "title": "Mara of Mossfield", "pos": Vector3(4.4, 0.0, 10.8), "stage": 0, "hint": "E · Ask Mara about the road"},
 		{"id": "workbench", "title": "Greyhaven fieldcraft bench", "pos": Vector3(7.0, 0.0, 17.0), "stage": 1, "hint": "E · Use the fieldcraft bench"},
 		{"id": "campfire", "title": "Wayfarer campfire", "pos": Vector3(-4.0, 0.0, 18.0), "stage": 0, "hint": "E · Rest at the campfire"},
@@ -2363,6 +2425,13 @@ func _interact() -> void:
 		var stage_ok := int(hotspot["stage"]) == story_stage
 		if id == "campfire":
 			stage_ok = story_started
+		if id == "dungeon_entry":
+			stage_ok = story_started and story_stage >= 2 and not dungeon_inside
+		if id == "dungeon_exit":
+			stage_ok = dungeon_inside
+		if id.begins_with("dungeon_echo_"):
+			var echo_index := int(id.get_slice("_", 2)) - 1
+			stage_ok = dungeon_inside and echo_index >= 0 and echo_index < 3 and not bool(dungeon_echoes_found[echo_index])
 		if id == "mara":
 			stage_ok = story_stage <= 1 or mossfield_quest_state == 1
 		if id == "cart":
@@ -2398,6 +2467,16 @@ func _interact() -> void:
 				_on_soryn()
 			"warden":
 				_on_warden()
+			"dungeon_entry":
+				_on_dungeon_entry()
+			"dungeon_exit":
+				_leave_whispering_hollow()
+			"dungeon_echo_1":
+				_collect_dungeon_echo(0)
+			"dungeon_echo_2":
+				_collect_dungeon_echo(1)
+			"dungeon_echo_3":
+				_collect_dungeon_echo(2)
 			"workbench":
 				_open_workbench()
 			"campfire":
@@ -2417,6 +2496,53 @@ func _interact() -> void:
 		_drink()
 		return
 	_toast("Nothing answers here. Follow the pale green markers.")
+
+
+func _on_dungeon_entry() -> void:
+	if dungeon_state == 0:
+		_open_dialogue("WHISPERING HOLLOW · THE LOST VERSE", "A narrow arch stands where the road bends east. Three green voices answer from the stone beneath it. An inscription reads: “Memory is the only lantern that does not consume its bearer.” Recover the three echoes and bring their names back into the rain.", [
+			{"text": "Enter the Hollow and recover the three echoes.", "action": Callable(self, "_enter_whispering_hollow")},
+			{"text": "Leave the old door undisturbed.", "action": Callable(self, "_close_dialogue")}
+		])
+	else:
+		_enter_whispering_hollow()
+
+
+func _enter_whispering_hollow() -> void:
+	dungeon_inside = true
+	player.global_position = Vector3(72.0, ground_height(72.0, -42.0) + 0.25, -31.0)
+	_toast("Whispering Hollow · recover the three memory echoes.")
+	_save_game()
+	_update_hud()
+
+
+func _leave_whispering_hollow() -> void:
+	dungeon_inside = false
+	player.global_position = Vector3(35.0, ground_height(35.0, -42.0) + 0.25, -37.0)
+	_save_game()
+	_update_hud()
+	_toast("The rain returns. The Hollow remains behind you.")
+
+
+func _collect_dungeon_echo(index: int) -> void:
+	if not dungeon_inside or index < 0 or index >= 3 or bool(dungeon_echoes_found[index]):
+		return
+	dungeon_echoes_found[index] = true
+	dungeon_echo_nodes[index].visible = false
+	var count := 0
+	for found in dungeon_echoes_found:
+		if bool(found):
+			count += 1
+	_toast("Memory echo recovered · %d / 3." % count)
+	if count == 3:
+		dungeon_state = 2
+		gold += 55
+		player_xp += 70
+		tonics += 2
+		_level_up_if_ready()
+		_toast("Whispering Hollow complete · 55 crowns, two tonics and 70 experience.")
+	_save_game()
+	_update_hud()
 
 
 func _gather_resource(hotspot: Dictionary) -> void:
@@ -2979,10 +3105,11 @@ func _journal_copy() -> String:
 	var fieldcraft := "\n\n[b]Fieldcraft rank %d:[/b] %d / %d experience · %d Moonleaf · %d Sunmoss · %d Ironwood" % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
 	var side_quest := "\n\n[b]Side story · A Remedy for Mossfield:[/b] " + ("Complete. The lane is safe." if mossfield_quest_state == 2 else ("Gather 2 Moonleaf and 1 Sunmoss for Mara." if mossfield_quest_state == 1 else "Not yet accepted. Ask Mara about the sick neighbours."))
 	var watch_quest := "\n\n[b]Side story · A Beacon for Old Watch:[/b] " + ("Complete. The green beacon shines over the March." if watch_quest_state == 2 else ("Bring 2 Ironwood and 1 Sunmoss to Captain Ivo." if watch_quest_state == 1 else "Not yet accepted. Speak with Ivo about the beacon."))
+	var dungeon_quest := "\n\n[b]Optional dungeon · Whispering Hollow:[/b] " + ("Complete. Three memory echoes have been returned to the rain." if dungeon_state == 2 else ("Recover %d / 3 memory echoes in the Hollow." % int(dungeon_echoes_found.count(true)) if dungeon_state == 1 else "The old arch waits east of Old Watch."))
 	var soryn_quest := "\n\n[b]Side story · The Rootbound Names:[/b] " + ("Complete. The shrine's living archive is open." if soryn_quest_state == 2 else ("Bring 1 Moonleaf, 1 Sunmoss and 1 Ironwood to Soryn." if soryn_quest_state == 1 else "Not yet accepted. Speak with Soryn after reaching the Vault."))
 	var companion_status := "\n\n[b]Verdant companion:[/b] " + ("Soryn is waiting at the last place you left him." if companion_waiting else ("Soryn follows your road and tends your wounds." if covenant_pact else "No companion oath has been made."))
 	var calendar := "\n\n[b]March calendar:[/b] Day %d · %02d:%02d" % [world_day, int(floor(world_hour)), int(floor((world_hour - floor(world_hour)) * 60.0))]
-	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + watch_quest + soryn_quest + companion_status + calendar
+	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + watch_quest + soryn_quest + dungeon_quest + companion_status + calendar
 
 
 func _update_hud() -> void:
@@ -3028,6 +3155,13 @@ func _update_hud() -> void:
 			allowed = story_stage == 2 or watch_quest_state == 1
 		if String(hotspot["id"]) == "soryn":
 			allowed = story_stage == 3 or (story_stage >= 4 and soryn_quest_state < 2)
+		if String(hotspot["id"]) == "dungeon_entry":
+			allowed = story_started and story_stage >= 2 and not dungeon_inside
+		if String(hotspot["id"]) == "dungeon_exit":
+			allowed = dungeon_inside
+		if String(hotspot["id"]).begins_with("dungeon_echo_"):
+			var echo_index := int(String(hotspot["id"]).get_slice("_", 2)) - 1
+			allowed = dungeon_inside and echo_index >= 0 and echo_index < 3 and not bool(dungeon_echoes_found[echo_index])
 		if String(hotspot["id"]) == "cart":
 			allowed = story_stage == 1
 		if String(hotspot["id"]) == "warden":
@@ -3076,6 +3210,9 @@ func _save_game() -> void:
 	config.set_value("journey", "watch_quest", watch_quest_state)
 	config.set_value("journey", "soryn_quest", soryn_quest_state)
 	config.set_value("journey", "last_fieldcraft_regrowth_day", last_fieldcraft_regrowth_day)
+	config.set_value("journey", "dungeon_state", dungeon_state)
+	config.set_value("journey", "dungeon_inside", dungeon_inside)
+	config.set_value("journey", "dungeon_echoes_found", dungeon_echoes_found)
 	config.set_value("journey", "player_name", player_name)
 	config.set_value("journey", "stalker_hp", stalker_health)
 	config.set_value("journey", "stage", story_stage)
@@ -3134,6 +3271,15 @@ func _load_game() -> void:
 	watch_quest_state = clampi(int(config.get_value("journey", "watch_quest", 0)), 0, 2)
 	soryn_quest_state = clampi(int(config.get_value("journey", "soryn_quest", 0)), 0, 2)
 	last_fieldcraft_regrowth_day = clampi(int(config.get_value("journey", "last_fieldcraft_regrowth_day", 1)), 1, 9999)
+	dungeon_state = clampi(int(config.get_value("journey", "dungeon_state", 0)), 0, 2)
+	dungeon_inside = bool(config.get_value("journey", "dungeon_inside", false))
+	var saved_echoes: Variant = config.get_value("journey", "dungeon_echoes_found", [false, false, false])
+	if saved_echoes is Array and saved_echoes.size() == 3:
+		dungeon_echoes_found = saved_echoes
+	for i in range(dungeon_echo_nodes.size()):
+		dungeon_echo_nodes[i].visible = not bool(dungeon_echoes_found[i])
+	if dungeon_inside:
+		player.global_position = Vector3(72.0, ground_height(72.0, -42.0) + 0.25, -31.0)
 	story_stage = clampi(int(config.get_value("journey", "stage", 0)), 0, 5)
 	player.global_position = config.get_value("journey", "position", Vector3(0.0, 0.0, 6.0))
 	player_hp = clampf(float(config.get_value("journey", "hp", 100.0)), 1.0, 100.0)
