@@ -77,6 +77,10 @@ var field_guide_title: Label
 var field_guide_text: RichTextLabel
 var save_slot_selector: OptionButton
 var current_save_slot := 1
+var camera_sensitivity := 1.0
+var text_scale := 1.0
+var audio_volume := 0.08
+var settings_controls: Control
 var dialogue_open := false
 var elowen_truth := false
 var promised_child := false
@@ -1408,7 +1412,7 @@ func _build_ambience() -> void:
 	generator.mix_rate = 22050.0
 	generator.buffer_length = 0.45
 	ambient_player.stream = generator
-	ambient_player.volume_db = -22.0
+	ambient_player.volume_db = linear_to_db(maxf(0.001, audio_volume))
 	add_child(ambient_player)
 	ambient_player.play()
 	audio_playback = ambient_player.get_stream_playback() as AudioStreamGeneratorPlayback
@@ -1445,12 +1449,12 @@ func _input(event: InputEvent) -> void:
 		var viewport_size := get_viewport().get_visible_rect().size
 		var look_zone := Rect2(viewport_size.x * 0.27, 0.0, viewport_size.x * 0.36, viewport_size.y)
 		if look_zone.has_point(drag.position):
-			camera_yaw -= drag.relative.x * 0.0032
-			camera_pitch = clampf(camera_pitch - drag.relative.y * 0.0027, -0.48, 0.24)
+			camera_yaw -= drag.relative.x * 0.0032 * camera_sensitivity
+			camera_pitch = clampf(camera_pitch - drag.relative.y * 0.0027 * camera_sensitivity, -0.48, 0.24)
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and story_started:
-		camera_yaw -= event.relative.x * 0.0026
-		camera_pitch = clampf(camera_pitch - event.relative.y * 0.0018, -0.48, 0.24)
+		camera_yaw -= event.relative.x * 0.0026 * camera_sensitivity
+		camera_pitch = clampf(camera_pitch - event.relative.y * 0.0018 * camera_sensitivity, -0.48, 0.24)
 		return
 	if event is InputEventMouseButton:
 		var mouse := event as InputEventMouseButton
@@ -2191,7 +2195,7 @@ func _build_ui() -> void:
 	var journal_tabs := HBoxContainer.new()
 	journal_tabs.add_theme_constant_override("separation", 5)
 	journal_box.add_child(journal_tabs)
-	for page in ["QUESTS", "PACK", "ATLAS", "CODEX", "HELP"]:
+	for page in ["QUESTS", "PACK", "ATLAS", "CODEX", "HELP", "SETTINGS"]:
 		var tab := _button(page, false)
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.pressed.connect(_show_field_guide_page.bind(page))
@@ -2205,6 +2209,14 @@ func _build_ui() -> void:
 	journal_text.add_theme_font_size_override("normal_font_size", 15)
 	journal_text.add_theme_color_override("default_color", Color(0.88, 0.89, 0.81))
 	journal_box.add_child(journal_text)
+	settings_controls = VBoxContainer.new()
+	settings_controls.add_theme_constant_override("separation", 5)
+	settings_controls.visible = false
+	journal_box.add_child(settings_controls)
+	_add_setting_slider(settings_controls, "Camera sensitivity", 0.5, 2.0, 0.05, camera_sensitivity, _set_camera_sensitivity)
+	_add_setting_slider(settings_controls, "Camera distance", 6.0, 13.0, 0.5, camera_distance, _set_camera_distance)
+	_add_setting_slider(settings_controls, "Ambient sound", 0.0, 1.0, 0.01, audio_volume, _set_audio_volume)
+	_add_setting_slider(settings_controls, "Text size", 0.8, 1.6, 0.05, text_scale, _set_text_scale)
 	var journal_actions := HBoxContainer.new()
 	journal_actions.add_theme_constant_override("separation", 8)
 	journal_box.add_child(journal_actions)
@@ -3050,6 +3062,8 @@ func _toggle_journal() -> void:
 		var journal_text := journal_panel.find_child("Journal text", true, false) as RichTextLabel
 		field_guide_page = "QUESTS"
 		journal_text.text = _field_guide_copy(field_guide_page)
+		if settings_controls:
+			settings_controls.visible = field_guide_page == "SETTINGS"
 		if field_guide_title:
 			field_guide_title.text = "FIELD GUIDE  ·  QUESTS  ·  THE WESTERN MARCH"
 		old_mouse_mode = Input.mouse_mode
@@ -3066,6 +3080,8 @@ func _show_field_guide(page: String) -> void:
 	journal_panel.visible = true
 	if field_guide_text:
 		field_guide_text.text = _field_guide_copy(page)
+	if settings_controls:
+		settings_controls.visible = page == "SETTINGS"
 	if field_guide_title:
 		field_guide_title.text = "FIELD GUIDE  ·  " + page + "  ·  THE WESTERN MARCH"
 	old_mouse_mode = Input.mouse_mode
@@ -3078,6 +3094,47 @@ func _show_field_guide_page(page: String) -> void:
 		field_guide_text.text = _field_guide_copy(page)
 	if field_guide_title:
 		field_guide_title.text = "FIELD GUIDE  ·  " + page + "  ·  THE WESTERN MARCH"
+
+
+func _add_setting_slider(parent: Control, setting_name: String, minimum: float, maximum: float, increment: float, initial: float, callback: Callable) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+	var setting_label := _label(row, setting_name, 12, Color(0.78, 0.86, 0.8))
+	setting_label.custom_minimum_size.x = 150.0
+	var slider := HSlider.new()
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = increment
+	slider.value = initial
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.custom_minimum_size.y = 24.0
+	slider.value_changed.connect(callback)
+	row.add_child(slider)
+
+
+func _set_camera_sensitivity(value: float) -> void:
+	camera_sensitivity = value
+	_save_game()
+
+
+func _set_camera_distance(value: float) -> void:
+	camera_distance = value
+	_save_game()
+
+
+func _set_audio_volume(value: float) -> void:
+	audio_volume = value
+	if ambient_player:
+		ambient_player.volume_db = linear_to_db(maxf(0.001, audio_volume))
+	_save_game()
+
+
+func _set_text_scale(value: float) -> void:
+	text_scale = value
+	if field_guide_text:
+		field_guide_text.add_theme_font_size_override("normal_font_size", roundi(15.0 * text_scale))
+	_save_game()
 
 
 func _manual_save() -> void:
@@ -3096,6 +3153,8 @@ func _field_guide_copy(page: String) -> String:
 			return "[font_size=21][color=#9cd9b8]WESTERN MARCH ATLAS[/color][/font_size]\n\n[b]Your position[/b]  X %.1f  ·  Z %.1f\n[b]Greyhaven[/b]  X 0  ·  Z 6  ·  home, healer, fieldcraft bench and Wayfarer's Rest\n[b]Broken Courier Cart[/b]  X -3.5  ·  Z -25  ·  the first trail clue\n[b]Old Watch[/b]  X -7  ·  Z -48  ·  Captain Ivo and the beacon\n[b]Sundered Shrine[/b]  X 2  ·  Z -69  ·  Soryn's green threshold\n[b]The Sealed Vault[/b]  X 0  ·  Z -103  ·  the three resonance pylons and the Warden\n\n[color=#a8c6b6]Travel north from Greyhaven along the courier road. Follow the green markers through the March. Rest at the campfire to recover and renew gathered growth.[/color]" % [here.x, here.z]
 		"CODEX":
 			return "[font_size=21][color=#9cd9b8]CODEX · THE FIRST AGE[/color][/font_size]\n\n[b]The Firstborn[/b]\nThe first peoples shaped the living world before the Seven Seals were raised. Their names survive in roots, stone and the memories of the old shrines.\n\n[b]The Seven Seals[/b]\nSeven ancient bindings hold the fracture between the waking world and the unmade dark. Their balance is the hidden measure of every kingdom.\n\n[b]The Eternal Soul[/b]\nA soul is not a vessel to be owned. It is the continuity of a life, its choices and the memories freely carried forward.\n\n[b]The Verdant Covenant[/b]\nSoryn's order once guarded the breach. Its final keeper chose to protect the living rather than obey the fear of the old council.\n\n[b]The Vault Warden[/b]\nThe Warden is bound to the breach, not to the throne. Its purpose can be understood, challenged or renewed."
+		"SETTINGS":
+			return "[font_size=21][color=#9cd9b8]GAMEPLAY & ACCESSIBILITY SETTINGS[/color][/font_size]\n\nAdjust camera response, follow distance, ambient sound and readable text size. These preferences are stored in your selected local journey slot.\n\nThe camera settings apply immediately. Text size affects the field guide. Sound controls adjust the procedural ambience."
 		"HELP":
 			return "[font_size=21][color=#9cd9b8]FIELD MANUAL & ACCESSIBILITY[/color][/font_size]\n\n[b]Keyboard[/b]\nWASD / arrows: move · mouse: look · Space / left mouse: light strike · Shift: heavy strike · Q: Ember · R: dodge · G: guard · E: interact · Tab: quests · I: inventory · M: atlas · K: codex · Esc: release mouse / close panel.\n\n[b]Survival[/b]\nF: eat a ration · V: drink · H: use a tonic. Rest at the campfire to recover. Hunger and thirst rise slowly; replenish them before they become critical.\n\n[b]Companion[/b]\nC toggles Soryn between follow and wait after the covenant is formed. Heals are automatic when you are nearby and injured.\n\n[b]Touchscreen[/b]\nLeft virtual pad moves. Drag the central area to look. Right-side controls attack, cast, dodge and guard. Lower controls use provisions, open the journal and command Soryn.\n\n[b]Accessibility[/b]\nThe field journal contains the complete control reference and readable text descriptions for every marked landmark. Pause camera movement with Esc before reading. The game is offline and all progress is stored on this device."
 		_:
@@ -3242,7 +3301,7 @@ func _save_game() -> void:
 	if FileAccess.file_exists(_save_path()) and previous.load(_save_path()) == OK:
 		previous.save(_backup_path())
 	var config := ConfigFile.new()
-	config.set_value("meta", "schema", 7)
+	config.set_value("meta", "schema", 8)
 	config.set_value("journey", "world_hour", world_hour)
 	config.set_value("journey", "world_day", world_day)
 	config.set_value("journey", "mossfield_quest", mossfield_quest_state)
@@ -3252,6 +3311,10 @@ func _save_game() -> void:
 	config.set_value("journey", "dungeon_state", dungeon_state)
 	config.set_value("journey", "dungeon_inside", dungeon_inside)
 	config.set_value("journey", "dungeon_echoes_found", dungeon_echoes_found)
+	config.set_value("settings", "camera_sensitivity", camera_sensitivity)
+	config.set_value("settings", "camera_distance", camera_distance)
+	config.set_value("settings", "audio_volume", audio_volume)
+	config.set_value("settings", "text_scale", text_scale)
 	config.set_value("journey", "player_name", player_name)
 	config.set_value("journey", "stalker_hp", stalker_health)
 	config.set_value("journey", "stage", story_stage)
@@ -3304,6 +3367,14 @@ func _load_game() -> void:
 			return
 		config = backup
 		_toast("Journey recovered from its previous safety copy.")
+	camera_sensitivity = clampf(float(config.get_value("settings", "camera_sensitivity", 1.0)), 0.5, 2.0)
+	camera_distance = clampf(float(config.get_value("settings", "camera_distance", 9.4)), 6.0, 13.0)
+	audio_volume = clampf(float(config.get_value("settings", "audio_volume", 0.08)), 0.0, 1.0)
+	text_scale = clampf(float(config.get_value("settings", "text_scale", 1.0)), 0.8, 1.6)
+	if ambient_player:
+		ambient_player.volume_db = linear_to_db(maxf(0.001, audio_volume))
+	if field_guide_text:
+		field_guide_text.add_theme_font_size_override("normal_font_size", roundi(15.0 * text_scale))
 	world_hour = clampf(float(config.get_value("journey", "world_hour", 9.0)), 0.0, 23.999)
 	world_day = clampi(int(config.get_value("journey", "world_day", 1)), 1, 9999)
 	mossfield_quest_state = clampi(int(config.get_value("journey", "mossfield_quest", 0)), 0, 2)
