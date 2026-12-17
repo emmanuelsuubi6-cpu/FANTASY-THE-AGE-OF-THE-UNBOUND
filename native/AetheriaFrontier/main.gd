@@ -2313,7 +2313,7 @@ func _build_ui() -> void:
 	var close_journal := _button("Close journal  ·  Tab", true)
 	close_journal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close_journal.pressed.connect(_toggle_journal)
-journal_actions.add_child(close_journal)
+	journal_actions.add_child(close_journal)
 	export_save_dialog = FileDialog.new()
 	export_save_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
 	export_save_dialog.access = FileDialog.ACCESS_FILESYSTEM
