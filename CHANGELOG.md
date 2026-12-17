@@ -20,7 +20,7 @@
 ## Platform packages
 - Windows x64 executable package: unsigned; clean-machine and signing QA remain.
 - Android ARM64: debug/sideload APK; Play Store release signing remains.
-- iOS ARM64: Xcode project ZIP. CI validates Xcode scheme and compiles for the iOS Simulator without signing. A device-installable IPA/App Store package requires the owner's Apple Developer signing identity and provisioning profile.
+- iOS ARM64: Xcode project ZIP. CI validates the Xcode scheme and compiles the ARM64 iOS device target without signing. A device-installable IPA/App Store package requires the owner's Apple Developer signing identity and provisioning profile.
 
 ## Scope
 This update improves the existing First Frontier vertical slice. It does not complete the long-term seven-kingdom open-world MMORPG, multiplayer services, full city/family simulation, production character animation system, or commercial release certification.
