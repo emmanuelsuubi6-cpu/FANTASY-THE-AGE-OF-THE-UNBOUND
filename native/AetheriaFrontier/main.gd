@@ -56,6 +56,8 @@ var sunmoss := 0
 var ironwood := 0
 var fieldcraft_xp := 0
 var fieldcraft_rank := 1
+var weapon_rank := 0
+var armor_rank := 0
 var gathered_nodes: Dictionary = {}
 var mossfield_quest_state := 0
 var watch_quest_state := 0
@@ -1660,7 +1662,7 @@ func _attack(kind: String) -> void:
 		player_right_arm.rotation.x = -0.82 if kind == "light" else -1.18
 		var arm_tween := create_tween()
 		arm_tween.tween_property(player_right_arm, "rotation:x", 0.0, 0.3 if kind == "light" else 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	var damage := 14.0 if kind == "light" else 31.0
+	var damage := (14.0 if kind == "light" else 31.0) + float(weapon_rank) * (4.0 if kind == "light" else 8.0)
 	var nearest_distance := 999.0
 	var target_name := ""
 	for i in range(pylons.size()):
@@ -1888,7 +1890,7 @@ func _enemy_strike(damage: float, message: String) -> void:
 		_toast("You slip through the strike. The enemy is open.")
 		player_stamina = minf(100.0, player_stamina + 8.0)
 		return
-	var actual := damage * (0.28 if is_guarding else 1.0)
+	var actual := damage * (0.28 if is_guarding else 1.0) * (1.0 - float(armor_rank) * 0.08)
 	player_hp = maxf(1.0, player_hp - actual)
 	player_invulnerable = 0.55
 	_toast(message if not is_guarding else "Your guard turns the blow aside.")
@@ -2374,6 +2376,8 @@ func _start_new_game() -> void:
 	ironwood = 0
 	fieldcraft_xp = 0
 	fieldcraft_rank = 1
+	weapon_rank = 0
+	armor_rank = 0
 	gathered_nodes.clear()
 	for node_id in gather_node_meshes.keys():
 		var gather_node: Node3D = gather_node_meshes[node_id]
@@ -2613,12 +2617,55 @@ func _gather_resource(hotspot: Dictionary) -> void:
 func _open_workbench() -> void:
 	var tonic_yield := 2 if fieldcraft_rank >= 3 else 1
 	var ration_yield := 3 if fieldcraft_rank >= 3 else 2
-	var status := "Fieldcraft rank %d · %d / %d experience to the next rank.\nMoonleaf %d · Sunmoss %d · Ironwood %d." % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
-	_open_dialogue("GREYHAVEN · FIELDCRAFT BENCH", status, [
+	var status := "Fieldcraft rank %d · %d / %d experience to the next rank.\nMoonleaf %d · Sunmoss %d · Ironwood %d.\nWeapon +%d · Armor +%d." % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood, weapon_rank, armor_rank]
+	var options: Array = [
 		{"text": "Brew %d field tonic · 2 Moonleaf + 1 Sunmoss" % tonic_yield, "action": Callable(self, "_craft_field_tonic")},
-		{"text": "Prepare %d trail rations · 1 Moonleaf + 1 Ironwood" % ration_yield, "action": Callable(self, "_craft_trail_rations")},
-		{"text": "Leave the workbench.", "action": Callable(self, "_close_dialogue")}
-	])
+		{"text": "Prepare %d trail rations · 1 Moonleaf + 1 Ironwood" % ration_yield, "action": Callable(self, "_craft_trail_rations")}
+	]
+	if weapon_rank < 3:
+		var next_weapon := weapon_rank + 1
+		options.append({"text": "Forge Marchsteel blade +%d · %d Ironwood + %d crowns" % [next_weapon, 2 + weapon_rank, 25 * next_weapon], "action": Callable(self, "_forge_weapon")})
+	if armor_rank < 3:
+		var next_armor := armor_rank + 1
+		options.append({"text": "Reinforce travel leathers +%d · %d Ironwood + %d Moonleaf + %d crowns" % [next_armor, 2 + armor_rank, 1 + armor_rank, 20 * next_armor], "action": Callable(self, "_forge_armor")})
+	options.append({"text": "Leave the workbench.", "action": Callable(self, "_close_dialogue")})
+	_open_dialogue("GREYHAVEN · FIELDCRAFT & FORGE", status, options)
+
+
+func _forge_weapon() -> void:
+	if weapon_rank >= 3:
+		return
+	var cost_wood := 2 + weapon_rank
+	var cost_gold := 25 * (weapon_rank + 1)
+	if ironwood < cost_wood or gold < cost_gold:
+		_toast("The forge needs %d Ironwood and %d crowns." % [cost_wood, cost_gold])
+		_open_workbench()
+		return
+	ironwood -= cost_wood
+	gold -= cost_gold
+	weapon_rank += 1
+	_save_game()
+	_toast("Marchsteel blade reforged · strike damage increased.")
+	_open_workbench()
+
+
+func _forge_armor() -> void:
+	if armor_rank >= 3:
+		return
+	var cost_wood := 2 + armor_rank
+	var cost_leaf := 1 + armor_rank
+	var cost_gold := 20 * (armor_rank + 1)
+	if ironwood < cost_wood or moonleaf < cost_leaf or gold < cost_gold:
+		_toast("The leatherwright needs %d Ironwood, %d Moonleaf and %d crowns." % [cost_wood, cost_leaf, cost_gold])
+		_open_workbench()
+		return
+	ironwood -= cost_wood
+	moonleaf -= cost_leaf
+	gold -= cost_gold
+	armor_rank += 1
+	_save_game()
+	_toast("Travel leathers reinforced · incoming damage reduced.")
+	_open_workbench()
 
 
 func _craft_field_tonic() -> void:
@@ -3150,7 +3197,7 @@ func _field_guide_copy(page: String) -> String:
 	match page:
 		"PACK":
 			var gear := "Wayfarer's field kit"
-			var equipment := "Weapon: Marchsteel blade\nArmor: weathered travel leathers\nRelic: signal lens" if has_signal_lens else "Weapon: Marchsteel blade\nArmor: weathered travel leathers\nRelic: none recovered"
+			var equipment := ("Weapon: Marchsteel blade +%d\nArmor: travel leathers +%d\nRelic: signal lens" % [weapon_rank, armor_rank]) if has_signal_lens else ("Weapon: Marchsteel blade +%d\nArmor: travel leathers +%d\nRelic: none recovered" % [weapon_rank, armor_rank])
 			return "[font_size=21][color=#9cd9b8]INVENTORY & EQUIPMENT[/color][/font_size]\n\n[b]" + gear + "[/b]\n" + equipment + "\n\n[b]Provisions[/b]\nTrail rations: %d\nField tonics: %d\nCrowns: %d\n\n[b]Gathered materials[/b]\nMoonleaf: %d\nSunmoss: %d\nIronwood: %d\n\n[b]Progression[/b]\nDiscipline rank: %d\nExperience: %d\nFieldcraft rank: %d (%d / %d)" % [rations, tonics, gold, moonleaf, sunmoss, ironwood, level, player_xp, fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30]
 		"ATLAS":
 			var here := player.global_position if player else Vector3.ZERO
@@ -3188,7 +3235,7 @@ func _journal_copy() -> String:
 	choices += "\n[b]Old Watch:[/b] " + ("Greyhaven was warned before the shrine." if warned_greyhaven else ("The beam was aimed at the shrine." if story_stage >= 3 else "The lens has not reached Ivo."))
 	choices += "\n[b]Verdant Covenant:[/b] " + ("You made an oath with Soryn." if covenant_pact else ("You took Soryn's warding mark." if story_stage >= 4 else "The keeper's offer waits at the shrine."))
 	choices += "\n[b]The Warden:[/b] " + (("Bound by consent." if warden_bound else ("Ember Authority · sole active Divinity." if active_divinity != "" else ("Free to guard the breach." if story_stage >= 5 else "Its voice waits beyond the vault."))))
-	var pack := "[b]Pack:[/b] " + str(rations) + " trail rations · " + str(tonics) + " field tonics · " + str(gold) + " crowns · " + str(level) + " discipline rank"
+	var pack := "[b]Pack:[/b] " + str(rations) + " trail rations · " + str(tonics) + " field tonics · " + str(gold) + " crowns · " + str(level) + " discipline rank\n[b]Equipment:[/b] Marchsteel blade +%d · travel leathers +%d" % [weapon_rank, armor_rank]
 	var fieldcraft := "\n\n[b]Fieldcraft rank %d:[/b] %d / %d experience · %d Moonleaf · %d Sunmoss · %d Ironwood" % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
 	var side_quest := "\n\n[b]Side story · A Remedy for Mossfield:[/b] " + ("Complete. The lane is safe." if mossfield_quest_state == 2 else ("Gather 2 Moonleaf and 1 Sunmoss for Mara." if mossfield_quest_state == 1 else "Not yet accepted. Ask Mara about the sick neighbours."))
 	var watch_quest := "\n\n[b]Side story · A Beacon for Old Watch:[/b] " + ("Complete. The green beacon shines over the March." if watch_quest_state == 2 else ("Bring 2 Ironwood and 1 Sunmoss to Captain Ivo." if watch_quest_state == 1 else "Not yet accepted. Speak with Ivo about the beacon."))
@@ -3337,6 +3384,8 @@ func _save_game() -> void:
 	config.set_value("journey", "ironwood", ironwood)
 	config.set_value("journey", "fieldcraft_xp", fieldcraft_xp)
 	config.set_value("journey", "fieldcraft_rank", fieldcraft_rank)
+	config.set_value("journey", "weapon_rank", weapon_rank)
+	config.set_value("journey", "armor_rank", armor_rank)
 	config.set_value("journey", "gathered_nodes", gathered_nodes)
 	config.set_value("journey", "level", level)
 	config.set_value("journey", "promised", promised_child)
@@ -3421,6 +3470,8 @@ func _load_game() -> void:
 	ironwood = clampi(int(config.get_value("journey", "ironwood", 0)), 0, 999)
 	fieldcraft_xp = clampi(int(config.get_value("journey", "fieldcraft_xp", 0)), 0, 9999)
 	fieldcraft_rank = clampi(int(config.get_value("journey", "fieldcraft_rank", 1)), 1, 5)
+	weapon_rank = clampi(int(config.get_value("journey", "weapon_rank", 0)), 0, 3)
+	armor_rank = clampi(int(config.get_value("journey", "armor_rank", 0)), 0, 3)
 	var saved_gathered: Variant = config.get_value("journey", "gathered_nodes", {})
 	gathered_nodes = saved_gathered if saved_gathered is Dictionary else {}
 	for node_id in gathered_nodes.keys():
