@@ -10,7 +10,7 @@ ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and
 - [x] Godot 4.8 native 3D First Frontier chapter with exploration, dialogue, combat, survival, boss phases and branching finale.
 - [x] Windows x64 and Android ARM64 export presets and automated packaging.
 - [x] iOS ARM64 Xcode export preset and macOS pipeline configuration.
-- [x] Headless scene boot and gameplay integration tests for gathering, crafting, Fieldcraft and save recovery.
+- [x] Headless scene boot and gameplay integration tests for gathering, crafting, Fieldcraft, optional quests/dungeon, equipment, homestead, market, companion, settings and save recovery.
 - [x] Local single-player save with backup recovery.
 
 ## Milestone 1 — First Frontier complete
@@ -18,7 +18,7 @@ ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and
 - [x] Add Soryn as an offline companion with follow/wait stance, contextual journal state, restorative combat support and a once-per-day lethal-damage revive. Expanded companion dialogue remains planned.
 - [x] Add a tabbed field guide with quest journal, inventory/equipment, world atlas, lore codex and control/accessibility reference.
 - [x] Add manual local save from the field guide.
-- [x] Add camera sensitivity, camera follow distance, ambient sound and field-guide text-size settings with local persistence.
+- [x] Add camera sensitivity, camera follow distance, ambient sound, field-guide/dialogue text-size and combat-difficulty settings with local persistence.
 - [x] Add periodic autosave notifications, per-slot backup recovery and file-based export/import with schema validation. Versioned migration beyond the current backward-compatible defaults remains planned.
 - [x] Add a local day-night cycle, campfire rest, restorative recovery and persisted calendar.
 - [x] Add Mara's optional single-player quest, persistent completion and local rewards.
@@ -39,6 +39,7 @@ ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and
 - Add furnishing, storage, repairs and broader property ownership.
 - [x] Add three-rank weapon forging and armor reinforcement at the Greyhaven workbench, with material/crown costs and combat-stat effects.
 - Add several complete solo professions: fieldcraft, cooking, smithing, tailoring, alchemy, fishing and trade.
+- [x] Add Mara's offline local market for buying rations/tonics and selling gathered materials.
 - Add regional demand, contracts, caravans, local prices, taxes and supply chains.
 - Add relationship arcs, recruitable companions, household routines and bounded NPC memory.
 
@@ -63,7 +64,7 @@ ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and
 
 ## Milestone 5 — Endgame and replayability
 - Add high-tier dungeons, mythic hunts, faction resolutions, collection systems and challenge arenas.
-- Add New Game Plus with branch-aware world-state carryover and difficulty modifiers.
+- [x] Add New Age+ with carried discipline/gear, returning-player starting crowns and tougher enemy tuning. Full branch-aware world-state carryover remains planned.
 - Add post-campaign regional events, companion epilogues and settlement legacy challenges.
 - Tune combat, economy, progression, survival and difficulty across the complete campaign.
 
