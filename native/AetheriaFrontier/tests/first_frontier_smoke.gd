@@ -242,7 +242,9 @@ func _run_smoke() -> void:
 	game.call("_save_game")
 	game.set("homestead_level", 0)
 	game.call("_load_game")
-	if int(game.get("homestead_level")) != 2 or not bool(game.get("homestead_root").visible) or not bool(game.get("homestead_upgrade_root").visible):
+	var saved_home_root: Node3D = game.get("homestead_root")
+	var saved_upgrade_root: Node3D = game.get("homestead_upgrade_root")
+	if int(game.get("homestead_level")) != 2 or not saved_home_root.visible or not saved_upgrade_root.visible:
 		_fail("Homestead ownership and improvements did not persist across save/load.")
 		return
 
