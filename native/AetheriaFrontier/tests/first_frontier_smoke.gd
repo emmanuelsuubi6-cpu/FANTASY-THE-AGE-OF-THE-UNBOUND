@@ -247,6 +247,23 @@ func _run_smoke() -> void:
 		return
 
 	game.call("_save_game")
+	# Verify camera, sound and text accessibility settings persist in the selected slot.
+	game.set("camera_sensitivity", 1.4)
+	game.set("camera_distance", 11.0)
+	game.set("audio_volume", 0.35)
+	game.set("text_scale", 1.25)
+	game.call("_save_game")
+	game.set("camera_sensitivity", 1.0)
+	game.set("camera_distance", 9.4)
+	game.set("audio_volume", 0.08)
+	game.set("text_scale", 1.0)
+	game.call("_load_game")
+	if not is_equal_approx(float(game.get("camera_sensitivity")), 1.4) or not is_equal_approx(float(game.get("camera_distance")), 11.0):
+		_fail("Camera settings did not persist in the local save.")
+		return
+	if not is_equal_approx(float(game.get("audio_volume")), 0.35) or not is_equal_approx(float(game.get("text_scale")), 1.25):
+		_fail("Sound or text-size settings did not persist in the local save.")
+		return
 	# Verify that a second local slot remains independent of the primary journey.
 	game.set("current_save_slot", 2)
 	game.set("moonleaf", 3)
