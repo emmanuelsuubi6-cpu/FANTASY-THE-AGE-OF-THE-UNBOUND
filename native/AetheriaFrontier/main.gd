@@ -37,6 +37,13 @@ var player_xp := 0
 var gold := 8
 var tonics := 2
 var rations := 3
+var moonleaf := 0
+var sunmoss := 0
+var ironwood := 0
+var fieldcraft_xp := 0
+var fieldcraft_rank := 1
+var gathered_nodes: Dictionary = {}
+var gather_node_meshes: Dictionary = {}
 var level := 1
 var story_stage := 0
 var story_started := false
@@ -394,6 +401,7 @@ func _build_frontier() -> void:
 	_build_vault()
 	_build_forest()
 	_build_stream()
+	_build_gathering_sites()
 	_build_motes()
 
 
@@ -648,6 +656,82 @@ func _build_stream() -> void:
 		rock.position = Vector3(x, ground_height(x, z) + 0.3, z)
 		rock.scale = Vector3(rng.randf_range(0.6, 1.2), rng.randf_range(0.55, 0.95), rng.randf_range(0.6, 1.0))
 		add_child(rock)
+
+
+func _build_gathering_sites() -> void:
+	var sites := [
+		{"id": "gather_moonleaf_01", "kind": "moonleaf", "pos": Vector3(-15.0, 0.0, -19.0)},
+		{"id": "gather_moonleaf_02", "kind": "moonleaf", "pos": Vector3(26.0, 0.0, -34.0)},
+		{"id": "gather_moonleaf_03", "kind": "moonleaf", "pos": Vector3(35.0, 0.0, 29.0)},
+		{"id": "gather_sunmoss_01", "kind": "sunmoss", "pos": Vector3(15.0, 0.0, -72.0)},
+		{"id": "gather_sunmoss_02", "kind": "sunmoss", "pos": Vector3(-23.0, 0.0, -58.0)},
+		{"id": "gather_ironwood_01", "kind": "ironwood", "pos": Vector3(27.0, 0.0, 9.0)},
+		{"id": "gather_ironwood_02", "kind": "ironwood", "pos": Vector3(-24.0, 0.0, 18.0)}
+	]
+	var moss_material := _standard(Color(0.28, 0.68, 0.43), 0.0, 0.72)
+	moss_material.emission_enabled = true
+	moss_material.emission = Color(0.05, 0.23, 0.1)
+	moss_material.emission_energy_multiplier = 0.55
+	for site in sites:
+		var node_id := String(site["id"])
+		var kind := String(site["kind"])
+		var pos: Vector3 = site["pos"]
+		var cluster := Node3D.new()
+		cluster.name = node_id
+		cluster.position = Vector3(pos.x, ground_height(pos.x, pos.z) + 0.04, pos.z)
+		if kind == "ironwood":
+			var root_mesh := CylinderMesh.new()
+			root_mesh.top_radius = 0.045
+			root_mesh.bottom_radius = 0.11
+			root_mesh.height = 0.9
+			root_mesh.radial_segments = 6
+			for i in range(4):
+				var angle := TAU * float(i) / 4.0
+				var limb := _add_child_mesh(cluster, root_mesh, mat_wood, Vector3(cos(angle) * 0.18, 0.28, sin(angle) * 0.18))
+				limb.rotation.z = cos(angle) * 0.65
+				limb.rotation.x = sin(angle) * 0.65
+		else:
+			var leaves := SphereMesh.new()
+			leaves.radius = 0.22
+			leaves.height = 0.34
+			var leaf_material: Material = mat_leaf_a if kind == "moonleaf" else moss_material
+			for i in range(6):
+				var angle := TAU * float(i) / 6.0
+				_add_child_mesh(cluster, leaves, leaf_material, Vector3(cos(angle) * 0.2, 0.24, sin(angle) * 0.2), Vector3(0.55, 0.9, 0.4), Vector3(0.0, angle, sin(angle) * 0.35))
+			var glow := SphereMesh.new()
+			glow.radius = 0.08
+			glow.height = 0.16
+			_add_child_mesh(cluster, glow, mat_rune if kind == "sunmoss" else mat_leaf_b, Vector3(0.0, 0.36, 0.0))
+		add_child(cluster)
+		gather_node_meshes[node_id] = cluster
+	_build_fieldcraft_station()
+
+
+func _build_fieldcraft_station() -> void:
+	var x := 7.0
+	var z := 17.0
+	var y := ground_height(x, z)
+	var top := BoxMesh.new()
+	top.size = Vector3(2.4, 0.24, 1.25)
+	_add_mesh(top, mat_wood, Vector3(x, y + 0.92, z), Vector3.ONE)
+	var leg := BoxMesh.new()
+	leg.size = Vector3(0.16, 0.78, 0.16)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_add_mesh(leg, mat_wood, Vector3(x + sx * 0.94, y + 0.43, z + sz * 0.43), Vector3.ONE)
+	var anvil := CylinderMesh.new()
+	anvil.top_radius = 0.28
+	anvil.bottom_radius = 0.2
+	anvil.height = 0.34
+	anvil.radial_segments = 8
+	_add_mesh(anvil, mat_silver, Vector3(x - 0.55, y + 1.2, z), Vector3(1.0, 0.65, 1.0))
+	var mortar := CylinderMesh.new()
+	mortar.top_radius = 0.23
+	mortar.bottom_radius = 0.29
+	mortar.height = 0.32
+	mortar.radial_segments = 10
+	_add_mesh(mortar, mat_stone, Vector3(x + 0.5, y + 1.19, z), Vector3.ONE)
+	_add_stone_marker("FIELDCRAFT", Vector3(x, y + 1.55, z + 0.9), Color(0.72, 0.86, 0.69))
 
 
 func _build_motes() -> void:
@@ -1050,7 +1134,15 @@ func _setup_hotspots() -> void:
 		{"id": "ivo", "title": "Captain Ivo", "pos": Vector3(-7.0, 0.0, -48.0), "stage": 2, "hint": "E · Speak with Captain Ivo"},
 		{"id": "soryn", "title": "Soryn of the Covenant", "pos": Vector3(2.0, 0.0, -69.0), "stage": 3, "hint": "E · Speak with Soryn"},
 		{"id": "warden", "title": "The Vault Warden", "pos": Vector3(0.0, 0.0, -96.0), "stage": 4, "hint": "E · Enter the resonance circle"},
-		{"id": "mara", "title": "Mara of Mossfield", "pos": Vector3(4.4, 0.0, 10.8), "stage": 0, "hint": "E · Ask Mara about the road"}
+		{"id": "mara", "title": "Mara of Mossfield", "pos": Vector3(4.4, 0.0, 10.8), "stage": 0, "hint": "E · Ask Mara about the road"},
+		{"id": "workbench", "title": "Greyhaven fieldcraft bench", "pos": Vector3(7.0, 0.0, 17.0), "stage": 1, "hint": "E · Use the fieldcraft bench"},
+		{"id": "gather_moonleaf_01", "title": "Moonleaf cluster", "pos": Vector3(-15.0, 0.0, -19.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
+		{"id": "gather_moonleaf_02", "title": "Moonleaf cluster", "pos": Vector3(26.0, 0.0, -34.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
+		{"id": "gather_moonleaf_03", "title": "Moonleaf cluster", "pos": Vector3(35.0, 0.0, 29.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
+		{"id": "gather_sunmoss_01", "title": "Sunmoss patch", "pos": Vector3(15.0, 0.0, -72.0), "stage": 1, "hint": "E · Gather Sunmoss", "resource": "sunmoss"},
+		{"id": "gather_sunmoss_02", "title": "Sunmoss patch", "pos": Vector3(-23.0, 0.0, -58.0), "stage": 1, "hint": "E · Gather Sunmoss", "resource": "sunmoss"},
+		{"id": "gather_ironwood_01", "title": "Ironwood roots", "pos": Vector3(27.0, 0.0, 9.0), "stage": 1, "hint": "E · Gather Ironwood", "resource": "ironwood"},
+		{"id": "gather_ironwood_02", "title": "Ironwood roots", "pos": Vector3(-24.0, 0.0, 18.0), "stage": 1, "hint": "E · Gather Ironwood", "resource": "ironwood"}
 	]
 
 
