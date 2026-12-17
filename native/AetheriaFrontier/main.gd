@@ -2012,6 +2012,10 @@ func _interact() -> void:
 			stage_ok = story_stage == 1
 		if id == "warden":
 			stage_ok = story_stage == 4
+		if id == "workbench":
+			stage_ok = story_started and story_stage >= 1
+		if id.begins_with("gather_"):
+			stage_ok = story_started and story_stage >= 1 and not bool(gathered_nodes.get(id, false))
 		if not stage_ok:
 			continue
 		var dist := _flat_distance(player.global_position, hotspot["pos"])
@@ -2019,7 +2023,11 @@ func _interact() -> void:
 			best_dist = dist
 			best = hotspot
 	if not best.is_empty():
-		match String(best["id"]):
+		var best_id := String(best["id"])
+		if best_id.begins_with("gather_"):
+			_gather_resource(best)
+			return
+		match best_id:
 			"elowen":
 				_open_dialogue("MATRIARCH ELOWEN", "She keeps one hand on the town's old beacon key. “If the lens is still alive, it will lead you to the voice. If it isn't, then something below the roots has learned to imitate the dead.”", [
 					{"text": "Ask what was inside the wagons.", "action": Callable(self, "_begin_truth")},
@@ -2033,6 +2041,8 @@ func _interact() -> void:
 				_on_soryn()
 			"warden":
 				_on_warden()
+			"workbench":
+				_open_workbench()
 			"mara":
 				_open_dialogue("MARA · MOSSFIELD", "“The courier turned at the split oak. I heard him ask the rain for directions. The rain answered in his brother's voice.” She draws a safe route in charcoal on your map.", [
 					{"text": "Mark the split oak and continue.", "action": Callable(self, "_mark_mossfield")}
@@ -2047,6 +2057,92 @@ func _interact() -> void:
 		_drink()
 		return
 	_toast("Nothing answers here. Follow the pale green markers.")
+
+
+func _gather_resource(hotspot: Dictionary) -> void:
+	var node_id := String(hotspot["id"])
+	if bool(gathered_nodes.get(node_id, false)):
+		_toast("This gathering site has already been harvested.")
+		return
+	var kind := String(hotspot.get("resource", "moonleaf"))
+	var amount := 2 if fieldcraft_rank >= 3 else 1
+	match kind:
+		"moonleaf":
+			moonleaf += amount
+		"sunmoss":
+			sunmoss += amount
+		"ironwood":
+			ironwood += amount
+		_:
+			return
+	gathered_nodes[node_id] = true
+	if gather_node_meshes.has(node_id):
+		var gather_node: Node3D = gather_node_meshes[node_id]
+		gather_node.visible = false
+	var previous_rank := fieldcraft_rank
+	_award_fieldcraft(8)
+	_save_game()
+	if fieldcraft_rank > previous_rank:
+		_toast("Fieldcraft advanced to rank %d · gathering yield improved." % fieldcraft_rank)
+	else:
+		_toast("Gathered %d %s · Fieldcraft experience +8." % [amount, kind])
+	_update_hud()
+
+
+func _open_workbench() -> void:
+	var tonic_yield := 2 if fieldcraft_rank >= 3 else 1
+	var ration_yield := 3 if fieldcraft_rank >= 3 else 2
+	var status := "Fieldcraft rank %d · %d / %d experience to the next rank.\nMoonleaf %d · Sunmoss %d · Ironwood %d." % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
+	_open_dialogue("GREYHAVEN · FIELDCRAFT BENCH", status, [
+		{"text": "Brew %d field tonic · 2 Moonleaf + 1 Sunmoss" % tonic_yield, "action": Callable(self, "_craft_field_tonic")},
+		{"text": "Prepare %d trail rations · 1 Moonleaf + 1 Ironwood" % ration_yield, "action": Callable(self, "_craft_trail_rations")},
+		{"text": "Leave the workbench.", "action": Callable(self, "_close_dialogue")}
+	])
+
+
+func _craft_field_tonic() -> void:
+	if moonleaf < 2 or sunmoss < 1:
+		_toast("Not enough ingredients · need 2 Moonleaf and 1 Sunmoss.")
+		_open_workbench()
+		return
+	moonleaf -= 2
+	sunmoss -= 1
+	var yield_count := 2 if fieldcraft_rank >= 3 else 1
+	tonics += yield_count
+	var previous_rank := fieldcraft_rank
+	_award_fieldcraft(20)
+	_save_game()
+	if fieldcraft_rank > previous_rank:
+		_toast("Fieldcraft rank %d · your recipes now yield more." % fieldcraft_rank)
+	else:
+		_toast("Brewed %d field tonic." % yield_count)
+	_open_workbench()
+
+
+func _craft_trail_rations() -> void:
+	if moonleaf < 1 or ironwood < 1:
+		_toast("Not enough ingredients · need 1 Moonleaf and 1 Ironwood.")
+		_open_workbench()
+		return
+	moonleaf -= 1
+	ironwood -= 1
+	var yield_count := 3 if fieldcraft_rank >= 3 else 2
+	rations += yield_count
+	var previous_rank := fieldcraft_rank
+	_award_fieldcraft(15)
+	_save_game()
+	if fieldcraft_rank > previous_rank:
+		_toast("Fieldcraft rank %d · your recipes now yield more." % fieldcraft_rank)
+	else:
+		_toast("Prepared %d trail rations." % yield_count)
+	_open_workbench()
+
+
+func _award_fieldcraft(amount: int) -> void:
+	fieldcraft_xp += maxi(0, amount)
+	while fieldcraft_rank < 5 and fieldcraft_xp >= fieldcraft_rank * 30:
+		fieldcraft_xp -= fieldcraft_rank * 30
+		fieldcraft_rank += 1
 
 
 func _mark_mossfield() -> void:
@@ -2322,6 +2418,10 @@ func _update_hud() -> void:
 			allowed = story_stage == 1
 		if String(hotspot["id"]) == "warden":
 			allowed = story_stage == 4
+		if String(hotspot["id"]) == "workbench":
+			allowed = story_started and story_stage >= 1
+		if String(hotspot["id"]).begins_with("gather_"):
+			allowed = story_started and story_stage >= 1 and not bool(gathered_nodes.get(String(hotspot["id"]), false))
 		if allowed and _flat_distance(player.global_position, hotspot["pos"]) < 5.0:
 			hint = String(hotspot["hint"])
 			break
