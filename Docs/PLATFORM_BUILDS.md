@@ -63,4 +63,4 @@ Never commit production keystores, Apple certificates, provisioning profiles or 
 
 Clean-device install/launch; saves and update migration; controls and suspend/resume; low-end memory/thermal testing; accessibility and localization; privacy, age rating, legal review, storefront metadata and support; signed public binaries and checksums.
 
-The 0.6.6 build adds Mara's local offline market to the 0.6.5 homestead content set. Windows product/file version and Android/iOS application versions are incremented to 0.6.6 (Android version code 11).
+The 0.6.7 build adds a persistent combat-difficulty control to the 0.6.6 content set. Windows product/file version and Android/iOS application versions are incremented to 0.6.7 (Android version code 12).

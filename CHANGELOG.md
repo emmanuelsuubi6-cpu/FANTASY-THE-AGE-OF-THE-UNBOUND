@@ -116,3 +116,11 @@ This update improves the existing First Frontier vertical slice. It does not com
 - Integrated trade options into Mara's quest dialogue and persisted all inventory/crown changes.
 - Expanded headless integration coverage for purchases and material sales.
 - Updated platform version metadata to 0.6.6 (Android version code 11).
+
+
+## 0.6.7 — Choose Your Trial
+
+- Added a persistent combat difficulty slider from 0.75× to 1.50×.
+- Difficulty scales incoming enemy damage and the Briar Stalker/Vault Warden durability.
+- Added settings persistence coverage for the combat difficulty preference.
+- Updated platform version metadata to 0.6.7 (Android version code 12).

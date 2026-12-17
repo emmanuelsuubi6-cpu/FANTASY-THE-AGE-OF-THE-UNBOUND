@@ -94,3 +94,8 @@ A small plot east of Greyhaven can be purchased for 80 crowns. The basic shelter
 ## Mossfield Market
 
 Mara runs a small local market. Trail rations cost 8 crowns and field tonics cost 14 crowns. Gathered Ironwood sells for 6 crowns; Moonleaf and Sunmoss each sell for 4. Market transactions are offline and update the selected local save immediately.
+
+
+## Combat difficulty
+
+The Settings tab provides a persistent combat-difficulty multiplier from 0.75× to 1.50×. It scales enemy strike damage and major encounter durability. The preference is stored per local save slot and applies immediately to subsequent encounters.
