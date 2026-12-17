@@ -18,6 +18,20 @@ func _build_controls() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
+	var look_hint := Label.new()
+	look_hint.text = "DRAG THE OPEN CENTRE TO LOOK"
+	look_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	look_hint.add_theme_font_size_override("font_size", 11)
+	look_hint.add_theme_color_override("font_color", Color(0.88, 0.84, 0.69, 0.76))
+	look_hint.anchor_left = 0.27
+	look_hint.anchor_right = 0.63
+	look_hint.anchor_top = 0.0
+	look_hint.anchor_bottom = 0.0
+	look_hint.offset_top = 18.0
+	look_hint.offset_bottom = 38.0
+	look_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(look_hint)
+
 	# Left-side movement pad.
 	_add_key_button(root, "▲", KEY_W, 78, 194, false, Vector2(58, 54), 18)
 	_add_key_button(root, "◀", KEY_A, 16, 132, false, Vector2(58, 54), 18)

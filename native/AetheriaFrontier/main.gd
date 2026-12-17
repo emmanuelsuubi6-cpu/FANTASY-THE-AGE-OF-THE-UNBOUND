@@ -1151,6 +1151,14 @@ func _setup_hotspots() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag and story_started and not dialogue_open and not journal_open:
+		var drag := event as InputEventScreenDrag
+		var viewport_size := get_viewport().get_visible_rect().size
+		var look_zone := Rect2(viewport_size.x * 0.27, 0.0, viewport_size.x * 0.36, viewport_size.y)
+		if look_zone.has_point(drag.position):
+			camera_yaw -= drag.relative.x * 0.0032
+			camera_pitch = clampf(camera_pitch - drag.relative.y * 0.0027, -0.48, 0.24)
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and story_started:
 		camera_yaw -= event.relative.x * 0.0026
 		camera_pitch = clampf(camera_pitch - event.relative.y * 0.0018, -0.48, 0.24)
