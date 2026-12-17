@@ -983,12 +983,22 @@ func _add_name_label(parent: Node3D, text: String, color: Color) -> void:
 
 
 func _build_stalker_model(parent: Node3D) -> void:
-	var hide_mat := _standard(Color(0.13, 0.18, 0.17), 0.07, 0.7)
+	var hide_mat := mat_wood.duplicate() as StandardMaterial3D
+	hide_mat.albedo_color = Color(0.62, 0.74, 0.66)
+	hide_mat.roughness = 0.74
+	var hide_light := mat_stone.duplicate() as StandardMaterial3D
+	hide_light.albedo_color = Color(0.48, 0.62, 0.55)
+	hide_light.roughness = 0.7
 	var dark := _standard(Color(0.035, 0.055, 0.055), 0.0, 0.85)
+	var thorn_mat := _standard(Color(0.11, 0.16, 0.14), 0.18, 0.48)
 	var body := SphereMesh.new()
 	body.radius = 1.0
 	body.height = 1.7
 	_add_child_mesh(parent, body, hide_mat, Vector3(0.0, 1.05, 0.0), Vector3(1.2, 0.67, 1.85))
+	var rib := BoxMesh.new()
+	rib.size = Vector3(0.18, 0.82, 1.25)
+	for side in [-1.0, 1.0]:
+		_add_child_mesh(parent, rib, hide_light, Vector3(side * 0.92, 1.2, -0.02), Vector3.ONE, Vector3(0.0, 0.0, side * -0.18))
 	var head := SphereMesh.new()
 	head.radius = 0.54
 	head.height = 0.9
@@ -997,20 +1007,77 @@ func _build_stalker_model(parent: Node3D) -> void:
 	muzzle.radius = 0.32
 	muzzle.height = 0.48
 	_add_child_mesh(parent, muzzle, dark, Vector3(0.0, 0.82, -1.92), Vector3(1.0, 0.72, 1.25))
+	var jaw := BoxMesh.new()
+	jaw.size = Vector3(0.52, 0.18, 0.62)
+	_add_child_mesh(parent, jaw, hide_light, Vector3(0.0, 0.62, -1.78), Vector3.ONE, Vector3(0.12, 0.0, 0.0))
+	var fang := CylinderMesh.new()
+	fang.top_radius = 0.015
+	fang.bottom_radius = 0.08
+	fang.height = 0.22
+	fang.radial_segments = 5
+	for side in [-1.0, 1.0]:
+		_add_child_mesh(parent, fang, Color.WHITE, Vector3(side * 0.2, 0.7, -2.12), Vector3.ONE, Vector3(PI * 0.5, 0.0, 0.0))
 	var eye_mat := _standard(Color(0.95, 0.27, 0.12), 0.0, 0.22)
 	eye_mat.emission_enabled = true
 	eye_mat.emission = Color(1.0, 0.1, 0.03)
-	eye_mat.emission_energy_multiplier = 1.6
+	eye_mat.emission_energy_multiplier = 1.9
 	var eye := SphereMesh.new()
 	eye.radius = 0.075
 	eye.height = 0.15
 	for side in [-1.0, 1.0]:
 		_add_child_mesh(parent, eye, eye_mat, Vector3(side * 0.32, 1.37, -1.78))
-		var leg := CapsuleMesh.new()
-		leg.radius = 0.15
-		leg.height = 1.05
-		_add_child_mesh(parent, leg, dark, Vector3(side * 0.55, 0.42, -0.66), Vector3.ONE, Vector3(0.18, 0.0, side * 0.06))
-		_add_child_mesh(parent, leg, dark, Vector3(side * 0.55, 0.42, 0.78), Vector3.ONE, Vector3(-0.18, 0.0, side * 0.06))
+		var brow := BoxMesh.new()
+		brow.size = Vector3(0.38, 0.1, 0.16)
+		_add_child_mesh(parent, brow, dark, Vector3(side * 0.32, 1.49, -1.76), Vector3.ONE, Vector3(0.0, 0.0, side * 0.14))
+		var horn := CylinderMesh.new()
+		horn.top_radius = 0.015
+		horn.bottom_radius = 0.17
+		horn.height = 0.62
+		horn.radial_segments = 6
+		_add_child_mesh(parent, horn, thorn_mat, Vector3(side * 0.46, 1.72, -1.22), Vector3.ONE, Vector3(0.15, 0.0, side * -0.55))
+	# Four jointed legs with tendon cuffs and hooked claws.
+	for side in [-1.0, 1.0]:
+		for front in [-1.0, 1.0]:
+			var leg := CapsuleMesh.new()
+			leg.radius = 0.15
+			leg.height = 1.05
+			var z := -0.66 if front < 0.0 else 0.78
+			_add_child_mesh(parent, leg, dark, Vector3(side * 0.55, 0.42, z), Vector3.ONE, Vector3(0.18 * front, 0.0, side * 0.06))
+			var joint := SphereMesh.new()
+			joint.radius = 0.22
+			joint.height = 0.34
+			_add_child_mesh(parent, joint, hide_light, Vector3(side * 0.55, 0.7, z - 0.05), Vector3(1.0, 0.8, 0.9))
+			var cuff := TorusMesh.new()
+			cuff.inner_radius = 0.12
+			cuff.outer_radius = 0.17
+			_add_child_mesh(parent, cuff, thorn_mat, Vector3(side * 0.55, 0.23, z - 0.04))
+			for claw_index in range(2):
+				var claw := CylinderMesh.new()
+				claw.top_radius = 0.01
+				claw.bottom_radius = 0.065
+				claw.height = 0.25
+				claw.radial_segments = 5
+				_add_child_mesh(parent, claw, thorn_mat, Vector3(side * (0.49 + claw_index * 0.12), 0.13, z - 0.15), Vector3.ONE, Vector3(PI * 0.45, 0.0, 0.0))
+	# Thorn ridge and broken briar growth along the spine.
+	for i in range(7):
+		var spine := CylinderMesh.new()
+		spine.top_radius = 0.015
+		spine.bottom_radius = 0.16 if i < 4 else 0.11
+		spine.height = 0.72 if i < 4 else 0.5
+		spine.radial_segments = 6
+		_add_child_mesh(parent, spine, thorn_mat, Vector3(0.0, 1.56, 0.82 - float(i) * 0.37), Vector3.ONE, Vector3(-0.22, 0.0, 0.0))
+	# Long segmented tail, with a hooked briar tip.
+	for i in range(3):
+		var tail := CapsuleMesh.new()
+		tail.radius = 0.13 - float(i) * 0.02
+		tail.height = 0.7
+		_add_child_mesh(parent, tail, hide_mat, Vector3(0.0, 0.86 - float(i) * 0.16, 1.45 + float(i) * 0.48), Vector3.ONE, Vector3(-0.38, 0.0, 0.0))
+	var tail_spike := CylinderMesh.new()
+	tail_spike.top_radius = 0.01
+	tail_spike.bottom_radius = 0.12
+	tail_spike.height = 0.48
+	tail_spike.radial_segments = 6
+	_add_child_mesh(parent, tail_spike, thorn_mat, Vector3(0.0, 0.52, 2.86), Vector3.ONE, Vector3(PI * 0.5, 0.0, 0.0))
 	var collar := TorusMesh.new()
 	collar.inner_radius = 0.48
 	collar.outer_radius = 0.54
