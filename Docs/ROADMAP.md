@@ -41,3 +41,8 @@ Production art/animation, voice acting, original music, cinematic direction, loc
 
 ## Explicit current-build boundary
 The current vertical slice is not a finished AAA MMORPG, does not contain all seven kingdoms, and does not implement the complete family, empire, economy or NPC simulation systems. Those are production milestones, not hidden features.
+
+
+## Fieldcraft prototype added to First Frontier
+
+The Western March now contains seven harvestable resource nodes (Moonleaf, Sunmoss and Ironwood) plus a Greyhaven workbench. Gathering and recipes award Fieldcraft experience; rank 3 improves yields. Crafted tonics, rations and depleted nodes persist after loading. This is an early playable profession loop, not the complete multi-profession and regional-market simulation.

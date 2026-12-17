@@ -227,7 +227,7 @@ func _standard(color: Color, metallic: float = 0.0, roughness: float = 0.75) -> 
 
 
 func _surface_material(base: Color, seed: int, roughness_value: float, metallic_value: float) -> StandardMaterial3D:
-	var size := 256 if _is_mobile_target() else 512
+	var size := 512 if _is_mobile_target() else 1024
 	var albedo_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	var normal_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	var rough_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
@@ -266,8 +266,12 @@ func _surface_material(base: Color, seed: int, roughness_value: float, metallic_
 			var down := heights[posmod(y + 1, size) * size + x]
 			var n := Vector3((left - right) * 2.8, 1.0, (up - down) * 2.8).normalized()
 			normal_image.set_pixel(x, y, Color(n.x * 0.5 + 0.5, n.y * 0.5 + 0.5, n.z * 0.5 + 0.5, 1.0))
+	albedo_image.generate_mipmaps()
+	normal_image.generate_mipmaps()
+	rough_image.generate_mipmaps()
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color.WHITE
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	material.albedo_texture = ImageTexture.create_from_image(albedo_image)
 	material.normal_enabled = true
 	material.normal_texture = ImageTexture.create_from_image(normal_image)

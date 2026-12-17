@@ -34,6 +34,8 @@ A courier disappears on Aetherion's rain-soaked western march. A signal lens poi
 - Meet Elowen, Mara, Ivo and Soryn.
 - Investigate the broken courier cart and recover the signal lens.
 - Choose whether to promise help, warn Greyhaven and make a covenant.
+- Gather Moonleaf, Sunmoss and Ironwood along the March, then return to Greyhaven's fieldcraft bench to brew tonics and prepare trail rations.
+- Train Fieldcraft through gathering and recipes; rank 3 improves gathering yield and crafted output.
 - Fight the Briar Stalker and the Vault Warden.
 - Learn the Warden's three-phase resonance pattern and disable its pylons.
 - Decide whether the Warden remains free, joins your sigil by consent, or yields its Ember Authority.

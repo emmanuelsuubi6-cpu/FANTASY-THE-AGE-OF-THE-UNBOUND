@@ -5,6 +5,7 @@
 - Self-contained browser 2D First Frontier prologue with authored scenes, exploration, combat, choices and local browser saves.
 - Godot 4.8 native 3D First Frontier chapter with procedural terrain/architecture, dynamic lighting, rain, fog, wind/water shaders, physics movement, dialogue, combat, survival resources, boss phases, branching outcomes and local autosave.
 - Android on-screen controls injected into Godot's input pipeline.
+- A saved Fieldcraft loop: gather Moonleaf, Sunmoss and Ironwood, craft tonics and rations at Greyhaven, and advance profession rank.
 - Windows Desktop, Android ARM64 and iOS ARM64 export presets.
 - GitHub Actions workflows configured for Windows x64 executable, Android ARM64 debug APK, and iOS Xcode-project exports.
 
