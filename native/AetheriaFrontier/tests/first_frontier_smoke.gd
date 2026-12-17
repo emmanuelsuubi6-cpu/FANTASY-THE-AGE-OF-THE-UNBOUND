@@ -181,6 +181,15 @@ func _run_smoke() -> void:
 	if not atlas_page.contains("WESTERN MARCH ATLAS") or not codex_page.contains("THE FIRST AGE") or not help_page.contains("ACCESSIBILITY") or not settings_page.contains("ACCESSIBILITY SETTINGS"):
 		_fail("Field guide atlas, codex or help page did not render.")
 		return
+	game.call("_toggle_journal")
+	game.call("_handle_controller_button", JOY_BUTTON_START)
+	if not bool(game.get("journal_open")):
+		_fail("Controller Start button did not open the field guide.")
+		return
+	game.call("_handle_controller_button", JOY_BUTTON_BACK)
+	if bool(game.get("journal_open")):
+		_fail("Controller Back button did not close the field guide.")
+		return
 
 	# Complete the optional Whispering Hollow dungeon and validate its rewards.
 	game.set("dungeon_state", 0)
