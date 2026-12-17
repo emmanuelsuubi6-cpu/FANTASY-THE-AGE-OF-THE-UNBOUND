@@ -8,6 +8,11 @@ var rng := RandomNumberGenerator.new()
 var player: CharacterBody3D
 var player_visual: Node3D
 var player_blade: MeshInstance3D
+var player_left_leg: MeshInstance3D
+var player_right_leg: MeshInstance3D
+var player_left_arm: MeshInstance3D
+var player_right_arm: MeshInstance3D
+var player_torso: MeshInstance3D
 var camera: Camera3D
 var rain: CPUParticles3D
 var stalker: Node3D
@@ -909,7 +914,9 @@ func _make_humanoid(parent: Node3D, robe_color: Color, armor_color: Color, playe
 	var torso := CapsuleMesh.new()
 	torso.radius = 0.39
 	torso.height = 1.2
-	_add_child_mesh(parent, torso, robe, Vector3(0.0, 1.15, 0.0))
+	var torso_mesh := _add_child_mesh(parent, torso, robe, Vector3(0.0, 1.15, 0.0))
+	if player_character:
+		player_torso = torso_mesh
 	var shoulders := SphereMesh.new()
 	shoulders.radius = 0.48
 	shoulders.height = 0.45
@@ -926,7 +933,12 @@ func _make_humanoid(parent: Node3D, robe_color: Color, armor_color: Color, playe
 	leg.radius = 0.16
 	leg.height = 0.76
 	for side in [-1.0, 1.0]:
-		_add_child_mesh(parent, leg, armor, Vector3(side * 0.19, 0.42, 0.0))
+		var leg_mesh := _add_child_mesh(parent, leg, armor, Vector3(side * 0.19, 0.42, 0.0))
+		if player_character:
+			if side < 0.0:
+				player_left_leg = leg_mesh
+			else:
+				player_right_leg = leg_mesh
 		var boot := CylinderMesh.new()
 		boot.top_radius = 0.17
 		boot.bottom_radius = 0.2
@@ -936,7 +948,12 @@ func _make_humanoid(parent: Node3D, robe_color: Color, armor_color: Color, playe
 		var arm := CapsuleMesh.new()
 		arm.radius = 0.13
 		arm.height = 0.78
-		_add_child_mesh(parent, arm, robe, Vector3(side * 0.49, 1.18, 0.0), Vector3.ONE, Vector3(0.0, 0.0, -side * 0.12))
+		var arm_mesh := _add_child_mesh(parent, arm, robe, Vector3(side * 0.49, 1.18, 0.0), Vector3.ONE, Vector3(0.0, 0.0, -side * 0.12))
+		if player_character:
+			if side < 0.0:
+				player_left_arm = arm_mesh
+			else:
+				player_right_arm = arm_mesh
 		var bracer := CylinderMesh.new()
 		bracer.top_radius = 0.145
 		bracer.bottom_radius = 0.17
@@ -1444,6 +1461,7 @@ func _physics_process(delta: float) -> void:
 		player_visual.position.y = lerpf(player_visual.position.y, 0.0, delta * 10.0)
 	if player_blade:
 		player_blade.rotation.z = lerpf(player_blade.rotation.z, -0.48, delta * 8.0)
+	_animate_player_locomotion(delta, wish.length())
 	_update_camera(delta)
 	player_stamina = minf(100.0, player_stamina + (4.0 if is_guarding else 15.0) * delta)
 	player_aether = minf(70.0, player_aether + 6.5 * delta)
@@ -1456,6 +1474,22 @@ func _physics_process(delta: float) -> void:
 	if save_clock > 24.0:
 		save_clock = 0.0
 		_save_game()
+
+
+func _animate_player_locomotion(delta: float, movement: float) -> void:
+	var blend := 1.0 - exp(-delta * 13.0)
+	var gait := sin(elapsed * 10.8) * 0.38 if movement > 0.08 and dodge_time <= 0.0 else 0.0
+	if player_left_leg:
+		player_left_leg.rotation.x = lerpf(player_left_leg.rotation.x, gait, blend)
+	if player_right_leg:
+		player_right_leg.rotation.x = lerpf(player_right_leg.rotation.x, -gait, blend)
+	if attack_cooldown < 0.14:
+		if player_left_arm:
+			player_left_arm.rotation.x = lerpf(player_left_arm.rotation.x, -gait * 0.55, blend)
+		if player_right_arm:
+			player_right_arm.rotation.x = lerpf(player_right_arm.rotation.x, gait * 0.55, blend)
+	if player_torso:
+		player_torso.scale.y = 1.0 + sin(elapsed * 2.1) * 0.012
 
 
 func _update_camera(delta: float) -> void:
@@ -1490,6 +1524,10 @@ func _attack(kind: String) -> void:
 		player_blade.rotation.z = 0.85 if kind == "light" else 1.32
 		var tween := create_tween()
 		tween.tween_property(player_blade, "rotation:z", -0.48, 0.26 if kind == "light" else 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if player_right_arm:
+		player_right_arm.rotation.x = -0.82 if kind == "light" else -1.18
+		var arm_tween := create_tween()
+		arm_tween.tween_property(player_right_arm, "rotation:x", 0.0, 0.3 if kind == "light" else 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	var damage := 14.0 if kind == "light" else 31.0
 	var nearest_distance := 999.0
 	var target_name := ""
@@ -1635,6 +1673,10 @@ func _dodge() -> void:
 	dodge_time = 0.38
 	player_invulnerable = 0.42
 	player_stamina -= 16.0
+	if player_visual:
+		player_visual.rotation.z = 0.52 if dodge_direction.x >= 0.0 else -0.52
+		var roll_tween := create_tween()
+		roll_tween.tween_property(player_visual, "rotation:z", 0.0, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_spawn_burst(player.global_position + Vector3(0.0, 0.65, 0.0), Color(0.55, 0.77, 0.73), 9)
 	_update_hud()
 
