@@ -19,7 +19,7 @@ ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and
 - [x] Add a tabbed field guide with quest journal, inventory/equipment, world atlas, lore codex and control/accessibility reference.
 - [x] Add manual local save from the field guide.
 - [x] Add camera sensitivity, camera follow distance, ambient sound and field-guide text-size settings with local persistence.
-- Complete autosave notifications, versioned migration and export/import backup.
+- [x] Add periodic autosave notifications, per-slot backup recovery and file-based export/import with schema validation. Versioned migration beyond the current backward-compatible defaults remains planned.
 - [x] Add a local day-night cycle, campfire rest, restorative recovery and persisted calendar.
 - [x] Add Mara's optional single-player quest, persistent completion and local rewards.
 - [x] Add Captain Ivo's optional beacon-repair quest with persistent completion and local rewards.
@@ -29,7 +29,7 @@ ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and
 - Expand post-ending free-roam activities.
 - [x] Add gamepad movement, camera look, combat, dodge, interaction, companion and field-guide mappings.
 - Add full input remapping, subtitles, graphics presets and broader accessibility options.
-- Add save slots, manual save, autosave notifications, versioned migration and export/import backup.
+- [x] Add three independent offline save slots, manual save, autosave notifications and journey backup export/import.
 
 **Acceptance:** the chapter can be completed offline from a fresh install, with all major branches reachable and saves surviving restart.
 
