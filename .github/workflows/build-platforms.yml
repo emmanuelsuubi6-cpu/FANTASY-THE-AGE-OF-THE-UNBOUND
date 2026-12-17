@@ -8,10 +8,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: elyndra-platform-build-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   build:
     name: Export Windows and Android
