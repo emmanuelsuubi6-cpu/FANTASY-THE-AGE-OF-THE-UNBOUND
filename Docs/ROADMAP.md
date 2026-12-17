@@ -18,7 +18,8 @@ ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and
 - [x] Add Soryn as an offline companion with follow/wait stance, contextual journal state and restorative combat support. Revive and expanded companion dialogue remain planned.
 - [x] Add a tabbed field guide with quest journal, inventory/equipment, world atlas, lore codex and control/accessibility reference.
 - [x] Add manual local save from the field guide.
-- Complete save slots, settings controls and accessibility options.
+- [x] Add camera sensitivity, camera follow distance, ambient sound and field-guide text-size settings with local persistence.
+- Complete autosave notifications, versioned migration and export/import backup.
 - [x] Add a local day-night cycle, campfire rest, restorative recovery and persisted calendar.
 - [x] Add Mara's optional single-player quest, persistent completion and local rewards.
 - [x] Add Captain Ivo's optional beacon-repair quest with persistent completion and local rewards.

@@ -81,6 +81,7 @@ var camera_sensitivity := 1.0
 var text_scale := 1.0
 var audio_volume := 0.08
 var settings_controls: Control
+var setting_sliders: Dictionary = {}
 var dialogue_open := false
 var elowen_truth := false
 var promised_child := false
@@ -3092,6 +3093,8 @@ func _show_field_guide_page(page: String) -> void:
 	field_guide_page = page
 	if field_guide_text:
 		field_guide_text.text = _field_guide_copy(page)
+	if settings_controls:
+		settings_controls.visible = page == "SETTINGS"
 	if field_guide_title:
 		field_guide_title.text = "FIELD GUIDE  ·  " + page + "  ·  THE WESTERN MARCH"
 
@@ -3111,6 +3114,7 @@ func _add_setting_slider(parent: Control, setting_name: String, minimum: float, 
 	slider.custom_minimum_size.y = 24.0
 	slider.value_changed.connect(callback)
 	row.add_child(slider)
+	setting_sliders[setting_name] = slider
 
 
 func _set_camera_sensitivity(value: float) -> void:
@@ -3375,6 +3379,16 @@ func _load_game() -> void:
 		ambient_player.volume_db = linear_to_db(maxf(0.001, audio_volume))
 	if field_guide_text:
 		field_guide_text.add_theme_font_size_override("normal_font_size", roundi(15.0 * text_scale))
+	var loaded_settings := {
+		"Camera sensitivity": camera_sensitivity,
+		"Camera distance": camera_distance,
+		"Ambient sound": audio_volume,
+		"Text size": text_scale
+	}
+	for setting_name in loaded_settings.keys():
+		if setting_sliders.has(setting_name):
+			var slider: HSlider = setting_sliders[setting_name]
+			slider.set_value_no_signal(float(loaded_settings[setting_name]))
 	world_hour = clampf(float(config.get_value("journey", "world_hour", 9.0)), 0.0, 23.999)
 	world_day = clampi(int(config.get_value("journey", "world_day", 1)), 1, 9999)
 	mossfield_quest_state = clampi(int(config.get_value("journey", "mossfield_quest", 0)), 0, 2)
