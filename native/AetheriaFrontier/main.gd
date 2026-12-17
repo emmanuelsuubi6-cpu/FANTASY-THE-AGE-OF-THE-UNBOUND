@@ -68,6 +68,9 @@ var level := 1
 var story_stage := 0
 var story_started := false
 var journal_open := false
+var field_guide_page := "QUESTS"
+var field_guide_title: Label
+var field_guide_text: RichTextLabel
 var dialogue_open := false
 var elowen_truth := false
 var promised_child := false
@@ -1409,6 +1412,15 @@ func _input(event: InputEvent) -> void:
 		KEY_TAB:
 			if story_started and not dialogue_open:
 				_toggle_journal()
+		KEY_I:
+			if story_started and not dialogue_open:
+				_show_field_guide("PACK")
+		KEY_M:
+			if story_started and not dialogue_open:
+				_show_field_guide("ATLAS")
+		KEY_K:
+			if story_started and not dialogue_open:
+				_show_field_guide("CODEX")
 		KEY_E:
 			if story_started and not dialogue_open and not journal_open:
 				_interact()
@@ -2054,7 +2066,7 @@ func _build_ui() -> void:
 	hud_boss.visible = false
 	hud_boss.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	var controls := _label(root, "WASD MOVE     SPACE STRIKE     SHIFT HEAVY     Q EMBER     R DODGE     G GUARD     E SPEAK", 11, Color(0.68, 0.77, 0.72, 0.82))
+	var controls := _label(root, "WASD MOVE  ·  SPACE STRIKE  ·  SHIFT HEAVY  ·  Q EMBER  ·  R DODGE  ·  G GUARD  ·  E SPEAK  ·  TAB QUESTS  ·  I PACK  ·  M ATLAS  ·  K CODEX", 10, Color(0.68, 0.77, 0.72, 0.82))
 	controls.anchor_left = 1.0
 	controls.anchor_right = 1.0
 	controls.anchor_top = 1.0
@@ -2101,10 +2113,10 @@ func _build_ui() -> void:
 	journal_panel.anchor_right = 0.5
 	journal_panel.anchor_top = 0.5
 	journal_panel.anchor_bottom = 0.5
-	journal_panel.offset_left = -290.0
-	journal_panel.offset_right = 290.0
-	journal_panel.offset_top = -260.0
-	journal_panel.offset_bottom = 260.0
+	journal_panel.offset_left = -360.0
+	journal_panel.offset_right = 360.0
+	journal_panel.offset_top = -300.0
+	journal_panel.offset_bottom = 300.0
 	journal_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.015, 0.03, 0.034, 0.97), Color(0.34, 0.56, 0.48, 0.7)))
 	journal_panel.visible = false
 	journal_panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -2112,18 +2124,35 @@ func _build_ui() -> void:
 	var journal_box := VBoxContainer.new()
 	journal_box.add_theme_constant_override("separation", 12)
 	journal_panel.add_child(journal_box)
-	_label(journal_box, "FIELD JOURNAL  ·  THE WESTERN MARCH", 15, Color(0.57, 0.85, 0.7))
+	field_guide_title = _label(journal_box, "FIELD JOURNAL  ·  THE WESTERN MARCH", 15, Color(0.57, 0.85, 0.7))
+	var journal_tabs := HBoxContainer.new()
+	journal_tabs.add_theme_constant_override("separation", 5)
+	journal_box.add_child(journal_tabs)
+	for page in ["QUESTS", "PACK", "ATLAS", "CODEX", "HELP"]:
+		var tab := _button(page, false)
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.pressed.connect(_show_field_guide_page.bind(page))
+		journal_tabs.add_child(tab)
 	var journal_text := RichTextLabel.new()
 	journal_text.name = "Journal text"
+	field_guide_text = journal_text
 	journal_text.bbcode_enabled = true
 	journal_text.fit_content = true
 	journal_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	journal_text.add_theme_font_size_override("normal_font_size", 15)
 	journal_text.add_theme_color_override("default_color", Color(0.88, 0.89, 0.81))
 	journal_box.add_child(journal_text)
+	var journal_actions := HBoxContainer.new()
+	journal_actions.add_theme_constant_override("separation", 8)
+	journal_box.add_child(journal_actions)
+	var save_button := _button("SAVE JOURNEY", false)
+	save_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	save_button.pressed.connect(_manual_save)
+	journal_actions.add_child(save_button)
 	var close_journal := _button("Close journal  ·  Tab", true)
+	close_journal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close_journal.pressed.connect(_toggle_journal)
-	journal_box.add_child(close_journal)
+	journal_actions.add_child(close_journal)
 
 	title_panel = Control.new()
 	title_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -2871,11 +2900,56 @@ func _toggle_journal() -> void:
 	journal_panel.visible = journal_open
 	if journal_open:
 		var journal_text := journal_panel.find_child("Journal text", true, false) as RichTextLabel
-		journal_text.text = _journal_copy()
+		field_guide_page = "QUESTS"
+	journal_text.text = _field_guide_copy(field_guide_page)
 		old_mouse_mode = Input.mouse_mode
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	elif story_started and old_mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+
+func _show_field_guide(page: String) -> void:
+	field_guide_page = page
+	if not journal_panel:
+		return
+	journal_open = true
+	journal_panel.visible = true
+	if field_guide_text:
+		field_guide_text.text = _field_guide_copy(page)
+	if field_guide_title:
+		field_guide_title.text = "FIELD GUIDE  ·  " + page + "  ·  THE WESTERN MARCH"
+	old_mouse_mode = Input.mouse_mode
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+
+func _show_field_guide_page(page: String) -> void:
+	field_guide_page = page
+	if field_guide_text:
+		field_guide_text.text = _field_guide_copy(page)
+	if field_guide_title:
+		field_guide_title.text = "FIELD GUIDE  ·  " + page + "  ·  THE WESTERN MARCH"
+
+
+func _manual_save() -> void:
+	_save_game()
+	_toast("Journey saved locally · backup copy refreshed.")
+
+
+func _field_guide_copy(page: String) -> String:
+	match page:
+		"PACK":
+			var gear := "Wayfarer's field kit"
+			var equipment := "Weapon: Marchsteel blade\nArmor: weathered travel leathers\nRelic: signal lens" if has_signal_lens else "Weapon: Marchsteel blade\nArmor: weathered travel leathers\nRelic: none recovered"
+			return "[font_size=21][color=#9cd9b8]INVENTORY & EQUIPMENT[/color][/font_size]\n\n[b]" + gear + "[/b]\n" + equipment + "\n\n[b]Provisions[/b]\nTrail rations: %d\nField tonics: %d\nCrowns: %d\n\n[b]Gathered materials[/b]\nMoonleaf: %d\nSunmoss: %d\nIronwood: %d\n\n[b]Progression[/b]\nDiscipline rank: %d\nExperience: %d\nFieldcraft rank: %d (%d / %d)" % [rations, tonics, gold, moonleaf, sunmoss, ironwood, level, player_xp, fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30]
+		"ATLAS":
+			var here := player.global_position if player else Vector3.ZERO
+			return "[font_size=21][color=#9cd9b8]WESTERN MARCH ATLAS[/color][/font_size]\n\n[b]Your position[/b]  X %.1f  ·  Z %.1f\n[b]Greyhaven[/b]  X 0  ·  Z 6  ·  home, healer, fieldcraft bench and Wayfarer's Rest\n[b]Broken Courier Cart[/b]  X -3.5  ·  Z -25  ·  the first trail clue\n[b]Old Watch[/b]  X -7  ·  Z -48  ·  Captain Ivo and the beacon\n[b]Sundered Shrine[/b]  X 2  ·  Z -69  ·  Soryn's green threshold\n[b]The Sealed Vault[/b]  X 0  ·  Z -103  ·  the three resonance pylons and the Warden\n\n[color=#a8c6b6]Travel north from Greyhaven along the courier road. Follow the green markers through the March. Rest at the campfire to recover and renew gathered growth.[/color]" % [here.x, here.z]
+		"CODEX":
+			return "[font_size=21][color=#9cd9b8]CODEX · THE FIRST AGE[/color][/font_size]\n\n[b]The Firstborn[/b]\nThe first peoples shaped the living world before the Seven Seals were raised. Their names survive in roots, stone and the memories of the old shrines.\n\n[b]The Seven Seals[/b]\nSeven ancient bindings hold the fracture between the waking world and the unmade dark. Their balance is the hidden measure of every kingdom.\n\n[b]The Eternal Soul[/b]\nA soul is not a vessel to be owned. It is the continuity of a life, its choices and the memories freely carried forward.\n\n[b]The Verdant Covenant[/b]\nSoryn's order once guarded the breach. Its final keeper chose to protect the living rather than obey the fear of the old council.\n\n[b]The Vault Warden[/b]\nThe Warden is bound to the breach, not to the throne. Its purpose can be understood, challenged or renewed."
+		"HELP":
+			return "[font_size=21][color=#9cd9b8]FIELD MANUAL & ACCESSIBILITY[/color][/font_size]\n\n[b]Keyboard[/b]\nWASD / arrows: move · mouse: look · Space / left mouse: light strike · Shift: heavy strike · Q: Ember · R: dodge · G: guard · E: interact · Tab: quests · I: inventory · M: atlas · K: codex · Esc: release mouse / close panel.\n\n[b]Survival[/b]\nF: eat a ration · V: drink · H: use a tonic. Rest at the campfire to recover. Hunger and thirst rise slowly; replenish them before they become critical.\n\n[b]Companion[/b]\nC toggles Soryn between follow and wait after the covenant is formed. Heals are automatic when you are nearby and injured.\n\n[b]Touchscreen[/b]\nLeft virtual pad moves. Drag the central area to look. Right-side controls attack, cast, dodge and guard. Lower controls use provisions, open the journal and command Soryn.\n\n[b]Accessibility[/b]\nThe field journal contains the complete control reference and readable text descriptions for every marked landmark. Pause camera movement with Esc before reading. The game is offline and all progress is stored on this device."
+		_:
+			return _journal_copy()
 
 
 func _journal_copy() -> String:
