@@ -77,6 +77,7 @@ var journal_open := false
 var field_guide_page := "QUESTS"
 var field_guide_title: Label
 var field_guide_text: RichTextLabel
+var atlas_map_view: TextureRect
 var save_slot_selector: OptionButton
 var current_save_slot := 1
 var camera_sensitivity := 1.0
@@ -2203,6 +2204,14 @@ func _build_ui() -> void:
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.pressed.connect(_show_field_guide_page.bind(page))
 		journal_tabs.add_child(tab)
+	atlas_map_view = TextureRect.new()
+	atlas_map_view.name = "Atlas map"
+	atlas_map_view.custom_minimum_size = Vector2(300.0, 250.0)
+	atlas_map_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	atlas_map_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	atlas_map_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	atlas_map_view.visible = false
+	journal_box.add_child(atlas_map_view)
 	var journal_text := RichTextLabel.new()
 	journal_text.name = "Journal text"
 	field_guide_text = journal_text
@@ -3130,6 +3139,10 @@ func _show_field_guide(page: String) -> void:
 		field_guide_text.text = _field_guide_copy(page)
 	if settings_controls:
 		settings_controls.visible = page == "SETTINGS"
+	if atlas_map_view:
+		atlas_map_view.visible = page == "ATLAS"
+		if page == "ATLAS":
+			atlas_map_view.texture = _make_atlas_texture()
 	if field_guide_title:
 		field_guide_title.text = "FIELD GUIDE  ·  " + page + "  ·  THE WESTERN MARCH"
 	old_mouse_mode = Input.mouse_mode
@@ -3191,6 +3204,69 @@ func _set_text_scale(value: float) -> void:
 func _manual_save() -> void:
 	_save_game()
 	_toast("Journey saved locally · backup copy refreshed.")
+
+
+func _make_atlas_texture() -> Texture2D:
+	var size := 384
+	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.055, 0.09, 0.075, 1.0))
+	for grid in range(1, 8):
+		var p := int(float(grid) / 8.0 * float(size - 1))
+		for offset in range(size):
+			image.set_pixel(p, offset, Color(0.12, 0.17, 0.14, 1.0))
+			image.set_pixel(offset, p, Color(0.12, 0.17, 0.14, 1.0))
+	var route := [
+		Vector3(0.0, 0.0, 6.0),
+		Vector3(0.0, 0.0, -22.0),
+		Vector3(-7.0, 0.0, -48.0),
+		Vector3(2.0, 0.0, -69.0),
+		Vector3(0.0, 0.0, -103.0)
+	]
+	for i in range(route.size() - 1):
+		_draw_atlas_line(image, _atlas_world_to_pixel(route[i], size), _atlas_world_to_pixel(route[i + 1], size), Color(0.58, 0.67, 0.48, 1.0), 2)
+	_draw_atlas_line(image, _atlas_world_to_pixel(Vector3(35.0, 0.0, -42.0), size), _atlas_world_to_pixel(Vector3(72.0, 0.0, -42.0), size), Color(0.31, 0.72, 0.68, 1.0), 2)
+	var landmarks := [
+		[Vector3(0.0, 0.0, 6.0), Color(0.94, 0.74, 0.4, 1.0), 6],
+		[Vector3(0.0, 0.0, -22.0), Color(0.84, 0.58, 0.42, 1.0), 4],
+		[Vector3(-7.0, 0.0, -48.0), Color(0.9, 0.8, 0.52, 1.0), 5],
+		[Vector3(2.0, 0.0, -69.0), Color(0.3, 0.85, 0.62, 1.0), 5],
+		[Vector3(0.0, 0.0, -103.0), Color(0.35, 0.9, 0.75, 1.0), 6],
+		[Vector3(35.0, 0.0, -42.0), Color(0.28, 0.76, 0.72, 1.0), 4],
+		[Vector3(72.0, 0.0, -42.0), Color(0.28, 0.76, 0.72, 1.0), 4]
+	]
+	for landmark in landmarks:
+		_draw_atlas_dot(image, _atlas_world_to_pixel(landmark[0], size), landmark[1], int(landmark[2]))
+	if player:
+		_draw_atlas_dot(image, _atlas_world_to_pixel(player.global_position, size), Color(1.0, 0.96, 0.76, 1.0), 5)
+	return ImageTexture.create_from_image(image)
+
+
+func _atlas_world_to_pixel(world_position: Vector3, size: int) -> Vector2i:
+	var px := int(round((world_position.x + WORLD_HALF) / (WORLD_HALF * 2.0) * float(size - 1)))
+	var py := int(round((world_position.z + WORLD_HALF) / (WORLD_HALF * 2.0) * float(size - 1)))
+	return Vector2i(clampi(px, 0, size - 1), clampi(py, 0, size - 1))
+
+
+func _draw_atlas_line(image: Image, from: Vector2i, to: Vector2i, color: Color, thickness: int = 1) -> void:
+	var steps := maxi(1, int(from.distance_to(to)))
+	for step in range(steps + 1):
+		var point := from.lerp(to, float(step) / float(steps))
+		for dx in range(-thickness, thickness + 1):
+			for dy in range(-thickness, thickness + 1):
+				var x := int(point.x) + dx
+				var y := int(point.y) + dy
+				if x >= 0 and y >= 0 and x < image.get_width() and y < image.get_height():
+					image.set_pixel(x, y, color)
+
+
+func _draw_atlas_dot(image: Image, center: Vector2i, color: Color, radius: int) -> void:
+	for x in range(-radius, radius + 1):
+		for y in range(-radius, radius + 1):
+			if x * x + y * y <= radius * radius:
+				var px := center.x + x
+				var py := center.y + y
+				if px >= 0 and py >= 0 and px < image.get_width() and py < image.get_height():
+					image.set_pixel(px, py, color)
 
 
 func _field_guide_copy(page: String) -> String:
