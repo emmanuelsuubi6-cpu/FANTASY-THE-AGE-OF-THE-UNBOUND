@@ -3251,6 +3251,8 @@ func _set_text_scale(value: float) -> void:
 	text_scale = value
 	if field_guide_text:
 		field_guide_text.add_theme_font_size_override("normal_font_size", roundi(15.0 * text_scale))
+	if dialog_body:
+		dialog_body.add_theme_font_size_override("normal_font_size", roundi(15.0 * text_scale))
 	_save_game()
 
 
@@ -3336,7 +3338,7 @@ func _field_guide_copy(page: String) -> String:
 		"CODEX":
 			return "[font_size=21][color=#9cd9b8]CODEX · THE FIRST AGE[/color][/font_size]\n\n[b]The Firstborn[/b]\nThe first peoples shaped the living world before the Seven Seals were raised. Their names survive in roots, stone and the memories of the old shrines.\n\n[b]The Seven Seals[/b]\nSeven ancient bindings hold the fracture between the waking world and the unmade dark. Their balance is the hidden measure of every kingdom.\n\n[b]The Eternal Soul[/b]\nA soul is not a vessel to be owned. It is the continuity of a life, its choices and the memories freely carried forward.\n\n[b]The Verdant Covenant[/b]\nSoryn's order once guarded the breach. Its final keeper chose to protect the living rather than obey the fear of the old council.\n\n[b]The Vault Warden[/b]\nThe Warden is bound to the breach, not to the throne. Its purpose can be understood, challenged or renewed."
 		"SETTINGS":
-			return "[font_size=21][color=#9cd9b8]GAMEPLAY & ACCESSIBILITY SETTINGS[/color][/font_size]\n\nAdjust camera response, follow distance, ambient sound and readable text size. These preferences are stored in your selected local journey slot.\n\nThe camera settings apply immediately. Text size affects the field guide. Sound controls adjust the procedural ambience."
+			return "[font_size=21][color=#9cd9b8]GAMEPLAY & ACCESSIBILITY SETTINGS[/color][/font_size]\n\nAdjust camera response, follow distance, ambient sound and readable text size. These preferences are stored in your selected local journey slot.\n\nThe camera settings apply immediately. Text size affects dialogue and the field guide. Sound controls adjust the procedural ambience."
 		"HELP":
 			return "[font_size=21][color=#9cd9b8]FIELD MANUAL & ACCESSIBILITY[/color][/font_size]\n\n[b]Keyboard[/b]\nWASD / arrows: move · mouse: look · Space / left mouse: light strike · Shift: heavy strike · Q: Ember · R: dodge · G: guard · E: interact · Tab: quests · I: inventory · M: atlas · K: codex · Esc: release mouse / close panel.\n\n[b]Survival[/b]\nF: eat a ration · V: drink · H: use a tonic. Rest at the campfire to recover. Hunger and thirst rise slowly; replenish them before they become critical.\n\n[b]Companion[/b]\nC toggles Soryn between follow and wait after the covenant is formed. Heals are automatic when you are nearby and injured.\n\n[b]Touchscreen[/b]\nLeft virtual pad moves. Drag the central area to look. Right-side controls attack, cast, dodge and guard. Lower controls use provisions, open the journal and command Soryn.\n\n[b]Controller[/b]\nLeft stick moves · right stick looks · A interacts · B dodges · X light strike · Y Ember · right shoulder heavy strike · left shoulder commands Soryn · Start opens the field guide · Back closes the active panel.\n\n[b]Accessibility[/b]\nThe field journal contains the complete control reference and readable text descriptions for every marked landmark. Pause camera movement with Esc before reading. The game is offline and all progress is stored on this device."
 		_:
@@ -3559,6 +3561,8 @@ func _load_game() -> void:
 		ambient_player.volume_db = linear_to_db(maxf(0.001, audio_volume))
 	if field_guide_text:
 		field_guide_text.add_theme_font_size_override("normal_font_size", roundi(15.0 * text_scale))
+	if dialog_body:
+		dialog_body.add_theme_font_size_override("normal_font_size", roundi(15.0 * text_scale))
 	var loaded_settings := {
 		"Camera sensitivity": camera_sensitivity,
 		"Camera distance": camera_distance,
