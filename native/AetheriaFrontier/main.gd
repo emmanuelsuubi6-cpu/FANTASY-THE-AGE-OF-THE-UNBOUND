@@ -1852,7 +1852,7 @@ func _build_ui() -> void:
 	title_content.add_child(start_button)
 	var continue_button := _button("CONTINUE JOURNEY", false)
 	continue_button.name = "Continue button"
-	continue_button.visible = FileAccess.file_exists(SAVE_PATH)
+	continue_button.visible = FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists(SAVE_BACKUP_PATH)
 	continue_button.pressed.connect(_continue_game)
 	title_content.add_child(continue_button)
 	var title_foot := _label(title_content, "MOUSE LOOK · WASD MOVE · TAB FIELD JOURNAL", 11, Color(0.5, 0.64, 0.59))
@@ -1935,6 +1935,15 @@ func _start_new_game() -> void:
 	gold = 8
 	tonics = 2
 	rations = 3
+	moonleaf = 0
+	sunmoss = 0
+	ironwood = 0
+	fieldcraft_xp = 0
+	fieldcraft_rank = 1
+	gathered_nodes.clear()
+	for node_id in gather_node_meshes.keys():
+		var gather_node: Node3D = gather_node_meshes[node_id]
+		gather_node.visible = true
 	level = 1
 	promised_child = false
 	elowen_truth = false
@@ -2372,7 +2381,9 @@ func _journal_copy() -> String:
 	choices += "\n[b]Old Watch:[/b] " + ("Greyhaven was warned before the shrine." if warned_greyhaven else ("The beam was aimed at the shrine." if story_stage >= 3 else "The lens has not reached Ivo."))
 	choices += "\n[b]Verdant Covenant:[/b] " + ("You made an oath with Soryn." if covenant_pact else ("You took Soryn's warding mark." if story_stage >= 4 else "The keeper's offer waits at the shrine."))
 	choices += "\n[b]The Warden:[/b] " + (("Bound by consent." if warden_bound else ("Ember Authority · sole active Divinity." if active_divinity != "" else ("Free to guard the breach." if story_stage >= 5 else "Its voice waits beyond the vault."))))
-	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n[b]Pack:[/b] " + str(rations) + " trail rations · " + str(tonics) + " field tonics · " + str(gold) + " crowns · " + str(level) + " discipline rank"
+	var pack := "[b]Pack:[/b] " + str(rations) + " trail rations · " + str(tonics) + " field tonics · " + str(gold) + " crowns · " + str(level) + " discipline rank"
+	var fieldcraft := "\n\n[b]Fieldcraft rank %d:[/b] %d / %d experience · %d Moonleaf · %d Sunmoss · %d Ironwood" % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
+	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft
 
 
 func _update_hud() -> void:
@@ -2451,7 +2462,7 @@ func _save_game() -> void:
 	if FileAccess.file_exists(SAVE_PATH) and previous.load(SAVE_PATH) == OK:
 		previous.save(SAVE_BACKUP_PATH)
 	var config := ConfigFile.new()
-	config.set_value("meta", "schema", 2)
+	config.set_value("meta", "schema", 3)
 	config.set_value("journey", "player_name", player_name)
 	config.set_value("journey", "stalker_hp", stalker_health)
 	config.set_value("journey", "stage", story_stage)
@@ -2465,6 +2476,12 @@ func _save_game() -> void:
 	config.set_value("journey", "gold", gold)
 	config.set_value("journey", "rations", rations)
 	config.set_value("journey", "tonics", tonics)
+	config.set_value("journey", "moonleaf", moonleaf)
+	config.set_value("journey", "sunmoss", sunmoss)
+	config.set_value("journey", "ironwood", ironwood)
+	config.set_value("journey", "fieldcraft_xp", fieldcraft_xp)
+	config.set_value("journey", "fieldcraft_rank", fieldcraft_rank)
+	config.set_value("journey", "gathered_nodes", gathered_nodes)
 	config.set_value("journey", "level", level)
 	config.set_value("journey", "promised", promised_child)
 	config.set_value("journey", "truth", elowen_truth)
@@ -2508,8 +2525,19 @@ func _load_game() -> void:
 	player_xp = int(config.get_value("journey", "xp", 0))
 	gold = int(config.get_value("journey", "gold", 8))
 	rations = int(config.get_value("journey", "rations", 3))
-	tonics = int(config.get_value("journey", "tonics", 2))
-	level = int(config.get_value("journey", "level", 1))
+	tonics = clampi(int(config.get_value("journey", "tonics", 2)), 0, 999)
+	moonleaf = clampi(int(config.get_value("journey", "moonleaf", 0)), 0, 999)
+	sunmoss = clampi(int(config.get_value("journey", "sunmoss", 0)), 0, 999)
+	ironwood = clampi(int(config.get_value("journey", "ironwood", 0)), 0, 999)
+	fieldcraft_xp = clampi(int(config.get_value("journey", "fieldcraft_xp", 0)), 0, 9999)
+	fieldcraft_rank = clampi(int(config.get_value("journey", "fieldcraft_rank", 1)), 1, 5)
+	var saved_gathered: Variant = config.get_value("journey", "gathered_nodes", {})
+	gathered_nodes = saved_gathered if saved_gathered is Dictionary else {}
+	for node_id in gathered_nodes.keys():
+		if gather_node_meshes.has(node_id):
+			var gather_node: Node3D = gather_node_meshes[node_id]
+			gather_node.visible = not bool(gathered_nodes[node_id])
+	level = clampi(int(config.get_value("journey", "level", 1)), 1, 99)
 	promised_child = bool(config.get_value("journey", "promised", false))
 	elowen_truth = bool(config.get_value("journey", "truth", false))
 	warned_greyhaven = bool(config.get_value("journey", "warned", false))
