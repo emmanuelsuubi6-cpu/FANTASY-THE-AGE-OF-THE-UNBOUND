@@ -153,12 +153,14 @@ func _create_materials() -> void:
 	mat_ground = ShaderMaterial.new()
 	mat_ground.shader = ground_shader
 
-	mat_path = _standard(Color(0.25, 0.24, 0.20), 0.0, 0.98)
-	mat_stone = _standard(Color(0.22, 0.28, 0.28), 0.06, 0.82)
-	mat_wood = _standard(Color(0.19, 0.11, 0.075), 0.0, 0.9)
-	mat_roof = _standard(Color(0.12, 0.12, 0.13), 0.0, 0.9)
+	# High-frequency, tileable PBR surfaces are generated locally at startup.
+	# No external asset downloads or network dependencies are required.
+	mat_path = _surface_material(Color(0.25, 0.24, 0.20), 11, 0.98, 0.0)
+	mat_stone = _surface_material(Color(0.22, 0.28, 0.28), 23, 0.86, 0.06)
+	mat_wood = _surface_material(Color(0.19, 0.11, 0.075), 37, 0.9, 0.0)
+	mat_roof = _surface_material(Color(0.12, 0.12, 0.13), 51, 0.88, 0.0)
 	mat_silver = _standard(Color(0.38, 0.48, 0.48), 0.45, 0.34)
-	mat_cloth = _standard(Color(0.045, 0.105, 0.12), 0.05, 0.66)
+	mat_cloth = _surface_material(Color(0.045, 0.105, 0.12), 67, 0.78, 0.05)
 
 	mat_rune = _standard(Color(0.12, 0.72, 0.62), 0.15, 0.28)
 	mat_rune.emission_enabled = true
@@ -210,6 +212,64 @@ func _standard(color: Color, metallic: float = 0.0, roughness: float = 0.75) -> 
 	material.metallic = metallic
 	material.roughness = roughness
 	return material
+
+
+func _surface_material(base: Color, seed: int, roughness_value: float, metallic_value: float) -> StandardMaterial3D:
+	var size := 256
+	var albedo_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var normal_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var rough_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var heights := PackedFloat32Array()
+	heights.resize(size * size)
+	for y in range(size):
+		for x in range(size):
+			var u := float(x) / float(size)
+			var v := float(y) / float(size)
+			var grain := sin((u * 19.0 + sin(v * 13.0 + float(seed))) * TAU) * 0.5
+			var fine := sin((u * 83.0 + v * 57.0 + float(seed) * 0.13) * TAU) * 0.16
+			var broad := sin((u * 7.0 + v * 5.0 + float(seed) * 0.07) * TAU) * 0.22
+			var noise := _surface_hash(x, y, seed)
+			var h := 0.5 + grain * 0.16 + fine * 0.12 + broad * 0.18 + (noise - 0.5) * 0.16
+			heights[y * size + x] = h
+			var variation := 0.78 + h * 0.34 + noise * 0.08
+			var color := Color(base.r * variation, base.g * variation, base.b * variation, 1.0)
+			if seed == 23:
+				var seams := smoothstep(0.035, 0.0, absf(fract(u * 8.0 + sin(v * 6.0) * 0.08) - 0.5) - 0.46)
+				color = color.darkened(seams * 0.22)
+			elif seed == 37:
+				color = Color(color.r * (1.0 + grain * 0.12), color.g * (1.0 + grain * 0.08), color.b, 1.0)
+			elif seed == 51:
+				var fleck := step(0.91, noise)
+				color = color.lightened(fleck * 0.12)
+			albedo_image.set_pixel(x, y, color)
+			var rv := clampf(roughness_value + (noise - 0.5) * 0.13 + fine * 0.08, 0.04, 1.0)
+			rough_image.set_pixel(x, y, Color(rv, rv, rv, 1.0))
+	for y in range(size):
+		for x in range(size):
+			var left := heights[y * size + posmod(x - 1, size)]
+			var right := heights[y * size + posmod(x + 1, size)]
+			var up := heights[posmod(y - 1, size) * size + x]
+			var down := heights[posmod(y + 1, size) * size + x]
+			var n := Vector3((left - right) * 2.8, 1.0, (up - down) * 2.8).normalized()
+			normal_image.set_pixel(x, y, Color(n.x * 0.5 + 0.5, n.y * 0.5 + 0.5, n.z * 0.5 + 0.5, 1.0))
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color.WHITE
+	material.albedo_texture = ImageTexture.create_from_image(albedo_image)
+	material.normal_enabled = true
+	material.normal_texture = ImageTexture.create_from_image(normal_image)
+	material.normal_scale = 0.72
+	material.roughness = roughness_value
+	material.roughness_texture = ImageTexture.create_from_image(rough_image)
+	material.metallic = metallic_value
+	material.uv1_scale = Vector3(3.5, 3.5, 1.0)
+	return material
+
+
+func _surface_hash(x: int, y: int, seed: int) -> float:
+	var n := float(x * 374761393 + y * 668265263 + seed * 1442695041)
+	n = fposmod(n * 0.0000001192092896, 1.0)
+	n = fposmod((n + 0.12345) * (n + 45.32), 1.0)
+	return n
 
 
 func _build_environment() -> void:
