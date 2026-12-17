@@ -17,7 +17,7 @@ The native First Frontier generates deterministic 512×512 PBR albedo, normal, a
 - Engine baseline: **Godot 4.8 stable**
 - Windows x64 preset: **Windows Desktop**
 - Android preset: **Android ARM64**
-- iOS preset: **iOS** (Xcode project export)
+- iOS preset: **iOS** (Xcode project export with complete app-icon set)
 - Windows output: dist/windows/ELYNDRA.exe
 - Android test package: dist/android/ELYNDRA-Android-arm64.apk
 - iOS CI output: dist/ios/ELYNDRA-iOS-XcodeProject.zip
