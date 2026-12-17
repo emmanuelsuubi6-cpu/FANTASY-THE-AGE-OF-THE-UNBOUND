@@ -67,6 +67,9 @@ var dungeon_state := 0
 var dungeon_inside := false
 var dungeon_echoes_found := [false, false, false]
 var dungeon_echo_nodes: Array[MeshInstance3D] = []
+var homestead_level := 0
+var homestead_root: Node3D
+var homestead_upgrade_root: Node3D
 var companion_waiting := false
 var companion_heal_cooldown := 0.0
 var companion_revive_day := 0
@@ -445,6 +448,7 @@ func _push_ground_vertex(surface: SurfaceTool, point: Vector3) -> void:
 func _build_frontier() -> void:
 	_build_road()
 	_build_greyhaven()
+	_build_homestead()
 	_build_campfire()
 	_build_watch()
 	_build_shrine()
@@ -535,6 +539,70 @@ func _build_greyhaven() -> void:
 	for home in homes:
 		_build_house(home[0], float(home[1]))
 	_add_stone_marker("GREYHAVEN", Vector3(0.0, 0.25, 14.0), Color(0.76, 0.71, 0.54))
+
+
+func _build_homestead() -> void:
+	var origin := Vector3(22.0, ground_height(22.0, 22.0), 22.0)
+	homestead_root = Node3D.new()
+	homestead_root.name = "Wayfarer Homestead"
+	homestead_root.position = origin
+	homestead_root.visible = homestead_level > 0
+	add_child(homestead_root)
+	var foundation := BoxMesh.new()
+	foundation.size = Vector3(9.0, 0.48, 8.0)
+	_add_home_mesh(foundation, mat_stone, Vector3(0.0, 0.24, 0.0))
+	var walls := BoxMesh.new()
+	walls.size = Vector3(7.8, 3.6, 6.8)
+	_add_home_mesh(walls, mat_wood, Vector3(0.0, 2.05, 0.0))
+	var roof := BoxMesh.new()
+	roof.size = Vector3(4.8, 0.42, 8.0)
+	_add_home_mesh(roof, mat_roof, Vector3(-1.65, 4.15, 0.0), Vector3.ONE, Vector3(0.0, 0.0, -0.58))
+	_add_home_mesh(roof, mat_roof, Vector3(1.65, 4.15, 0.0), Vector3.ONE, Vector3(0.0, 0.0, 0.58))
+	var door := BoxMesh.new()
+	door.size = Vector3(1.35, 2.65, 0.18)
+	_add_home_mesh(door, mat_roof, Vector3(0.0, 1.55, -3.48))
+	var window := BoxMesh.new()
+	window.size = Vector3(1.1, 1.0, 0.14)
+	for side in [-1.0, 1.0]:
+		_add_home_mesh(window, mat_cloth, Vector3(side * 2.35, 2.45, -3.52))
+		var frame := BoxMesh.new()
+		frame.size = Vector3(1.34, 1.24, 0.2)
+		_add_home_mesh(frame, mat_wood, Vector3(side * 2.35, 2.45, -3.62))
+	_add_stone_marker("WAYFARER HOMESTEAD", origin + Vector3(0.0, 0.15, 5.0), Color(0.8, 0.74, 0.58))
+	homestead_upgrade_root = Node3D.new()
+	homestead_upgrade_root.name = "Homestead Improvements"
+	homestead_upgrade_root.visible = homestead_level >= 2
+	homestead_root.add_child(homestead_upgrade_root)
+	var fence_post := BoxMesh.new()
+	fence_post.size = Vector3(0.24, 1.25, 0.24)
+	for side in [-1.0, 1.0]:
+		for depth in [-1.0, 1.0]:
+			var post := MeshInstance3D.new()
+			post.mesh = fence_post
+			post.material_override = mat_wood
+			post.position = Vector3(side * 5.2, 0.62, depth * 4.6)
+			homestead_upgrade_root.add_child(post)
+	var porch := BoxMesh.new()
+	porch.size = Vector3(4.2, 0.22, 1.8)
+	var porch_mesh := MeshInstance3D.new()
+	porch_mesh.mesh = porch
+	porch_mesh.material_override = mat_wood
+	porch_mesh.position = Vector3(0.0, 0.7, -4.5)
+	homestead_upgrade_root.add_child(porch_mesh)
+	var lantern := _point_light(origin + Vector3(0.0, 3.2, -4.1), Color(1.0, 0.58, 0.24), 1.2, 8.0)
+	homestead_root.add_child(lantern)
+	homestead_upgrade_root.visible = homestead_level >= 2
+
+
+func _add_home_mesh(mesh: Mesh, material: Material, position: Vector3, scale: Vector3 = Vector3.ONE, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = position
+	instance.scale = scale
+	instance.rotation = rotation
+	homestead_root.add_child(instance)
+	return instance
 
 
 func _build_campfire() -> void:
@@ -1442,6 +1510,7 @@ func _setup_hotspots() -> void:
 		{"id": "mara", "title": "Mara of Mossfield", "pos": Vector3(4.4, 0.0, 10.8), "stage": 0, "hint": "E · Ask Mara about the road"},
 		{"id": "workbench", "title": "Greyhaven fieldcraft bench", "pos": Vector3(7.0, 0.0, 17.0), "stage": 1, "hint": "E · Use the fieldcraft bench"},
 		{"id": "campfire", "title": "Wayfarer campfire", "pos": Vector3(-4.0, 0.0, 18.0), "stage": 0, "hint": "E · Rest at the campfire"},
+		{"id": "homestead", "title": "Wayfarer homestead", "pos": Vector3(22.0, 0.0, 22.0), "stage": 0, "hint": "E · Visit your homestead plot"},
 		{"id": "gather_moonleaf_01", "title": "Moonleaf cluster", "pos": Vector3(-15.0, 0.0, -19.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
 		{"id": "gather_moonleaf_02", "title": "Moonleaf cluster", "pos": Vector3(26.0, 0.0, -34.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
 		{"id": "gather_moonleaf_03", "title": "Moonleaf cluster", "pos": Vector3(35.0, 0.0, 29.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
@@ -2447,6 +2516,9 @@ func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
 func _start_new_game() -> void:
 	story_stage = 0
 	new_game_plus = false
+	homestead_level = 0
+	if homestead_root:
+		homestead_root.visible = false
 	world_day = 1
 	world_hour = 9.0
 	last_fieldcraft_regrowth_day = 1
@@ -2586,6 +2658,8 @@ func _interact() -> void:
 		var stage_ok := int(hotspot["stage"]) == story_stage
 		if id == "campfire":
 			stage_ok = story_started
+		if id == "homestead":
+			stage_ok = story_started and not dungeon_inside
 		if id == "dungeon_entry":
 			stage_ok = story_started and story_stage >= 2 and not dungeon_inside
 		if id == "dungeon_exit":
@@ -2640,6 +2714,8 @@ func _interact() -> void:
 				_collect_dungeon_echo(2)
 			"workbench":
 				_open_workbench()
+			"homestead":
+				_on_homestead()
 			"campfire":
 				_open_dialogue("WAYFARER’S REST", "The fire is sheltered from the rain. Resting passes the night, restores your strength and lets the March breathe. The road will wait until morning.", [
 					{"text": "Rest until dawn.", "action": Callable(self, "_rest_at_camp")},
@@ -3177,6 +3253,75 @@ func _close_camp_dialogue() -> void:
 	_close_dialogue()
 
 
+func _on_homestead() -> void:
+	if homestead_level == 0:
+		_open_dialogue("GREYHAVEN · A PLACE TO RETURN", "A small plot sits just beyond the village fence. A sound roof, a hearth and a door that closes against the rain would make this more than a place to pass through. The deed costs 80 crowns.", [
+			{"text": "Purchase the Wayfarer Homestead · 80 crowns.", "action": Callable(self, "_buy_homestead")},
+			{"text": "Not yet. The road comes first.", "action": Callable(self, "_close_dialogue")}
+		])
+	elif homestead_level == 1:
+		_open_dialogue("WAYFARER HOMESTEAD · YOUR DOOR", "The house is yours. A little more Ironwood and coin would add a fenced garden, a covered porch and a lantern that stays lit through the rain.", [
+			{"text": "Improve the homestead · 4 Ironwood + 60 crowns.", "action": Callable(self, "_upgrade_homestead")},
+			{"text": "Rest safely until morning.", "action": Callable(self, "_rest_at_home")},
+			{"text": "Close the door for now.", "action": Callable(self, "_close_dialogue")}
+		])
+	else:
+		_open_dialogue("WAYFARER HOMESTEAD · HEARTH AND HOME", "The porch lantern glows over the fenced plot. The hearth is dry, the roof holds, and the March can wait until morning.", [
+			{"text": "Rest until morning.", "action": Callable(self, "_rest_at_home")},
+			{"text": "Leave the homestead.", "action": Callable(self, "_close_dialogue")}
+		])
+
+
+func _buy_homestead() -> void:
+	if gold < 80:
+		_toast("The deed costs 80 crowns. Your purse is not ready.")
+		_on_homestead()
+		return
+	gold -= 80
+	homestead_level = 1
+	if homestead_root:
+		homestead_root.visible = true
+	_save_game()
+	_update_hud()
+	_toast("The deed is yours · Greyhaven now has a home for you.")
+	_on_homestead()
+
+
+func _upgrade_homestead() -> void:
+	if homestead_level != 1:
+		return
+	if ironwood < 4 or gold < 60:
+		_toast("The improvements need 4 Ironwood and 60 crowns.")
+		_on_homestead()
+		return
+	ironwood -= 4
+	gold -= 60
+	homestead_level = 2
+	if homestead_upgrade_root:
+		homestead_upgrade_root.visible = true
+	_save_game()
+	_update_hud()
+	_toast("Homestead improved · garden fence, porch and lantern added.")
+	_on_homestead()
+
+
+func _rest_at_home() -> void:
+	if homestead_level < 1:
+		return
+	world_day += 1
+	world_hour = 8.0
+	_regrow_gathering_sites_if_due()
+	player_hp = 100.0
+	player_stamina = 100.0
+	player_aether = 70.0
+	player_hunger = minf(100.0, player_hunger + 10.0)
+	player_thirst = minf(100.0, player_thirst + 12.0)
+	enemy_cooldown = maxf(enemy_cooldown, 4.0)
+	_save_game()
+	_update_hud()
+	_toast("Morning at home · fully rested, with hunger and thirst gently increased.")
+
+
 func _rest_at_camp() -> void:
 	if not story_started:
 		return
@@ -3482,11 +3627,12 @@ func _journal_copy() -> String:
 	var fieldcraft := "\n\n[b]Fieldcraft rank %d:[/b] %d / %d experience · %d Moonleaf · %d Sunmoss · %d Ironwood" % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
 	var side_quest := "\n\n[b]Side story · A Remedy for Mossfield:[/b] " + ("Complete. The lane is safe." if mossfield_quest_state == 2 else ("Gather 2 Moonleaf and 1 Sunmoss for Mara." if mossfield_quest_state == 1 else "Not yet accepted. Ask Mara about the sick neighbours."))
 	var watch_quest := "\n\n[b]Side story · A Beacon for Old Watch:[/b] " + ("Complete. The green beacon shines over the March." if watch_quest_state == 2 else ("Bring 2 Ironwood and 1 Sunmoss to Captain Ivo." if watch_quest_state == 1 else "Not yet accepted. Speak with Ivo about the beacon."))
+	var home_status := "\n\n[b]Homestead:[/b] " + ("Unowned plot · 80 crowns" if homestead_level == 0 else ("Owned · basic shelter" if homestead_level == 1 else "Improved · fenced garden and porch"))
 	var dungeon_quest := "\n\n[b]Optional dungeon · Whispering Hollow:[/b] " + ("Complete. Three memory echoes have been returned to the rain." if dungeon_state == 2 else ("Recover %d / 3 memory echoes in the Hollow." % int(dungeon_echoes_found.count(true)) if dungeon_state == 1 else "The old arch waits east of Old Watch."))
 	var soryn_quest := "\n\n[b]Side story · The Rootbound Names:[/b] " + ("Complete. The shrine's living archive is open." if soryn_quest_state == 2 else ("Bring 1 Moonleaf, 1 Sunmoss and 1 Ironwood to Soryn." if soryn_quest_state == 1 else "Not yet accepted. Speak with Soryn after reaching the Vault."))
 	var companion_status := "\n\n[b]Verdant companion:[/b] " + ("Soryn is waiting at the last place you left him." if companion_waiting else ("Soryn follows your road and tends your wounds." if covenant_pact else "No companion oath has been made."))
 	var calendar := "\n\n[b]March calendar:[/b] Day %d · %02d:%02d%s" % [world_day, int(floor(world_hour)), int(floor((world_hour - floor(world_hour)) * 60.0)), " · New Age+ cycle" if new_game_plus else ""]
-	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + watch_quest + soryn_quest + dungeon_quest + companion_status + calendar
+	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + watch_quest + soryn_quest + dungeon_quest + home_status + companion_status + calendar
 
 
 func _update_hud() -> void:
@@ -3547,6 +3693,8 @@ func _update_hud() -> void:
 			allowed = story_started and story_stage >= 1
 		if String(hotspot["id"]) == "campfire":
 			allowed = story_started
+		if String(hotspot["id"]) == "homestead":
+			allowed = story_started and not dungeon_inside
 		if String(hotspot["id"]).begins_with("gather_"):
 			allowed = story_started and story_stage >= 1 and not bool(gathered_nodes.get(String(hotspot["id"]), false))
 		if allowed and _flat_distance(player.global_position, hotspot["pos"]) < 5.0:
@@ -3613,6 +3761,7 @@ func _save_game() -> void:
 	config.set_value("journey", "stalker_hp", stalker_health)
 	config.set_value("journey", "stage", story_stage)
 	config.set_value("journey", "new_game_plus", new_game_plus)
+	config.set_value("journey", "homestead_level", homestead_level)
 	config.set_value("journey", "position", player.global_position)
 	config.set_value("journey", "hp", player_hp)
 	config.set_value("journey", "stamina", player_stamina)
@@ -3702,6 +3851,11 @@ func _load_game() -> void:
 		player.global_position = Vector3(72.0, ground_height(72.0, -42.0) + 0.25, -31.0)
 	story_stage = clampi(int(config.get_value("journey", "stage", 0)), 0, 5)
 	new_game_plus = bool(config.get_value("journey", "new_game_plus", false))
+	homestead_level = clampi(int(config.get_value("journey", "homestead_level", 0)), 0, 2)
+	if homestead_root:
+		homestead_root.visible = homestead_level > 0
+	if homestead_upgrade_root:
+		homestead_upgrade_root.visible = homestead_level >= 2
 	player.global_position = config.get_value("journey", "position", Vector3(0.0, 0.0, 6.0))
 	player_hp = clampf(float(config.get_value("journey", "hp", 100.0)), 1.0, 100.0)
 	player_stamina = clampf(float(config.get_value("journey", "stamina", 100.0)), 0.0, 100.0)

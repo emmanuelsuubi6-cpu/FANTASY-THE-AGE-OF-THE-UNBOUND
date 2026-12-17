@@ -220,6 +220,26 @@ func _run_smoke() -> void:
 		_fail("Whispering Hollow exit did not return the player to the March.")
 		return
 
+	# Verify homestead purchase, upgrade, and restorative home rest.
+	game.set("gold", 200)
+	game.set("ironwood", 8)
+	game.set("homestead_level", 0)
+	game.call("_buy_homestead")
+	if int(game.get("homestead_level")) != 1 or int(game.get("gold")) != 120:
+		_fail("Homestead purchase did not apply ownership and deed cost.")
+		return
+	game.call("_upgrade_homestead")
+	if int(game.get("homestead_level")) != 2 or int(game.get("gold")) != 60 or int(game.get("ironwood")) != 4:
+		_fail("Homestead improvement did not apply its upgrade costs.")
+		return
+	game.set("player_hp", 30.0)
+	game.set("world_day", 3)
+	game.set("world_hour", 23.0)
+	game.call("_rest_at_home")
+	if float(game.get("player_hp")) != 100.0 or int(game.get("world_day")) != 4 or float(game.get("world_hour")) != 8.0:
+		_fail("Homestead rest did not restore the player and advance the calendar.")
+		return
+
 	# Verify the covenant's once-per-day lethal-damage revive.
 	game.set("covenant_pact", true)
 	game.set("world_day", 9)
