@@ -215,7 +215,7 @@ func _standard(color: Color, metallic: float = 0.0, roughness: float = 0.75) -> 
 
 
 func _surface_material(base: Color, seed: int, roughness_value: float, metallic_value: float) -> StandardMaterial3D:
-	var size := 256
+	var size := 512
 	var albedo_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	var normal_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	var rough_image := Image.create(size, size, false, Image.FORMAT_RGBA8)
@@ -234,7 +234,9 @@ func _surface_material(base: Color, seed: int, roughness_value: float, metallic_
 			var variation := 0.78 + h * 0.34 + noise * 0.08
 			var color := Color(base.r * variation, base.g * variation, base.b * variation, 1.0)
 			if seed == 23:
-				var seams := 1.0 - smoothstep(0.0, 0.035, absf(fract(u * 8.0 + sin(v * 6.0) * 0.08) - 0.5) - 0.46)
+				var seam_dist := absf(fposmod(u * 8.0 + sin(v * 6.0) * 0.08, 1.0) - 0.5) - 0.46
+				var seam_t := clampf(seam_dist / 0.035, 0.0, 1.0)
+				var seams := 1.0 - seam_t * seam_t * (3.0 - 2.0 * seam_t)
 				color = color.darkened(seams * 0.22)
 			elif seed == 37:
 				color = Color(color.r * (1.0 + grain * 0.12), color.g * (1.0 + grain * 0.08), color.b, 1.0)
