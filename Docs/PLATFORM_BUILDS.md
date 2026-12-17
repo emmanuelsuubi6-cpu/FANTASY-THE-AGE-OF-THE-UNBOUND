@@ -63,4 +63,4 @@ Never commit production keystores, Apple certificates, provisioning profiles or 
 
 Clean-device install/launch; saves and update migration; controls and suspend/resume; low-end memory/thermal testing; accessibility and localization; privacy, age rating, legal review, storefront metadata and support; signed public binaries and checksums.
 
-The 0.3 build raises desktop procedural PBR maps to 1024 × 1024 and mobile maps to 512 × 512, with mip chains and anisotropic filtering. Windows product/file version and Android/iOS application versions are incremented to 0.3.0 (Android version code 2).
+The 0.6.0 build includes the Whispering Hollow optional dungeon, tabbed field guide, three local save slots, persistent gameplay/accessibility settings, and up to three ranks of forgeable weapons and armor. Windows product/file version and Android/iOS application versions are incremented to 0.6.0 (Android version code 5).
