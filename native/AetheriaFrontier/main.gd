@@ -589,7 +589,7 @@ func _build_homestead() -> void:
 	porch_mesh.material_override = mat_wood
 	porch_mesh.position = Vector3(0.0, 0.7, -4.5)
 	homestead_upgrade_root.add_child(porch_mesh)
-	var lantern := _point_light(origin + Vector3(0.0, 3.2, -4.1), Color(1.0, 0.58, 0.24), 1.2, 8.0)
+	var lantern := _point_light(Vector3(0.0, 3.2, -4.1), Color(1.0, 0.58, 0.24), 1.2, 8.0)
 	homestead_root.add_child(lantern)
 	homestead_upgrade_root.visible = homestead_level >= 2
 
