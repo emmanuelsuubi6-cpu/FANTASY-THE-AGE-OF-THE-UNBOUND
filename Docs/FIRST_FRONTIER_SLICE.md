@@ -59,3 +59,8 @@ Unlocked after reaching Old Watch, the arch east of the watch leads to a compact
 ## Save slots
 
 The title screen offers three independent local journey slots. Each slot writes its own save and backup file. Continue loads the selected slot; a new journey resets its quest, dungeon, companion and calendar state without deleting the other slots. The field guide's Save Journey action performs a manual save. There is no cloud sync or network dependency.
+
+
+## Equipment progression
+
+The Greyhaven workbench now offers up to three ranks of Marchsteel blade forging and travel-leather reinforcement. Weapon ranks increase light/heavy strike damage; armor ranks reduce incoming damage. Costs scale by rank and consume Ironwood, Moonleaf and crowns. Equipment ranks are stored in the local save and displayed in the Pack page.

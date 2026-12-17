@@ -149,6 +149,21 @@ func _run_smoke() -> void:
 		_fail("Rootbound Names quest did not consume its ingredients.")
 		return
 
+	# Verify the Greyhaven forge upgrades equipment and spends the correct materials.
+	game.set("weapon_rank", 0)
+	game.set("armor_rank", 0)
+	game.set("ironwood", 8)
+	game.set("moonleaf", 5)
+	game.set("gold", 100)
+	game.call("_forge_weapon")
+	if int(game.get("weapon_rank")) != 1 or int(game.get("ironwood")) != 6 or int(game.get("gold")) != 75:
+		_fail("Marchsteel weapon upgrade did not apply its rank and material costs.")
+		return
+	game.call("_forge_armor")
+	if int(game.get("armor_rank")) != 1 or int(game.get("ironwood")) != 4 or int(game.get("moonleaf")) != 4 or int(game.get("gold")) != 55:
+		_fail("Travel leather armor upgrade did not apply its rank and material costs.")
+		return
+
 	# Verify the field guide's journal, inventory, atlas, codex and help pages.
 	var quests_page := String(game.call("_field_guide_copy", "QUESTS"))
 	var pack_page := String(game.call("_field_guide_copy", "PACK"))
@@ -249,5 +264,5 @@ func _run_smoke() -> void:
 	# Restore primary slot as the default for the rest of the smoke test.
 	game.call("_save_game")
 	print("ELYNDRA SMOKE TEST PASSED: scene, fieldcraft, survival, three optional quests, Whispering Hollow, field guide, companion AI, backup recovery and independent save slots.")
- scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's and Soryn's optional solo quests, field guide journal/inventory/atlas/codex/help pages, Whispering Hollow dungeon completion/rewards, companion follow/wait/healing and save recovery.")
+ scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's and Soryn's optional solo quests, field guide journal/inventory/atlas/codex/help/settings pages, weapon/armor forging, Whispering Hollow dungeon completion/rewards, companion follow/wait/healing and save recovery.")
 	quit(0)

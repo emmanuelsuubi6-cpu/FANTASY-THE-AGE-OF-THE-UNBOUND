@@ -35,6 +35,7 @@ ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and
 ## Milestone 2 — Aetherion regional sandbox
 - Expand Greyhaven into a multi-district town with schedules, named residents, services and local politics.
 - Add housing, furnishing, storage, repairs, property ownership and a small personal homestead.
+- [x] Add three-rank weapon forging and armor reinforcement at the Greyhaven workbench, with material/crown costs and combat-stat effects.
 - Add several complete solo professions: fieldcraft, cooking, smithing, tailoring, alchemy, fishing and trade.
 - Add regional demand, contracts, caravans, local prices, taxes and supply chains.
 - Add relationship arcs, recruitable companions, household routines and bounded NPC memory.

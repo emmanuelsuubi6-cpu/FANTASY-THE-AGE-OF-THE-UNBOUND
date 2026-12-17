@@ -44,3 +44,14 @@ This update improves the existing First Frontier vertical slice. It does not com
 - Expanded the journal with all three optional story states.
 - Updated app versions to 0.5.0 (Android version code 4) and save schema 7.
 - Expanded integration coverage to validate the third quest and its rewards.
+
+
+## 0.6.0 — The Hollow and the Field Guide
+
+- Added the Whispering Hollow optional dungeon and three persistent memory echoes.
+- Added the tabbed in-game field guide: quests, pack, atlas, codex, help and settings.
+- Added three independent local save slots with per-slot backup recovery and manual saving.
+- Added camera sensitivity, camera follow distance, ambience volume and field-guide text scaling.
+- Added up to three ranks of blade forging and armor reinforcement with combat-stat effects.
+- Expanded the headless smoke suite for dungeon completion, guide pages, settings, equipment crafting and save-slot isolation.
+- Updated platform version metadata to 0.6.0 (Android version code 5).
