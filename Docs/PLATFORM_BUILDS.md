@@ -63,4 +63,4 @@ Never commit production keystores, Apple certificates, provisioning profiles or 
 
 Clean-device install/launch; saves and update migration; controls and suspend/resume; low-end memory/thermal testing; accessibility and localization; privacy, age rating, legal review, storefront metadata and support; signed public binaries and checksums.
 
-The 0.6.0 build includes the Whispering Hollow optional dungeon, tabbed field guide, three local save slots, persistent gameplay/accessibility settings, and up to three ranks of forgeable weapons and armor. Windows product/file version and Android/iOS application versions are incremented to 0.6.0 (Android version code 5).
+The 0.6.1 build adds the locally rendered illustrated Western March atlas to the 0.6.0 content set. Windows product/file version and Android/iOS application versions are incremented to 0.6.1 (Android version code 6).

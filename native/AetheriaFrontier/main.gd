@@ -3120,7 +3120,9 @@ func _toggle_journal() -> void:
 		field_guide_page = "QUESTS"
 		journal_text.text = _field_guide_copy(field_guide_page)
 		if settings_controls:
-			settings_controls.visible = field_guide_page == "SETTINGS"
+			settings_controls.visible = false
+		if atlas_map_view:
+			atlas_map_view.visible = false
 		if field_guide_title:
 			field_guide_title.text = "FIELD GUIDE  ·  QUESTS  ·  THE WESTERN MARCH"
 		old_mouse_mode = Input.mouse_mode
@@ -3155,6 +3157,10 @@ func _show_field_guide_page(page: String) -> void:
 		field_guide_text.text = _field_guide_copy(page)
 	if settings_controls:
 		settings_controls.visible = page == "SETTINGS"
+	if atlas_map_view:
+		atlas_map_view.visible = page == "ATLAS"
+		if page == "ATLAS":
+			atlas_map_view.texture = _make_atlas_texture()
 	if field_guide_title:
 		field_guide_title.text = "FIELD GUIDE  ·  " + page + "  ·  THE WESTERN MARCH"
 

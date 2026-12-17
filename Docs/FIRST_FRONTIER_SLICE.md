@@ -64,3 +64,8 @@ The title screen offers three independent local journey slots. Each slot writes 
 ## Equipment progression
 
 The Greyhaven workbench now offers up to three ranks of Marchsteel blade forging and travel-leather reinforcement. Weapon ranks increase light/heavy strike damage; armor ranks reduce incoming damage. Costs scale by rank and consume Ironwood, Moonleaf and crowns. Equipment ranks are stored in the local save and displayed in the Pack page.
+
+
+## Illustrated atlas update (0.6.1 development)
+
+The Atlas tab now renders a local 384 × 384 illustrated map texture. It traces the Greyhaven courier road to Old Watch, the Sundered Shrine and the Sealed Vault, marks the Whispering Hollow branch, and places the player's current position. The image is generated locally and works offline.

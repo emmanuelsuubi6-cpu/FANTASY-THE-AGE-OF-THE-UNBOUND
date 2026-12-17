@@ -174,6 +174,10 @@ func _run_smoke() -> void:
 	if not quests_page.contains("A ROAD GONE QUIET") or not pack_page.contains("INVENTORY & EQUIPMENT"):
 		_fail("Field guide quest or inventory page did not render.")
 		return
+	game.call("_show_field_guide", "ATLAS")
+	if game.get("atlas_map_view").texture == null:
+		_fail("Illustrated atlas texture was not generated.")
+		return
 	if not atlas_page.contains("WESTERN MARCH ATLAS") or not codex_page.contains("THE FIRST AGE") or not help_page.contains("ACCESSIBILITY") or not settings_page.contains("ACCESSIBILITY SETTINGS"):
 		_fail("Field guide atlas, codex or help page did not render.")
 		return

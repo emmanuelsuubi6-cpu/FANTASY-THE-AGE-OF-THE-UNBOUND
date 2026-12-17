@@ -55,3 +55,11 @@ This update improves the existing First Frontier vertical slice. It does not com
 - Added up to three ranks of blade forging and armor reinforcement with combat-stat effects.
 - Expanded the headless smoke suite for dungeon completion, guide pages, settings, equipment crafting and save-slot isolation.
 - Updated platform version metadata to 0.6.0 (Android version code 5).
+
+
+## 0.6.1 — The March Atlas
+
+- Added a generated illustrated atlas map with the main road, chapter landmarks, Whispering Hollow branch and live player position.
+- Updated field-guide tab switching so atlas and settings controls display only on their own pages.
+- Added a smoke assertion for atlas texture generation.
+- Updated platform version metadata to 0.6.1 (Android version code 6).
