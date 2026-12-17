@@ -1,48 +1,70 @@
-# ELYNDRA — Production Roadmap
+# ELYNDRA — Single-Player Production Roadmap
 **Baseline: December 2026**
 
-## Delivered repository foundation
-- [x] Core vision, seven-kingdom setting, content bible and systems contracts.
-- [x] Browser-based 2D First Frontier prologue with local saves and keyboard/touch input.
-- [x] Godot 4.8 native 3D First Frontier chapter with exploration, dialogue, combat, survival, a multi-phase boss and branching finale.
-- [x] Windows x64 export preset.
-- [x] Android ARM64 export preset and on-screen touch input layer.
-- [x] iOS ARM64 Xcode-project export preset and macOS CI pipeline.
-- [x] Automated Windows x64 and Android ARM64 build, headless native boot and browser syntax validation.
-- [ ] Complete clean-device QA and Apple signing/provisioning for iOS distribution.
+## Product direction
+ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and life simulator. Multiplayer, MMORPG services, online economies, accounts, moderation infrastructure and server-authoritative systems are out of scope. Every quest, profession, companion, settlement and endgame activity must be completable alone.
 
-## Milestone 1 — First Frontier release candidate
-Validate Windows on clean Windows 10/11 machines; install and smoke-test Android ARM64 on low-, mid- and high-tier devices; sign and deploy the iOS Xcode project through an Apple Developer team; verify save recovery, suspend/resume, touch controls, thermals and memory; add controller remapping, accessibility settings, options and privacy-conscious crash reporting.
+## Delivered foundation
+- [x] Seven-kingdom setting, lore, content bible and systems contracts.
+- [x] Browser-based 2D First Frontier prologue with local saves.
+- [x] Godot 4.8 native 3D First Frontier chapter with exploration, dialogue, combat, survival, boss phases and branching finale.
+- [x] Windows x64 and Android ARM64 export presets and automated packaging.
+- [x] iOS ARM64 Xcode export preset and macOS pipeline configuration.
+- [x] Headless scene boot and gameplay integration tests for gathering, crafting, Fieldcraft and save recovery.
+- [x] Local single-player save with backup recovery.
 
-**Acceptance:** no critical crash or save-loss defect in the declared test matrix; artifacts reproducible from tagged source.
+## Milestone 1 — First Frontier complete
+- Finish the Western March chapter as a self-contained 4–6 hour experience.
+- Add a companion with follow, wait, assist, revive and contextual dialogue behaviours.
+- Complete quest journal, map, codex, inventory/equipment, settings and accessibility screens.
+- Add camp/rest, day-night cycle, weather states, world encounters and a safe hub loop.
+- Add at least three optional quests, one dungeon branch and a post-ending free-roam state.
+- Add controller support, remapping, subtitles, text scaling, audio sliders and graphics presets.
+- Add save slots, manual save, autosave notifications, versioned migration and export/import backup.
 
-## Milestone 2 — Vertical slice expansion
-Add one complete profession path, a workshop and regional trade loop; NPC schedules, needs, relationships and witnessed-event memory; a companion arc and second dungeon; a home parcel with furnishing, storage and construction; save migration, backup/restore and automated gameplay tests.
+**Acceptance:** the chapter can be completed offline from a fresh install, with all major branches reachable and saves surviving restart.
 
-**Acceptance:** adventure, profession and home loops each have a short playable arc with visible consequences.
+## Milestone 2 — Aetherion regional sandbox
+- Expand Greyhaven into a multi-district town with schedules, named residents, services and local politics.
+- Add housing, furnishing, storage, repairs, property ownership and a small personal homestead.
+- Add several complete solo professions: fieldcraft, cooking, smithing, tailoring, alchemy, fishing and trade.
+- Add regional demand, contracts, caravans, local prices, taxes and supply chains.
+- Add relationship arcs, recruitable companions, household routines and bounded NPC memory.
 
-## Milestone 3 — Aetherion regional sandbox
-Expand Greyhaven with districts, services, citizens and local politics. Add village growth, property, contracts, crafting quality, transport, supply chains, faction influence, law, governance, settlement events, family foundations and bounded inheritance.
+**Acceptance:** the player can live in the region indefinitely through adventure, trade, crafting, relationships and home-building without being forced into the main quest.
 
-**Acceptance:** the player can complete the regional story or ignore it and still maintain a coherent profession and life loop.
+## Milestone 3 — Seven-kingdom campaign
+- Build handcrafted regions for Sylvaris, Drakmor, Qasyr, Vinterra, Thalassia and Noctyra.
+- Give each kingdom a capital, frontier, settlements, dungeons, faction conflicts, traversal identity and regional economy.
+- Add the complete Fracturing of Eternity narrative, claimants, companion arcs, political choices and multiple endings.
+- Add races, origins, equipment families, magic disciplines, creatures and region-specific professions.
+- Build solo party tactics and companion relationship quests.
 
-## Milestone 4 — Seven-kingdom campaign
-Build distinct capital and frontier regions for Sylvaris, Drakmor, Qasyr, Vinterra, Thalassia and Noctyra. Add cultural histories, traversal, regional economies, complete Fracturing of Eternity narrative, multiple claimants and endings, creature ecology, dungeons, factions and companions.
+**Acceptance:** each kingdom offers a complete story arc and meaningful non-combat progression.
 
-**Acceptance:** each kingdom has a recognizable gameplay identity, not merely a different art set.
+## Milestone 4 — Life, family and settlement simulation
+- Add consent-led relationships, partnership, marriage, household management, parenting and education.
+- Add property parcels, modular construction, furnishing, residents, upkeep and local services.
+- Add village growth, civic projects, governance, laws, reputation and succession.
+- Add family histories, inheritance, wills, legacy objects and successor play.
 
-## Milestone 5 — Persistent world and MMORPG feasibility
-Prototype server-authoritative co-op, then limited shared-world zones. Build identity, persistence, authority, abuse reporting, moderation, anti-cheat and operations tooling. Validate economy integrity, home privacy, instance rules, rollback recovery, population density and simulation LOD.
+**Acceptance:** a player can choose an adventurer, artisan, merchant, scholar, builder, parent or ruler life and maintain a persistent solo world.
 
-**Acceptance:** shared-world play is secure and stable without undermining solo play or allowing permanent territory lockout.
+## Milestone 5 — Endgame and replayability
+- Add high-tier dungeons, mythic hunts, faction resolutions, collection systems and challenge arenas.
+- Add New Game Plus with branch-aware world-state carryover and difficulty modifiers.
+- Add post-campaign regional events, companion epilogues and settlement legacy challenges.
+- Tune combat, economy, progression, survival and difficulty across the complete campaign.
 
-## Milestone 6 — Commercial production
-Production art/animation, voice acting, original music, cinematic direction, localization, accessibility certification, platform certification, legal review, customer support and release operations.
+**Acceptance:** meaningful solo progression remains after the central story concludes, without infinite grind or online events.
 
-## Explicit current-build boundary
-The current vertical slice is not a finished AAA MMORPG, does not contain all seven kingdoms, and does not implement the complete family, empire, economy or NPC simulation systems. Those are production milestones, not hidden features.
+## Milestone 6 — Commercial release quality
+- Replace procedural placeholder assets with authored, optimized production characters, creatures, environments, animation and VFX.
+- Commission original music, ambience, sound effects, voice acting and cinematic direction.
+- Complete localization, accessibility, privacy, legal/IP, performance, compatibility and platform certification.
+- Complete clean-device QA and sign Windows, Android and iOS releases with the owner's distribution credentials.
 
+**Acceptance:** release candidate meets platform technical requirements, save integrity, performance targets and content-completeness gates.
 
-## Fieldcraft prototype added to First Frontier
-
-The Western March now contains seven harvestable resource nodes (Moonleaf, Sunmoss and Ironwood) plus a Greyhaven workbench. Gathering and recipes award Fieldcraft experience; rank 3 improves yields. Crafted tonics, rations and depleted nodes persist after loading. This is an early playable profession loop, not the complete multi-profession and regional-market simulation.
+## Explicit scope boundary
+The current repository is a tested First Frontier vertical slice, not the complete seven-kingdom game. This roadmap describes work still required; it does not represent unimplemented systems as delivered.

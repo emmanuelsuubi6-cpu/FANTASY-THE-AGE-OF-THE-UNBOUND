@@ -11,7 +11,7 @@
 
 ## Not implemented
 
-This repository is not a finished commercial AAA open-world RPG or MMORPG. It does not yet contain all seven kingdoms, a persistent shared world, production NPC autonomy, multiplayer, a complete city/kingdom simulator, deep family/dynasty gameplay, production character models/animation, voice acting or a complete original score.
+This repository is not yet the finished commercial single-player open-world RPG and life simulator. It does not yet contain all seven kingdoms, production NPC autonomy, a complete city/kingdom simulator, deep family/dynasty gameplay, production character models/animation, voice acting or a complete original score.
 
 The native chapter is a focused single-player vertical slice using procedural meshes. It has not received production art/animation, broad accessibility/localization or formal hardware QA.
 
@@ -25,7 +25,7 @@ The native chapter is a focused single-player vertical slice using procedural me
 
 ## Live operations
 
-No multiplayer service, account system, live economy, moderation operation, payment service or server-authoritative world simulation is running. The system specification describes future requirements, not implemented features.
+The game is designed to run offline as a self-contained single-player product. No multiplayer service, account system, live economy, moderation operation or payment service is planned or required.
 
 ## Production dependencies
 

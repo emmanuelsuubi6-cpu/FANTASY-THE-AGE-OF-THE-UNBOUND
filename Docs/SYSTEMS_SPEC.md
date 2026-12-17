@@ -15,7 +15,7 @@ An attack defines input window, stamina/Aether cost, startup, active frames, rec
 
 Boss data includes stable ID, tags, rarity, threat rank, health/poise, moveset, phases, telegraphs, passives, active abilities, ultimate, enrage, resistances, weaknesses, reward table, death behaviour and mercy/binding policy. Type, rarity and threat rank are separate concepts.
 
-**Acceptance:** each boss has learnable counterplay, a testable phase transition and a deliberate weakness. Damage becomes server-authoritative in multiplayer.
+**Acceptance:** each boss has learnable counterplay, a testable phase transition and a deliberate weakness. Combat resolution is deterministic and local to the player's game session.
 
 ## Magic
 A spell defines school, source, form, delivery, target rules, element, modifiers, cost, cast time, cooldown, mastery, failure behaviour and legal/social consequences. Invalid combinations fail legibly and do not silently consume resources. Forbidden magic can cause corruption, injury or faction consequences with counterplay.
@@ -42,7 +42,7 @@ Dynasties store lineage, names, traits, events, property interests, obligations 
 ## Property and construction
 A property has owner, parcel ID, rights, zoning, access, fee/tax state, structures, upkeep, residents, storage and transaction history. Construction defines footprint, terrain, materials, workers, duration, access, structural constraints and completion state.
 
-Placement validates ownership, collision, terrain slope, road access and resource availability before committing. Storage has capacity limits. Multiplayer transactions are atomic.
+Placement validates ownership, collision, terrain slope, road access and resource availability before committing. Storage has capacity limits. Single-player transactions are atomic: validate all inputs and capacity before changing inventory, currency or ownership.
 
 ## Economy and trade
 Items have stable IDs, category, recipe, quality, durability, weight, volume, base value, regional demand and provenance where needed. Production consumes inputs and time. Markets respond to stock, demand, distance, season, taxes, route safety and local policy.
@@ -63,18 +63,19 @@ World time advances on a canonical server clock in shared play. Seasons, weather
 ## Persistence and network authority
 Save envelope: schemaVersion, buildVersion, worldSeed, savedAt, player, worldClock, regionStates, actors, factions, economy, quests, inventory, equipment, relationships, properties, dynasties and discoveryFlags.
 
-Single-player saves use atomic writes, rotating backups, checksums and migration chains. Shared-world state is server-authoritative. Clients submit intents; the server validates movement, damage, ownership, trade, crafting, quest rewards and territory changes.
+All game state is local and offline. Saves use atomic writes, rotating backups, checksums and migration chains. Quest rewards, inventory, currency, crafting, ownership and world changes commit atomically in the local save.
 
 **Divinity invariant:** activeDivinityCount <= 1 per character. New acquisitions enter a sealed/inventory state. Replacement resolves the former authority before atomic commit. Validate the invariant on load.
 
-## Multiplayer operations and safety
-Persistent online play requires account identity, rate limiting, abuse reports, moderation, audit logs, anti-cheat telemetry, rollback tools, backups, data retention rules and incident response. Homes and private story instances need access controls. These are requirements for a later service, not implemented features in the current build.
+## Offline single-player integrity
 
-## Test gates
-- Unit tests for combat costs, spell compatibility, inventory capacity and currency arithmetic.
-- State-machine tests for quest branches, boss phases and binding.
-- Property and inheritance transaction tests.
-- Save migration, checksum, backup and recovery tests.
-- NPC perception/memory tests that prevent omniscient knowledge.
-- Load tests for simulation budgets and shared-world authority.
-- Device tests for input, rendering, thermals, suspend/resume and accessibility.
+- No network request is required to launch, load, save, explore or complete any quest.
+- Local save corruption must recover from a previous valid generation without duplicating rewards.
+- Save migration must preserve character identity, quest flags, inventory, relationships, property and world-state events.
+- Autosaves occur after major quest decisions, boss rewards, crafting transactions and safe rest; manual save is available outside combat and dialogue.
+- The game must pause simulation when suspended or paused, and offline time must never silently kill or punish the player.
+
+## Acceptance tests
+- Complete the campaign with the device disconnected after installation.
+- Verify save/load across application restarts and supported platform updates.
+- Verify no profession, companion, property or ending requires a second player.

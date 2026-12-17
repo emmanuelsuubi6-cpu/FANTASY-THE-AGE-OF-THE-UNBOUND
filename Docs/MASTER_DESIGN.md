@@ -2,10 +2,10 @@
 **The Age of Eternity | Creative and systems foundation | v1.0**
 
 ## 1. Product identity
-**Genre:** Fantasy action RPG, open-world life simulator, sandbox and long-term MMORPG architecture.  
+**Genre:** Single-player fantasy action RPG, open-world life simulator and sandbox.  
 **Platforms:** Windows PC and Android prototype; future console targets.  
 **Camera:** First-person and third-person are intended production options. The current native slice is third-person.  
-**Play styles:** Solo narrative, optional co-op, social sandbox and persistent shared-world ambitions.
+**Play style:** Fully offline single-player campaign and sandbox. No accounts, multiplayer, online dependency, live service or server requirement.
 
 ### North-star promise
 ELYNDRA is a world where the player chooses what a meaningful life looks like. A hero, farmer, architect, merchant, explorer, mage, parent, guildmaster, noble or monarch should all be valid identities. The main story invites participation; it does not own the player's time.
@@ -15,7 +15,7 @@ ELYNDRA is a world where the player chooses what a meaningful life looks like. A
 2. **A world with memory:** NPCs, institutions and places respond to visible actions and retain proportionate memories.
 3. **Consequential freedom:** Choices change access, trust, trade, local leadership and settlement futures.
 4. **Meaningful density:** Regions prioritize handcrafted landmarks, layered routes, secrets and systemic activity over empty square kilometres.
-5. **Shared authorship, protected agency:** Multiplayer creates social stories without forcing every activity into competition or making solo play second-class.
+5. **A complete solo life:** Every major system, reward and story path is designed for one player. Companions and NPCs provide social depth without requiring other human players.
 6. **Distinct mythic identity:** The Firstborn, Eternal Soul, Seven Seals and kingdom cultures form one coherent original setting.
 
 ## 2. Cosmology and central narrative

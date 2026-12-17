@@ -2,9 +2,9 @@
 
 **A living fantasy universe. A playable frontier. A world designed around the life you choose.**
 
-ELYNDRA is an ambitious fantasy action RPG and life-simulation project. Its long-term vision spans seven kingdoms, a branching mythic narrative, professions, family dynasties, property and settlement building, trade, politics, and an optional shared online world.
+ELYNDRA is an ambitious fantasy action RPG and life-simulation project. Its long-term vision spans seven kingdoms, a branching mythic narrative, professions, family dynasties, property and settlement building, trade, politics, with a complete offline single-player campaign.
 
-This repository contains the **First Frontier playable vertical slice**: a native 3D Godot chapter and a self-contained browser prologue. It is a real, playable foundation for the larger design, not a claim that the full AAA MMORPG is already complete.
+This repository contains the **First Frontier playable vertical slice**: a native 3D Godot chapter and a self-contained browser prologue. It is a real, playable foundation for the larger design, not a claim that the full seven-kingdom game is already complete.
 
 ## Visual fidelity upgrade
 
@@ -90,4 +90,4 @@ The Android APK is a **debug/sideload test build**, not a Play Store-signed rele
 
 ## Product truth and scope
 
-The current deliverable is a playable single-player vertical slice. It is not yet the complete seven-kingdom open world, a live MMORPG, or a commercial AAA release. The full vision still requires production world content, character animation and art, voiced narrative, a persistent simulation backend, multiplayer infrastructure, extensive QA, accessibility/localization, platform certification, and release signing. See Known Limitations (Docs/KNOWN_LIMITATIONS.md) and the Production Roadmap (Docs/ROADMAP.md).
+The current deliverable is a playable single-player vertical slice. It is not yet the complete seven-kingdom open world, or a commercial release. The full single-player vision still requires the remaining regional worlds, life simulation systems, production character animation and art, voiced narrative, extensive QA, accessibility/localization, platform certification, and release signing. See Known Limitations (Docs/KNOWN_LIMITATIONS.md) and the Production Roadmap (Docs/ROADMAP.md).
