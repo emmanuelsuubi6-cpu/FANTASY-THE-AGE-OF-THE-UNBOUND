@@ -11,6 +11,7 @@ var player_blade: MeshInstance3D
 var camera: Camera3D
 var rain: CPUParticles3D
 var stalker: Node3D
+var stalker_warning_ring: MeshInstance3D
 var warden: Node3D
 var warden_glow: MeshInstance3D
 var boss_ring: MeshInstance3D
@@ -57,6 +58,8 @@ var has_signal_lens := false
 var stalker_active := false
 var stalker_health := 82.0
 var stalker_dead := false
+var stalker_windup := 0.0
+var stalker_attack_cooldown := 0.0
 var warden_active := false
 var warden_health := 360.0
 var warden_phase := 1
@@ -830,6 +833,20 @@ func _build_characters() -> void:
 	_build_stalker_model(stalker)
 	add_child(stalker)
 	_add_name_label(stalker, "BRIAR STALKER", Color(0.9, 0.48, 0.4))
+	var stalker_ring_mesh := TorusMesh.new()
+	stalker_ring_mesh.inner_radius = 1.0
+	stalker_ring_mesh.outer_radius = 1.16
+	stalker_warning_ring = MeshInstance3D.new()
+	stalker_warning_ring.name = "Briar lunge warning"
+	stalker_warning_ring.mesh = stalker_ring_mesh
+	var stalker_warning_material := _standard(Color(0.72, 0.12, 0.08, 0.82), 0.0, 0.3)
+	stalker_warning_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	stalker_warning_material.emission_enabled = true
+	stalker_warning_material.emission = Color(0.95, 0.08, 0.025)
+	stalker_warning_material.emission_energy_multiplier = 2.0
+	stalker_warning_ring.material_override = stalker_warning_material
+	stalker_warning_ring.visible = false
+	add_child(stalker_warning_ring)
 
 	warden = Node3D.new()
 	warden.name = "Vault Warden"
@@ -1373,6 +1390,9 @@ func _process(delta: float) -> void:
 			var phase := elapsed * 0.75 + float(i) * 1.67
 			mote.position.y += sin(phase) * delta * 0.34
 			mote.position.x += cos(phase * 0.8) * delta * 0.15
+	if stalker_warning_ring and stalker_warning_ring.visible:
+		var stalker_pulse := 1.0 + sin(elapsed * 9.0) * 0.12
+		stalker_warning_ring.scale = Vector3.ONE * stalker_pulse
 	if warden_glow:
 		var pulse := 0.76 + sin(elapsed * (2.3 if warden_phase == 3 else 1.2)) * 0.23
 		warden_glow.scale = Vector3.ONE * pulse
@@ -1622,19 +1642,42 @@ func _dodge() -> void:
 func _tick_enemies(delta: float) -> void:
 	if stalker_active and not stalker_dead:
 		var distance := _flat_distance(player.global_position, stalker.global_position)
+		stalker_attack_cooldown = maxf(0.0, stalker_attack_cooldown - delta)
 		if distance < 26.0:
 			var toward := player.global_position - stalker.global_position
 			toward.y = 0.0
-			if distance > 2.45:
+			if distance > 2.85:
+				stalker_windup = 0.0
+				if stalker_warning_ring:
+					stalker_warning_ring.visible = false
 				toward = toward.normalized()
 				stalker.global_position += toward * (2.8 if distance > 8.0 else 1.45) * delta
 				stalker.global_position.y = ground_height(stalker.global_position.x, stalker.global_position.z)
 				stalker.look_at(Vector3(player.global_position.x, stalker.global_position.y + 0.1, player.global_position.z), Vector3.UP)
-			else:
-				enemy_cooldown -= delta
-				if enemy_cooldown <= 0.0:
-					_enemy_strike(13.0, "The Briar Stalker rakes across your guard.")
-					enemy_cooldown = 2.1
+			elif stalker_windup <= 0.0 and stalker_attack_cooldown <= 0.0:
+				stalker_windup = 0.78
+				stalker_attack_cooldown = 3.0
+				if stalker_warning_ring:
+					stalker_warning_ring.visible = true
+					stalker_warning_ring.global_position = Vector3(player.global_position.x, ground_height(player.global_position.x, player.global_position.z) + 0.08, player.global_position.z)
+				_toast("The Briar Stalker coils for a lunge. Dodge or guard!")
+			elif stalker_windup > 0.0:
+				stalker_windup = maxf(0.0, stalker_windup - delta)
+				if stalker_warning_ring:
+					stalker_warning_ring.global_position = Vector3(player.global_position.x, ground_height(player.global_position.x, player.global_position.z) + 0.08, player.global_position.z)
+				if stalker_windup <= 0.0:
+					if distance < 3.25:
+						_enemy_strike(18.0, "The Briar Stalker lunges through the rain.")
+						_spawn_burst(player.global_position + Vector3(0.0, 0.35, 0.0), Color(0.95, 0.3, 0.14), 12)
+					else:
+						_toast("You evade the Briar Stalker's lunge.")
+					if stalker_warning_ring:
+						stalker_warning_ring.visible = false
+					stalker_attack_cooldown = 1.8
+		else:
+			stalker_windup = 0.0
+			if stalker_warning_ring:
+				stalker_warning_ring.visible = false
 	if warden_active and not warden_down:
 		var distance := _flat_distance(player.global_position, warden.global_position)
 		if distance < 39.0:
@@ -2112,6 +2155,10 @@ func _start_new_game() -> void:
 	stalker_active = false
 	stalker_dead = false
 	stalker_health = 82.0
+	stalker_windup = 0.0
+	stalker_attack_cooldown = 0.0
+	if stalker_warning_ring:
+		stalker_warning_ring.visible = false
 	warden_active = false
 	warden_health = 360.0
 	warden_phase = 1
@@ -2161,6 +2208,10 @@ func _begin_truth() -> void:
 
 func _start_stalker() -> void:
 	stalker_active = true
+	stalker_windup = 0.0
+	stalker_attack_cooldown = 0.9
+	if stalker_warning_ring:
+		stalker_warning_ring.visible = false
 	stalker.visible = true
 	enemy_cooldown = 1.25
 	_update_hud()
