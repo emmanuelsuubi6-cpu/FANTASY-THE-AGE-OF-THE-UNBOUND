@@ -234,12 +234,12 @@ func _surface_material(base: Color, seed: int, roughness_value: float, metallic_
 			var variation := 0.78 + h * 0.34 + noise * 0.08
 			var color := Color(base.r * variation, base.g * variation, base.b * variation, 1.0)
 			if seed == 23:
-				var seams := smoothstep(0.035, 0.0, absf(fract(u * 8.0 + sin(v * 6.0) * 0.08) - 0.5) - 0.46)
+				var seams := 1.0 - smoothstep(0.0, 0.035, absf(fract(u * 8.0 + sin(v * 6.0) * 0.08) - 0.5) - 0.46)
 				color = color.darkened(seams * 0.22)
 			elif seed == 37:
 				color = Color(color.r * (1.0 + grain * 0.12), color.g * (1.0 + grain * 0.08), color.b, 1.0)
 			elif seed == 51:
-				var fleck := step(0.91, noise)
+				var fleck := 1.0 if noise > 0.91 else 0.0
 				color = color.lightened(fleck * 0.12)
 			albedo_image.set_pixel(x, y, color)
 			var rv := clampf(roughness_value + (noise - 0.5) * 0.13 + fine * 0.08, 0.04, 1.0)
@@ -441,8 +441,31 @@ func _build_house(origin: Vector3, scale_factor: float) -> void:
 	window_mat.emission = Color(1.0, 0.26, 0.08)
 	window_mat.emission_energy_multiplier = 1.2
 	var window_mesh := BoxMesh.new()
-	window_mesh.size = Vector3(0.5, 0.55, 0.12) * scale_factor
-	_add_mesh(window_mesh, window_mat, Vector3(x - 1.4 * scale_factor, floor_y + 2.15 * scale_factor, z - 2.56 * scale_factor), Vector3.ONE)
+	window_mesh.size = Vector3(0.72, 0.78, 0.16) * scale_factor
+	for side in [-1.0, 1.0]:
+		_add_mesh(window_mesh, window_mat, Vector3(x + side * 1.55 * scale_factor, floor_y + 2.15 * scale_factor, z - 2.56 * scale_factor), Vector3.ONE)
+	# Exposed oak framing, carved stone footings, and a working chimney silhouette.
+	var timber := BoxMesh.new()
+	timber.size = Vector3(0.22, 3.75, 0.24) * scale_factor
+	for side_x in [-1.0, 1.0]:
+		for side_z in [-1.0, 1.0]:
+			_add_mesh(timber, mat_wood, Vector3(x + side_x * 2.58 * scale_factor, floor_y + 1.78 * scale_factor, z + side_z * 2.34 * scale_factor), Vector3.ONE)
+	var crossbeam := BoxMesh.new()
+	crossbeam.size = Vector3(5.45, 0.2, 0.2) * scale_factor
+	_add_mesh(crossbeam, mat_wood, Vector3(x, floor_y + 3.35 * scale_factor, z - 2.48 * scale_factor), Vector3.ONE)
+	_add_mesh(crossbeam, mat_wood, Vector3(x, floor_y + 0.28 * scale_factor, z - 2.48 * scale_factor), Vector3.ONE)
+	var footing := BoxMesh.new()
+	footing.size = Vector3(5.9, 0.38, 5.4) * scale_factor
+	_add_mesh(footing, mat_stone, Vector3(x, floor_y + 0.12 * scale_factor, z), Vector3.ONE)
+	var chimney := CylinderMesh.new()
+	chimney.top_radius = 0.38
+	chimney.bottom_radius = 0.48
+	chimney.height = 2.2
+	chimney.radial_segments = 8
+	_add_mesh(chimney, mat_stone, Vector3(x + 1.65 * scale_factor, floor_y + 4.65 * scale_factor, z + 0.7 * scale_factor), Vector3.ONE)
+	var chimney_cap := BoxMesh.new()
+	chimney_cap.size = Vector3(1.05, 0.18, 1.05) * scale_factor
+	_add_mesh(chimney_cap, mat_stone, Vector3(x + 1.65 * scale_factor, floor_y + 5.78 * scale_factor, z + 0.7 * scale_factor), Vector3.ONE)
 
 
 func _build_watch() -> void:
@@ -565,14 +588,33 @@ func _add_tree(x: float, z: float, size: float) -> void:
 	canopy.radial_segments = 9
 	canopy.rings = 6
 	var material := mat_leaf_a if rng.randf() < 0.58 else mat_leaf_b
-	for offset in [Vector3(0.0, 4.05, 0.0), Vector3(-0.92, 3.72, 0.18), Vector3(0.84, 4.12, -0.3)]:
+	for offset in [Vector3(0.0, 4.05, 0.0), Vector3(-0.92, 3.72, 0.18), Vector3(0.84, 4.12, -0.3), Vector3(-0.42, 5.12, -0.42), Vector3(0.48, 5.28, 0.38)]:
 		var leaves := MeshInstance3D.new()
 		leaves.mesh = canopy
 		leaves.material_override = material
 		leaves.position = Vector3(x, h, z) + offset * size
-		leaves.scale = Vector3(1.0, rng.randf_range(0.82, 1.12), 1.0) * size
+		leaves.scale = Vector3(rng.randf_range(0.78, 1.12), rng.randf_range(0.82, 1.18), rng.randf_range(0.78, 1.12)) * size
 		leaves.rotation.y = rng.randf_range(0.0, TAU)
 		add_child(leaves)
+	# Angular limbs break the lollipop silhouette and expose the tree's structure.
+	var branch := CylinderMesh.new()
+	branch.top_radius = 0.075 * size
+	branch.bottom_radius = 0.14 * size
+	branch.height = 2.35 * size
+	branch.radial_segments = 6
+	for side in [-1.0, 1.0]:
+		var limb := _add_mesh(branch, mat_wood, Vector3(x + side * 0.72 * size, h + 3.25 * size, z - 0.05 * size), Vector3.ONE)
+		limb.rotation.z = side * -0.62
+		limb.rotation.x = side * 0.16
+	var root_mesh := CylinderMesh.new()
+	root_mesh.top_radius = 0.035 * size
+	root_mesh.bottom_radius = 0.19 * size
+	root_mesh.height = 1.25 * size
+	root_mesh.radial_segments = 6
+	for angle in [0.0, TAU / 3.0, TAU * 2.0 / 3.0]:
+		var root := _add_mesh(root_mesh, mat_wood, Vector3(x + cos(angle) * 0.48 * size, h + 0.16 * size, z + sin(angle) * 0.48 * size), Vector3.ONE)
+		root.rotation.z = cos(angle) * 0.62
+		root.rotation.x = sin(angle) * 0.62
 
 
 func _build_stream() -> void:
