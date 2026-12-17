@@ -69,6 +69,7 @@ var dungeon_echoes_found := [false, false, false]
 var dungeon_echo_nodes: Array[MeshInstance3D] = []
 var companion_waiting := false
 var companion_heal_cooldown := 0.0
+var companion_revive_day := 0
 var gather_node_meshes: Dictionary = {}
 var level := 1
 var story_stage := 0
@@ -1949,10 +1950,22 @@ func _enemy_strike(damage: float, message: String) -> void:
 	player_invulnerable = 0.55
 	_toast(message if not is_guarding else "Your guard turns the blow aside.")
 	if player_hp <= 1.1:
-		player.global_position = Vector3(0.0, ground_height(0.0, 6.0), 6.0)
-		player_hp = 47.0
-		player_stamina = 100.0
-		_toast("You retreat to Greyhaven. The March gives you one more chance.")
+		if covenant_pact and companion_revive_day != world_day:
+			companion_revive_day = world_day
+			player_hp = 55.0
+			player_stamina = 100.0
+			player_aether = maxf(player_aether, 35.0)
+			companion_heal_cooldown = 26.0
+			if soryn_companion:
+				soryn_companion.global_position = player.global_position + Vector3(1.6, 0.0, 1.4)
+			_spawn_burst(player.global_position + Vector3(0.0, 1.0, 0.0), Color(0.34, 0.92, 0.63), 30)
+			_toast("Soryn's covenant revives you · once each day. The debt is not forgotten.")
+		else:
+			player.global_position = Vector3(0.0, ground_height(0.0, 6.0), 6.0)
+			player_hp = 47.0
+			player_stamina = 100.0
+			_toast("You retreat to Greyhaven. The March gives you one more chance.")
+		_save_game()
 	_update_hud()
 
 
@@ -2425,6 +2438,7 @@ func _start_new_game() -> void:
 	for echo_node in dungeon_echo_nodes:
 		echo_node.visible = true
 	companion_waiting = false
+	companion_revive_day = 0
 	player_hp = 100.0
 	player_stamina = 100.0
 	player_aether = 70.0
@@ -3560,6 +3574,7 @@ func _save_game() -> void:
 	config.set_value("journey", "warned", warned_greyhaven)
 	config.set_value("journey", "pact", covenant_pact)
 	config.set_value("journey", "companion_waiting", companion_waiting)
+	config.set_value("journey", "companion_revive_day", companion_revive_day)
 	config.set_value("journey", "lens", has_signal_lens)
 	config.set_value("journey", "stalker_dead", stalker_dead)
 	config.set_value("journey", "warden_active", warden_active)
@@ -3654,6 +3669,7 @@ func _load_game() -> void:
 	warned_greyhaven = bool(config.get_value("journey", "warned", false))
 	covenant_pact = bool(config.get_value("journey", "pact", false))
 	companion_waiting = bool(config.get_value("journey", "companion_waiting", false))
+	companion_revive_day = clampi(int(config.get_value("journey", "companion_revive_day", 0)), 0, 9999)
 	has_signal_lens = bool(config.get_value("journey", "lens", false))
 	stalker_dead = bool(config.get_value("journey", "stalker_dead", false))
 	stalker_active = story_stage >= 1 and not stalker_dead

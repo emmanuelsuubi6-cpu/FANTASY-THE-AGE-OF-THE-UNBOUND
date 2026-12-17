@@ -220,6 +220,25 @@ func _run_smoke() -> void:
 		_fail("Whispering Hollow exit did not return the player to the March.")
 		return
 
+	# Verify the covenant's once-per-day lethal-damage revive.
+	game.set("covenant_pact", true)
+	game.set("world_day", 9)
+	game.set("companion_revive_day", 0)
+	game.set("player_hp", 8.0)
+	game.set("player_invulnerable", 0.0)
+	game.set("dodge_time", 0.0)
+	game.set("is_guarding", false)
+	game.call("_enemy_strike", 30.0, "Revive test strike.")
+	if float(game.get("player_hp")) != 55.0 or int(game.get("companion_revive_day")) != 9:
+		_fail("Soryn did not revive the player from lethal damage once per day.")
+		return
+	game.set("player_hp", 8.0)
+	game.set("player_invulnerable", 0.0)
+	game.call("_enemy_strike", 30.0, "Second revive test strike.")
+	if float(game.get("player_hp")) != 47.0:
+		_fail("Soryn incorrectly revived the player more than once in the same day.")
+		return
+
 	# Verify Soryn's offline covenant companion follows, waits, and heals.
 	if game.get("soryn_companion") == null:
 		_fail("Soryn companion actor was not created.")
