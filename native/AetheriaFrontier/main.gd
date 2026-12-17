@@ -14,6 +14,13 @@ var player_left_arm: MeshInstance3D
 var player_right_arm: MeshInstance3D
 var player_torso: MeshInstance3D
 var camera: Camera3D
+var world_sun: DirectionalLight3D
+var world_environment: Environment
+var campfire_light: OmniLight3D
+var campfire_flame: MeshInstance3D
+var world_clock_label: Label
+var world_hour := 9.0
+var world_day := 1
 var rain: CPUParticles3D
 var stalker: Node3D
 var stalker_warning_ring: MeshInstance3D
@@ -301,6 +308,7 @@ func _surface_hash(x: int, y: int, seed: int) -> float:
 func _build_environment() -> void:
 	var world := WorldEnvironment.new()
 	var environment := Environment.new()
+	world_environment = environment
 	var sky_material := ProceduralSkyMaterial.new()
 	sky_material.sky_top_color = Color(0.045, 0.10, 0.16)
 	sky_material.sky_horizon_color = Color(0.31, 0.39, 0.39)
@@ -331,7 +339,8 @@ func _build_environment() -> void:
 	world.environment = environment
 	add_child(world)
 
-	var sun := DirectionalLight3D.new()
+	world_sun = DirectionalLight3D.new()
+	var sun := world_sun
 	sun.name = "Cloudbreak"
 	sun.rotation_degrees = Vector3(-38.0, -26.0, -5.0)
 	sun.light_color = Color(0.78, 0.85, 0.78)
@@ -408,6 +417,7 @@ func _push_ground_vertex(surface: SurfaceTool, point: Vector3) -> void:
 func _build_frontier() -> void:
 	_build_road()
 	_build_greyhaven()
+	_build_campfire()
 	_build_watch()
 	_build_shrine()
 	_build_vault()
@@ -444,6 +454,29 @@ func _build_greyhaven() -> void:
 	for home in homes:
 		_build_house(home[0], float(home[1]))
 	_add_stone_marker("GREYHAVEN", Vector3(0.0, 0.25, 14.0), Color(0.76, 0.71, 0.54))
+
+
+func _build_campfire() -> void:
+	var origin := Vector3(5.0, ground_height(5.0, 19.0), 19.0)
+	for i in range(8):
+		var angle := TAU * float(i) / 8.0
+		var stone := SphereMesh.new()
+		stone.radius = 0.28
+		stone.height = 0.42
+		_add_mesh(stone, mat_stone, origin + Vector3(cos(angle) * 1.0, 0.16, sin(angle) * 1.0), Vector3(1.0, 0.72, 1.0))
+	var log_mesh := CylinderMesh.new()
+	log_mesh.top_radius = 0.13
+	log_mesh.bottom_radius = 0.16
+	log_mesh.height = 1.5
+	_add_mesh(log_mesh, mat_wood, origin + Vector3(0.0, 0.15, 0.0), Vector3.ONE, Vector3(0.0, 0.0, PI * 0.5))
+	_add_mesh(log_mesh, mat_wood, origin + Vector3(0.0, 0.2, 0.0), Vector3.ONE, Vector3(0.0, PI * 0.5, PI * 0.5))
+	var flame_mesh := SphereMesh.new()
+	flame_mesh.radius = 0.34
+	flame_mesh.height = 0.9
+	campfire_flame = _add_mesh(flame_mesh, _standard(Color(1.0, 0.29, 0.055), 0.0, 0.25), origin + Vector3(0.0, 0.62, 0.0), Vector3(0.55, 1.45, 0.55))
+	campfire_light = _point_light(origin + Vector3(0.0, 1.2, 0.0), Color(1.0, 0.42, 0.13), 2.4, 13.0)
+	add_child(campfire_light)
+	_add_stone_marker("WAYFARER'S REST", origin + Vector3(0.0, 0.1, 1.8), Color(0.85, 0.62, 0.36))
 
 
 func _build_house(origin: Vector3, scale_factor: float) -> void:
@@ -1322,6 +1355,7 @@ func _setup_hotspots() -> void:
 		{"id": "warden", "title": "The Vault Warden", "pos": Vector3(0.0, 0.0, -96.0), "stage": 4, "hint": "E · Enter the resonance circle"},
 		{"id": "mara", "title": "Mara of Mossfield", "pos": Vector3(4.4, 0.0, 10.8), "stage": 0, "hint": "E · Ask Mara about the road"},
 		{"id": "workbench", "title": "Greyhaven fieldcraft bench", "pos": Vector3(7.0, 0.0, 17.0), "stage": 1, "hint": "E · Use the fieldcraft bench"},
+		{"id": "campfire", "title": "Wayfarer campfire", "pos": Vector3(5.0, 0.0, 19.0), "stage": 0, "hint": "E · Rest at the campfire"},
 		{"id": "gather_moonleaf_01", "title": "Moonleaf cluster", "pos": Vector3(-15.0, 0.0, -19.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
 		{"id": "gather_moonleaf_02", "title": "Moonleaf cluster", "pos": Vector3(26.0, 0.0, -34.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
 		{"id": "gather_moonleaf_03", "title": "Moonleaf cluster", "pos": Vector3(35.0, 0.0, 29.0), "stage": 1, "hint": "E · Gather Moonleaf", "resource": "moonleaf"},
@@ -1425,6 +1459,12 @@ func _process(delta: float) -> void:
 			hud_clock = 0.0
 			_update_hud()
 		ambient_phase += delta
+		world_hour = fposmod(world_hour + delta / 180.0, 24.0)
+		_update_world_clock()
+		if campfire_light:
+			campfire_light.light_energy = 2.1 + sin(elapsed * 5.4) * 0.28
+		if campfire_flame:
+			campfire_flame.scale.y = 1.35 + sin(elapsed * 6.2) * 0.16
 		if audio_playback:
 			_feed_ambient(delta)
 
@@ -1903,6 +1943,15 @@ func _build_ui() -> void:
 	region.offset_top = 33.0
 	region.offset_bottom = 56.0
 	region.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	world_clock_label = _label(root, "DAY 01  ·  09:00", 12, Color(0.78, 0.82, 0.72))
+	world_clock_label.anchor_left = 1.0
+	world_clock_label.anchor_right = 1.0
+	world_clock_label.offset_left = -370.0
+	world_clock_label.offset_right = -28.0
+	world_clock_label.offset_top = 57.0
+	world_clock_label.offset_bottom = 78.0
+	world_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	world_clock_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	region.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.8))
 	region.add_theme_constant_override("shadow_offset_x", 1)
 	region.add_theme_constant_override("shadow_offset_y", 2)
@@ -2272,6 +2321,8 @@ func _interact() -> void:
 	for hotspot in hotspots:
 		var id: String = hotspot["id"]
 		var stage_ok := int(hotspot["stage"]) == story_stage
+		if id == "campfire":
+			stage_ok = story_started
 		if id == "mara":
 			stage_ok = story_stage <= 1
 		if id == "cart":
@@ -2309,6 +2360,11 @@ func _interact() -> void:
 				_on_warden()
 			"workbench":
 				_open_workbench()
+			"campfire":
+				_open_dialogue("WAYFARER’S REST", "The fire is sheltered from the rain. Resting passes the night, restores your strength and lets the March breathe. The road will wait until morning.", [
+					{"text": "Rest until dawn.", "action": Callable(self, "_rest_at_camp")},
+					{"text": "Stay a little longer.", "action": Callable(self, "_close_camp_dialogue")}
+				])
 			"mara":
 				_open_dialogue("MARA · MOSSFIELD", "“The courier turned at the split oak. I heard him ask the rain for directions. The rain answered in his brother's voice.” She draws a safe route in charcoal on your map.", [
 					{"text": "Mark the split oak and continue.", "action": Callable(self, "_mark_mossfield")}
@@ -2601,6 +2657,42 @@ func _close_dialogue() -> void:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
+func _close_camp_dialogue() -> void:
+	_close_dialogue()
+
+
+func _rest_at_camp() -> void:
+	if not story_started:
+		return
+	world_day += 1
+	world_hour = 7.0
+	player_hp = minf(100.0, player_hp + 55.0)
+	player_stamina = 100.0
+	player_aether = 70.0
+	player_hunger = minf(100.0, player_hunger + 14.0)
+	player_thirst = minf(100.0, player_thirst + 18.0)
+	enemy_cooldown = maxf(enemy_cooldown, 3.0)
+	_save_game()
+	_update_hud()
+	_toast("Dawn breaks over Greyhaven. Your wounds are mended; hunger and thirst have returned.")
+	
+
+func _update_world_clock() -> void:
+	if world_clock_label:
+		var hour := int(floor(world_hour))
+		var minute := int(floor((world_hour - float(hour)) * 60.0))
+		world_clock_label.text = "DAY %02d  ·  %02d:%02d" % [world_day, hour, minute]
+	if world_sun:
+		var daylight := clampf(sin((world_hour - 6.0) / 12.0 * PI), 0.0, 1.0)
+		world_sun.rotation_degrees = Vector3(-((world_hour - 6.0) / 24.0 * 360.0), -26.0, -5.0)
+		world_sun.light_energy = lerpf(0.08, 1.65, daylight)
+		world_sun.light_color = Color(0.46, 0.55, 0.82).lerp(Color(0.88, 0.85, 0.72), daylight)
+	if world_environment:
+		var night := 1.0 - clampf(sin((world_hour - 6.0) / 12.0 * PI), 0.0, 1.0)
+		world_environment.ambient_light_energy = lerpf(0.2, 0.68, 1.0 - night)
+		world_environment.fog_light_color = Color(0.075, 0.12, 0.2).lerp(Color(0.28, 0.39, 0.4), 1.0 - night)
+
+
 func _toggle_journal() -> void:
 	if not journal_panel:
 		return
@@ -2640,7 +2732,8 @@ func _journal_copy() -> String:
 	choices += "\n[b]The Warden:[/b] " + (("Bound by consent." if warden_bound else ("Ember Authority · sole active Divinity." if active_divinity != "" else ("Free to guard the breach." if story_stage >= 5 else "Its voice waits beyond the vault."))))
 	var pack := "[b]Pack:[/b] " + str(rations) + " trail rations · " + str(tonics) + " field tonics · " + str(gold) + " crowns · " + str(level) + " discipline rank"
 	var fieldcraft := "\n\n[b]Fieldcraft rank %d:[/b] %d / %d experience · %d Moonleaf · %d Sunmoss · %d Ironwood" % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
-	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft
+	var calendar := "\\n\\n[b]March calendar:[/b] Day %d · %02d:%02d" % [world_day, int(floor(world_hour)), int(floor((world_hour - floor(world_hour)) * 60.0))]
+	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\\n\\n" + objective + "\\n\\n" + choices + "\\n\\n" + pack + fieldcraft + calendar
 
 
 func _update_hud() -> void:
@@ -2688,6 +2781,8 @@ func _update_hud() -> void:
 			allowed = story_stage == 4
 		if String(hotspot["id"]) == "workbench":
 			allowed = story_started and story_stage >= 1
+		if String(hotspot["id"]) == "campfire":
+			allowed = story_started
 		if String(hotspot["id"]).begins_with("gather_"):
 			allowed = story_started and story_stage >= 1 and not bool(gathered_nodes.get(String(hotspot["id"]), false))
 		if allowed and _flat_distance(player.global_position, hotspot["pos"]) < 5.0:
@@ -2719,7 +2814,9 @@ func _save_game() -> void:
 	if FileAccess.file_exists(SAVE_PATH) and previous.load(SAVE_PATH) == OK:
 		previous.save(SAVE_BACKUP_PATH)
 	var config := ConfigFile.new()
-	config.set_value("meta", "schema", 3)
+	config.set_value("meta", "schema", 4)
+	config.set_value("journey", "world_hour", world_hour)
+	config.set_value("journey", "world_day", world_day)
 	config.set_value("journey", "player_name", player_name)
 	config.set_value("journey", "stalker_hp", stalker_health)
 	config.set_value("journey", "stage", story_stage)
@@ -2771,6 +2868,8 @@ func _load_game() -> void:
 			return
 		config = backup
 		_toast("Journey recovered from its previous safety copy.")
+	world_hour = clampf(float(config.get_value("journey", "world_hour", 9.0)), 0.0, 23.999)
+	world_day = clampi(int(config.get_value("journey", "world_day", 1)), 1, 9999)
 	story_stage = clampi(int(config.get_value("journey", "stage", 0)), 0, 5)
 	player.global_position = config.get_value("journey", "position", Vector3(0.0, 0.0, 6.0))
 	player_hp = clampf(float(config.get_value("journey", "hp", 100.0)), 1.0, 100.0)
@@ -2815,6 +2914,7 @@ func _load_game() -> void:
 	warden.visible = not warden_down
 	for i in range(pylons.size()):
 		pylons[i].visible = i < pylons_left
+	_update_world_clock()
 
 
 func _level_up_if_ready() -> void:
