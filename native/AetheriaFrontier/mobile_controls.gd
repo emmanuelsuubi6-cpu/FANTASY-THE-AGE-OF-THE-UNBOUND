@@ -45,7 +45,12 @@ func _build_controls() -> void:
 	_add_key_button(root, "STRIKE", KEY_SPACE, 208, 126, true, Vector2(66, 54), 10)
 	_add_key_button(root, "HEAVY", KEY_SHIFT, 138, 126, true, Vector2(66, 54), 11)
 	_add_key_button(root, "GUARD", KEY_G, 68, 126, true, Vector2(66, 54), 11)
-	_add_key_button(root, "JOURNAL", KEY_TAB, 138, 58, true, Vector2(66, 48), 10)
+	# Compact survival and companion row. These commands mirror desktop F/V/H/C keys.
+	_add_key_button(root, "RATION", KEY_F, 16, 58, true, Vector2(50, 42), 8)
+	_add_key_button(root, "WATER", KEY_V, 72, 58, true, Vector2(50, 42), 8)
+	_add_key_button(root, "TONIC", KEY_H, 128, 58, true, Vector2(50, 42), 8)
+	_add_key_button(root, "JOURNAL", KEY_TAB, 184, 58, true, Vector2(50, 42), 8)
+	_add_key_button(root, "BOND", KEY_C, 240, 58, true, Vector2(50, 42), 8)
 
 
 func _add_key_button(root: Control, caption: String, key_code: Key, x: float, bottom_gap: float, right_anchor: bool, button_size: Vector2, font_size: int) -> void:

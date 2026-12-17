@@ -60,7 +60,7 @@ A courier disappears on Aetherion's rain-soaked western march. A signal lens poi
 | Soryn companion stance | C (after making the covenant) |
 
 **Android and iOS**
-Landscape touch controls are enabled on touchscreen devices. The left pad moves; the right-side buttons map to Talk, Dodge, Ember, Strike, Heavy, Guard and Journal.
+Landscape touch controls are enabled on touchscreen devices. The left pad moves; the right-side buttons map to Talk, Dodge, Ember, Strike, Heavy and Guard. A compact lower row provides Ration, Water, Tonic, Journal and Soryn's Bond stance.
 
 ## Build locally
 
