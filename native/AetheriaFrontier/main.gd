@@ -457,7 +457,7 @@ func _build_greyhaven() -> void:
 
 
 func _build_campfire() -> void:
-	var origin := Vector3(5.0, ground_height(5.0, 19.0), 19.0)
+	var origin := Vector3(-4.0, ground_height(-4.0, 18.0), 18.0)
 	for i in range(8):
 		var angle := TAU * float(i) / 8.0
 		var stone := SphereMesh.new()
@@ -2732,8 +2732,8 @@ func _journal_copy() -> String:
 	choices += "\n[b]The Warden:[/b] " + (("Bound by consent." if warden_bound else ("Ember Authority · sole active Divinity." if active_divinity != "" else ("Free to guard the breach." if story_stage >= 5 else "Its voice waits beyond the vault."))))
 	var pack := "[b]Pack:[/b] " + str(rations) + " trail rations · " + str(tonics) + " field tonics · " + str(gold) + " crowns · " + str(level) + " discipline rank"
 	var fieldcraft := "\n\n[b]Fieldcraft rank %d:[/b] %d / %d experience · %d Moonleaf · %d Sunmoss · %d Ironwood" % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
-	var calendar := "\\n\\n[b]March calendar:[/b] Day %d · %02d:%02d" % [world_day, int(floor(world_hour)), int(floor((world_hour - floor(world_hour)) * 60.0))]
-	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\\n\\n" + objective + "\\n\\n" + choices + "\\n\\n" + pack + fieldcraft + calendar
+	var calendar := "\n\n[b]March calendar:[/b] Day %d · %02d:%02d" % [world_day, int(floor(world_hour)), int(floor((world_hour - floor(world_hour)) * 60.0))]
+	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + calendar
 
 
 func _update_hud() -> void:

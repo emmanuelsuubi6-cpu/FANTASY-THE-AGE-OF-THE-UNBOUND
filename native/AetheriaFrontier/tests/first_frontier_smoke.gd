@@ -70,6 +70,21 @@ func _run_smoke() -> void:
 		_fail("Fieldcraft did not advance through ranks 2 and 3.")
 		return
 
+	# Verify the offline calendar and safe-rest loop.
+	game.set("story_started", true)
+	game.set("player_hp", 24.0)
+	game.set("player_stamina", 13.0)
+	game.set("player_aether", 9.0)
+	game.set("world_day", 4)
+	game.set("world_hour", 22.0)
+	game.call("_rest_at_camp")
+	if int(game.get("world_day")) != 5 or not is_equal_approx(float(game.get("world_hour")), 7.0):
+		_fail("Camp rest did not advance the local calendar to dawn.")
+		return
+	if float(game.get("player_hp")) < 79.0 or float(game.get("player_stamina")) != 100.0 or float(game.get("player_aether")) != 70.0:
+		_fail("Camp rest did not restore the player's combat resources.")
+		return
+
 	# Prove that a broken primary save falls back to the previous valid version.
 	game.set("moonleaf", 7)
 	game.call("_save_game")
@@ -88,5 +103,5 @@ func _run_smoke() -> void:
 		return
 
 	game.call("_save_game")
-	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks and save recovery.")
+	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest and save recovery.")
 	quit(0)
