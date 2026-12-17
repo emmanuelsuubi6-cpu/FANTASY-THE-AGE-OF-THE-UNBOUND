@@ -1049,8 +1049,9 @@ func _build_stalker_model(parent: Node3D) -> void:
 	fang.bottom_radius = 0.08
 	fang.height = 0.22
 	fang.radial_segments = 5
+	var fang_material := _standard(Color(0.82, 0.86, 0.75), 0.02, 0.38)
 	for side in [-1.0, 1.0]:
-		_add_child_mesh(parent, fang, Color.WHITE, Vector3(side * 0.2, 0.7, -2.12), Vector3.ONE, Vector3(PI * 0.5, 0.0, 0.0))
+		_add_child_mesh(parent, fang, fang_material, Vector3(side * 0.2, 0.7, -2.12), Vector3.ONE, Vector3(PI * 0.5, 0.0, 0.0))
 	var eye_mat := _standard(Color(0.95, 0.27, 0.12), 0.0, 0.22)
 	eye_mat.emission_enabled = true
 	eye_mat.emission = Color(1.0, 0.1, 0.03)
@@ -1205,7 +1206,7 @@ func _build_warden_model(parent: Node3D) -> void:
 		for finger_index in range(4):
 			var finger := BoxMesh.new()
 			finger.size = Vector3(0.12, 0.34, 0.16)
-			var finger_x := side * (1.59 + float(finger_index) * 0.18)
+			var finger_x: float = side * (1.59 + float(finger_index) * 0.18)
 			_add_child_mesh(parent, finger, dark_metal, Vector3(finger_x, 1.35, -0.63))
 			var claw := CylinderMesh.new()
 			claw.top_radius = 0.015
