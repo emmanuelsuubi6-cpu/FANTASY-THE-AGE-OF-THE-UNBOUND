@@ -58,6 +58,7 @@ var fieldcraft_xp := 0
 var fieldcraft_rank := 1
 var gathered_nodes: Dictionary = {}
 var mossfield_quest_state := 0
+var watch_quest_state := 0
 var companion_waiting := false
 var companion_heal_cooldown := 0.0
 var gather_node_meshes: Dictionary = {}
@@ -2540,10 +2541,45 @@ func _take_lens_child() -> void:
 
 func _on_ivo() -> void:
 	var lens_line := "The lens is warm in Ivo's hands. “My brother died before this tower was built. Yet the voice in that glass is his. The old shrine can answer it—but Greyhaven should be warned first.”"
-	_open_dialogue("CAPTAIN IVO · THE LAST WATCH", lens_line, [
-		{"text": "Aim the lens at the shrine. The voice is a lure.", "action": Callable(self, "_point_lens_to_shrine")},
-		{"text": "Aim it toward Greyhaven. Warn the living.", "action": Callable(self, "_warn_greyhaven")}
-	])
+	var options: Array = []
+	if story_stage == 2:
+		options.append({"text": "Aim the lens at the shrine. The voice is a lure.", "action": Callable(self, "_point_lens_to_shrine")})
+		options.append({"text": "Aim it toward Greyhaven. Warn the living.", "action": Callable(self, "_warn_greyhaven")})
+	if watch_quest_state == 0 and story_stage == 2:
+		options.append({"text": "Help repair the beacon. I can gather the materials.", "action": Callable(self, "_accept_watch_quest")})
+	elif watch_quest_state == 1:
+		if ironwood >= 2 and sunmoss >= 1:
+			options.append({"text": "Deliver two Ironwood and one Sunmoss for the beacon.", "action": Callable(self, "_complete_watch_quest")})
+			lens_line += "\n\nThe beacon is ready for its final repairs. Ivo waits for two Ironwood and one Sunmoss."
+		else:
+			lens_line += "\n\n[Beacon side story] Ivo needs two Ironwood and one Sunmoss. He will keep the watchfire ready until you return."
+	if watch_quest_state == 2:
+		lens_line += "\n\nThe rebuilt beacon burns above Old Watch. Its green flame can be seen from Greyhaven."
+	if options.is_empty():
+		options.append({"text": "I will return when the road allows.", "action": Callable(self, "_close_dialogue")})
+	_open_dialogue("CAPTAIN IVO · THE LAST WATCH", lens_line, options)
+
+
+func _accept_watch_quest() -> void:
+	watch_quest_state = 1
+	_toast("Side quest accepted · A Beacon for Old Watch.")
+	_save_game()
+	_update_hud()
+
+
+func _complete_watch_quest() -> void:
+	if watch_quest_state != 1 or ironwood < 2 or sunmoss < 1:
+		return
+	ironwood -= 2
+	sunmoss -= 1
+	watch_quest_state = 2
+	gold += 26
+	tonics += 1
+	player_xp += 35
+	_level_up_if_ready()
+	_save_game()
+	_update_hud()
+	_toast("The beacon burns again · 26 crowns, a tonic and 35 experience.")
 
 
 func _point_lens_to_shrine() -> void:
@@ -2812,9 +2848,10 @@ func _journal_copy() -> String:
 	var pack := "[b]Pack:[/b] " + str(rations) + " trail rations · " + str(tonics) + " field tonics · " + str(gold) + " crowns · " + str(level) + " discipline rank"
 	var fieldcraft := "\n\n[b]Fieldcraft rank %d:[/b] %d / %d experience · %d Moonleaf · %d Sunmoss · %d Ironwood" % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
 	var side_quest := "\n\n[b]Side story · A Remedy for Mossfield:[/b] " + ("Complete. The lane is safe." if mossfield_quest_state == 2 else ("Gather 2 Moonleaf and 1 Sunmoss for Mara." if mossfield_quest_state == 1 else "Not yet accepted. Ask Mara about the sick neighbours."))
+	var watch_quest := "\n\n[b]Side story · A Beacon for Old Watch:[/b] " + ("Complete. The green beacon shines over the March." if watch_quest_state == 2 else ("Bring 2 Ironwood and 1 Sunmoss to Captain Ivo." if watch_quest_state == 1 else "Not yet accepted. Speak with Ivo about the beacon."))
 	var companion_status := "\n\n[b]Verdant companion:[/b] " + ("Soryn is waiting at the last place you left him." if companion_waiting else ("Soryn follows your road and tends your wounds." if covenant_pact else "No companion oath has been made."))
 	var calendar := "\n\n[b]March calendar:[/b] Day %d · %02d:%02d" % [world_day, int(floor(world_hour)), int(floor((world_hour - floor(world_hour)) * 60.0))]
-	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + companion_status + calendar
+	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + watch_quest + companion_status + calendar
 
 
 func _update_hud() -> void:
@@ -2856,6 +2893,8 @@ func _update_hud() -> void:
 		var allowed := int(hotspot["stage"]) == story_stage
 		if String(hotspot["id"]) == "mara":
 			allowed = story_stage <= 1 or mossfield_quest_state == 1
+		if String(hotspot["id"]) == "ivo":
+			allowed = story_stage == 2 or watch_quest_state == 1
 		if String(hotspot["id"]) == "cart":
 			allowed = story_stage == 1
 		if String(hotspot["id"]) == "warden":
@@ -2897,10 +2936,11 @@ func _save_game() -> void:
 	if FileAccess.file_exists(SAVE_PATH) and previous.load(SAVE_PATH) == OK:
 		previous.save(SAVE_BACKUP_PATH)
 	var config := ConfigFile.new()
-	config.set_value("meta", "schema", 5)
+	config.set_value("meta", "schema", 6)
 	config.set_value("journey", "world_hour", world_hour)
 	config.set_value("journey", "world_day", world_day)
 	config.set_value("journey", "mossfield_quest", mossfield_quest_state)
+	config.set_value("journey", "watch_quest", watch_quest_state)
 	config.set_value("journey", "player_name", player_name)
 	config.set_value("journey", "stalker_hp", stalker_health)
 	config.set_value("journey", "stage", story_stage)
@@ -2956,6 +2996,7 @@ func _load_game() -> void:
 	world_hour = clampf(float(config.get_value("journey", "world_hour", 9.0)), 0.0, 23.999)
 	world_day = clampi(int(config.get_value("journey", "world_day", 1)), 1, 9999)
 	mossfield_quest_state = clampi(int(config.get_value("journey", "mossfield_quest", 0)), 0, 2)
+	watch_quest_state = clampi(int(config.get_value("journey", "watch_quest", 0)), 0, 2)
 	story_stage = clampi(int(config.get_value("journey", "stage", 0)), 0, 5)
 	player.global_position = config.get_value("journey", "position", Vector3(0.0, 0.0, 6.0))
 	player_hp = clampf(float(config.get_value("journey", "hp", 100.0)), 1.0, 100.0)

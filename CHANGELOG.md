@@ -29,6 +29,8 @@ This update improves the existing First Frontier vertical slice. It does not com
 ## 0.4.0 — Solo covenant companion
 
 - Added Soryn's offline follow and wait stances after the Verdant Covenant choice.
+- Added Captain Ivo's optional beacon-repair quest, with gathering requirements, persistent completion and rewards.
+- Updated Windows, Android and iOS app versions to 0.4.0 (Android version code 3).
 - Added a persistent companion stance and proximity-based restorative ward during exploration and combat.
 - Added a journal companion status and the `C` stance control.
 - Expanded smoke coverage to verify companion creation, healing and stance changes.

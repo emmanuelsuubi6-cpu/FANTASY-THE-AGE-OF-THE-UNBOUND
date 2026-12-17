@@ -103,6 +103,25 @@ func _run_smoke() -> void:
 		_fail("Mossfield side quest did not consume its ingredients.")
 		return
 
+	# Complete Ivo's optional beacon repair quest and verify local rewards.
+	game.set("watch_quest_state", 0)
+	game.call("_accept_watch_quest")
+	game.set("ironwood", 2)
+	game.set("sunmoss", 1)
+	var beacon_gold_before := int(game.get("gold"))
+	var beacon_xp_before := int(game.get("player_xp"))
+	var beacon_tonics_before := int(game.get("tonics"))
+	game.call("_complete_watch_quest")
+	if int(game.get("watch_quest_state")) != 2:
+		_fail("Old Watch beacon side quest did not complete.")
+		return
+	if int(game.get("gold")) != beacon_gold_before + 26 or int(game.get("player_xp")) < beacon_xp_before + 35 or int(game.get("tonics")) != beacon_tonics_before + 1:
+		_fail("Old Watch beacon side quest rewards were not granted.")
+		return
+	if int(game.get("ironwood")) != 0 or int(game.get("sunmoss")) != 0:
+		_fail("Old Watch beacon side quest did not consume its materials.")
+		return
+
 	# Verify Soryn's offline covenant companion follows, waits, and heals.
 	if game.get("soryn_companion") == null:
 		_fail("Soryn companion actor was not created.")
@@ -117,7 +136,6 @@ func _run_smoke() -> void:
 	if float(game.get("player_hp")) <= 55.0:
 		_fail("Soryn did not provide covenant healing.")
 		return
-	var follow_origin: Vector3 = companion.global_position
 	game.call("_toggle_companion_stance")
 	if not bool(game.get("companion_waiting")):
 		_fail("Soryn did not enter the wait stance.")
@@ -145,5 +163,5 @@ func _run_smoke() -> void:
 		return
 
 	game.call("_save_game")
-	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Soryn companion follow/wait/healing and save recovery.")
+	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's optional beacon quest, Soryn companion follow/wait/healing and save recovery.")
 	quit(0)
