@@ -458,10 +458,10 @@ func _build_whispering_hollow() -> void:
 	arch_post.height = 5.2
 	arch_post.radial_segments = 8
 	for side in [-1.0, 1.0]:
-		_add_mesh(arch_post, mat_stone, entrance + Vector3(side * 2.1, 2.6, 0.0))
+		_add_mesh(arch_post, mat_stone, entrance + Vector3(side * 2.1, 2.6, 0.0), Vector3.ONE)
 	var lintel := BoxMesh.new()
 	lintel.size = Vector3(5.1, 0.62, 0.9)
-	_add_mesh(lintel, mat_stone, entrance + Vector3(0.0, 5.05, 0.0))
+	_add_mesh(lintel, mat_stone, entrance + Vector3(0.0, 5.05, 0.0), Vector3.ONE)
 	var gate := TorusMesh.new()
 	gate.inner_radius = 1.45
 	gate.outer_radius = 1.7
@@ -478,14 +478,14 @@ func _build_whispering_hollow() -> void:
 	floor.bottom_radius = 13.0
 	floor.height = 0.48
 	floor.radial_segments = 32
-	_add_mesh(floor, mat_stone, center + Vector3(0.0, 0.12, 0.0))
+	_add_mesh(floor, mat_stone, center + Vector3(0.0, 0.12, 0.0), Vector3.ONE)
 	var wall := BoxMesh.new()
 	wall.size = Vector3(1.1, 6.5, 25.0)
 	for side in [-1.0, 1.0]:
-		_add_mesh(wall, mat_stone, center + Vector3(side * 12.2, 3.2, 0.0))
+		_add_mesh(wall, mat_stone, center + Vector3(side * 12.2, 3.2, 0.0), Vector3.ONE)
 	var rear_wall := BoxMesh.new()
 	rear_wall.size = Vector3(25.0, 6.5, 1.1)
-	_add_mesh(rear_wall, mat_stone, center + Vector3(0.0, 3.2, -12.2))
+	_add_mesh(rear_wall, mat_stone, center + Vector3(0.0, 3.2, -12.2), Vector3.ONE)
 	var crystal_mesh := PrismMesh.new()
 	crystal_mesh.size = Vector3(1.8, 3.8, 1.8)
 	for i in range(3):

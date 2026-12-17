@@ -263,6 +263,5 @@ func _run_smoke() -> void:
 		return
 	# Restore primary slot as the default for the rest of the smoke test.
 	game.call("_save_game")
-	print("ELYNDRA SMOKE TEST PASSED: scene, fieldcraft, survival, three optional quests, Whispering Hollow, field guide, companion AI, backup recovery and independent save slots.")
- scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Ivo's and Soryn's optional solo quests, field guide journal/inventory/atlas/codex/help/settings pages, weapon/armor forging, Whispering Hollow dungeon completion/rewards, companion follow/wait/healing and save recovery.")
+	print("ELYNDRA SMOKE TEST PASSED: scene, fieldcraft, survival, three optional quests, field guide pages, Whispering Hollow dungeon, equipment forging, companion AI, backup recovery and three independent save slots.")
 	quit(0)
