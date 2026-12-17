@@ -2519,6 +2519,8 @@ func _start_new_game() -> void:
 	homestead_level = 0
 	if homestead_root:
 		homestead_root.visible = false
+	if homestead_upgrade_root:
+		homestead_upgrade_root.visible = false
 	world_day = 1
 	world_hour = 9.0
 	last_fieldcraft_regrowth_day = 1
