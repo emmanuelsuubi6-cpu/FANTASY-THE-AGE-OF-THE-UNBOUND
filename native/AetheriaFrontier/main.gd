@@ -81,6 +81,8 @@ var field_guide_title: Label
 var field_guide_text: RichTextLabel
 var atlas_map_view: TextureRect
 var save_slot_selector: OptionButton
+var export_save_dialog: FileDialog
+var import_save_dialog: FileDialog
 var current_save_slot := 1
 var camera_sensitivity := 1.0
 var text_scale := 1.0
@@ -2302,10 +2304,29 @@ func _build_ui() -> void:
 	save_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	save_button.pressed.connect(_manual_save)
 	journal_actions.add_child(save_button)
+	var export_button := _button("EXPORT", false)
+	export_button.pressed.connect(_open_export_save_dialog)
+	journal_actions.add_child(export_button)
+	var import_button := _button("IMPORT", false)
+	import_button.pressed.connect(_open_import_save_dialog)
+	journal_actions.add_child(import_button)
 	var close_journal := _button("Close journal  ·  Tab", true)
 	close_journal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close_journal.pressed.connect(_toggle_journal)
-	journal_actions.add_child(close_journal)
+journal_actions.add_child(close_journal)
+	export_save_dialog = FileDialog.new()
+	export_save_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	export_save_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	export_save_dialog.add_filter("*.elyndra", "ELYNDRA Journey Backup")
+	export_save_dialog.current_file = "ELYNDRA-Journey.elyndra"
+	export_save_dialog.file_selected.connect(_export_save_to_path)
+	root.add_child(export_save_dialog)
+	import_save_dialog = FileDialog.new()
+	import_save_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	import_save_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	import_save_dialog.add_filter("*.elyndra", "ELYNDRA Journey Backup")
+	import_save_dialog.file_selected.connect(_import_save_from_path)
+	root.add_child(import_save_dialog)
 
 	title_panel = Control.new()
 	title_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -3300,6 +3321,48 @@ func _set_text_scale(value: float) -> void:
 	if dialog_body:
 		dialog_body.add_theme_font_size_override("normal_font_size", roundi(15.0 * text_scale))
 	_save_game()
+
+
+func _open_export_save_dialog() -> void:
+	if export_save_dialog:
+		export_save_dialog.current_file = "ELYNDRA-Slot-%d.elyndra" % current_save_slot
+		export_save_dialog.popup_centered_ratio(0.72)
+
+
+func _open_import_save_dialog() -> void:
+	if import_save_dialog:
+		import_save_dialog.popup_centered_ratio(0.72)
+
+
+func _export_save_to_path(path: String) -> void:
+	_save_game()
+	var source_path := ProjectSettings.globalize_path(_save_path())
+	var result := DirAccess.copy_absolute(source_path, path)
+	if result == OK:
+		_toast("Journey backup exported · keep this file somewhere safe.")
+	else:
+		_toast("Backup export failed · check the destination and permissions.")
+
+
+func _import_save_from_path(path: String) -> void:
+	var imported := ConfigFile.new()
+	if imported.load(path) != OK:
+		_toast("That file is not a readable ELYNDRA journey backup.")
+		return
+	var schema := int(imported.get_value("meta", "schema", 0))
+	if schema < 4 or schema > 8 or not imported.has_section("journey"):
+		_toast("Unsupported or incomplete journey backup · current save preserved.")
+		return
+	var previous := ConfigFile.new()
+	if previous.load(_save_path()) == OK:
+		previous.save(_backup_path())
+	var result := DirAccess.copy_absolute(path, ProjectSettings.globalize_path(_save_path()))
+	if result != OK:
+		_toast("Backup import failed · current save preserved.")
+		return
+	_load_game()
+	_update_hud()
+	_toast("Journey backup imported into Slot %d." % current_save_slot)
 
 
 func _manual_save() -> void:

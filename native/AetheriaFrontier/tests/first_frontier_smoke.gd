@@ -297,6 +297,16 @@ func _run_smoke() -> void:
 	if not is_equal_approx(float(game.get("audio_volume")), 0.35) or not is_equal_approx(float(game.get("text_scale")), 1.25):
 		_fail("Sound or text-size settings did not persist in the local save.")
 		return
+	# Verify a journey backup can be exported and imported without damaging the selected slot.
+	var backup_path := ProjectSettings.globalize_path("user://elyndra_smoke_backup.elyndra")
+	game.call("_export_save_to_path", backup_path)
+	game.set("moonleaf", 2)
+	game.call("_save_game")
+	game.call("_import_save_from_path", backup_path)
+	if int(game.get("moonleaf")) != 7:
+		_fail("Journey backup import did not restore the exported inventory.")
+		return
+
 	# Verify that a second local slot remains independent of the primary journey.
 	game.set("current_save_slot", 2)
 	game.set("moonleaf", 3)
@@ -331,5 +341,5 @@ func _run_smoke() -> void:
 		_fail("New Game+ did not provide its returning-player starting purse.")
 		return
 
-	print("ELYNDRA SMOKE TEST PASSED: scene, fieldcraft, survival, three optional quests, field guide pages, Whispering Hollow dungeon, equipment forging, New Game+, companion AI, backup recovery and three independent save slots.")
+	print("ELYNDRA SMOKE TEST PASSED: scene, fieldcraft, survival, three optional quests, field guide pages, Whispering Hollow dungeon, equipment forging, New Game+, companion AI, backup recovery, three independent save slots and save export/import.")
 	quit(0)
