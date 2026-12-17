@@ -59,7 +59,10 @@ A courier disappears on Aetherion's rain-soaked western march. A signal lens poi
 | Dodge | R |
 | Guard | Hold G |
 | Ration / water / tonic | F / V / H |
-| Journal | Tab |
+| Quests / field guide | Tab |
+| Inventory / pack | I |
+| Illustrated atlas | M |
+| Lore codex | K |
 | Soryn companion stance | C (after making the covenant) |
 
 **Android and iOS**
