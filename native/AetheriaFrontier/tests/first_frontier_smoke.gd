@@ -155,10 +155,11 @@ func _run_smoke() -> void:
 	var atlas_page := String(game.call("_field_guide_copy", "ATLAS"))
 	var codex_page := String(game.call("_field_guide_copy", "CODEX"))
 	var help_page := String(game.call("_field_guide_copy", "HELP"))
+	var settings_page := String(game.call("_field_guide_copy", "SETTINGS"))
 	if not quests_page.contains("A ROAD GONE QUIET") or not pack_page.contains("INVENTORY & EQUIPMENT"):
 		_fail("Field guide quest or inventory page did not render.")
 		return
-	if not atlas_page.contains("WESTERN MARCH ATLAS") or not codex_page.contains("THE FIRST AGE") or not help_page.contains("ACCESSIBILITY"):
+	if not atlas_page.contains("WESTERN MARCH ATLAS") or not codex_page.contains("THE FIRST AGE") or not help_page.contains("ACCESSIBILITY") or not settings_page.contains("ACCESSIBILITY SETTINGS"):
 		_fail("Field guide atlas, codex or help page did not render.")
 		return
 
@@ -176,7 +177,7 @@ func _run_smoke() -> void:
 	game.call("_enter_whispering_hollow")
 	for echo_index in range(3):
 		game.call("_collect_dungeon_echo", echo_index)
-	if int(game.get("dungeon_state")) != 2 or bool(game.get("dungeon_inside")):
+	if int(game.get("dungeon_state")) != 2 or not bool(game.get("dungeon_inside")):
 		_fail("Whispering Hollow did not complete after recovering its three echoes.")
 		return
 	if int(game.get("gold")) != hollow_gold_before + 55 or int(game.get("player_xp")) < hollow_xp_before + 70 or int(game.get("tonics")) != hollow_tonics_before + 2:
@@ -186,6 +187,9 @@ func _run_smoke() -> void:
 		_fail("Recovered memory echoes remained visible.")
 		return
 	game.call("_leave_whispering_hollow")
+	if bool(game.get("dungeon_inside")):
+		_fail("Whispering Hollow exit did not return the player to the March.")
+		return
 
 	# Verify Soryn's offline covenant companion follows, waits, and heals.
 	if game.get("soryn_companion") == null:
