@@ -85,6 +85,24 @@ func _run_smoke() -> void:
 		_fail("Camp rest did not restore the player's combat resources.")
 		return
 
+	# Complete Mara's optional solo quest and verify its local rewards.
+	game.set("mossfield_quest_state", 0)
+	game.call("_accept_mossfield_quest")
+	game.set("moonleaf", 2)
+	game.set("sunmoss", 1)
+	var gold_before_quest := int(game.get("gold"))
+	var xp_before_quest := int(game.get("player_xp"))
+	game.call("_complete_mossfield_quest")
+	if int(game.get("mossfield_quest_state")) != 2:
+		_fail("Mossfield side quest did not reach its completed state.")
+		return
+	if int(game.get("gold")) != gold_before_quest + 18 or int(game.get("player_xp")) < xp_before_quest + 25:
+		_fail("Mossfield side quest did not grant its rewards.")
+		return
+	if int(game.get("moonleaf")) != 0 or int(game.get("sunmoss")) != 0:
+		_fail("Mossfield side quest did not consume its ingredients.")
+		return
+
 	# Prove that a broken primary save falls back to the previous valid version.
 	game.set("moonleaf", 7)
 	game.call("_save_game")
@@ -103,5 +121,5 @@ func _run_smoke() -> void:
 		return
 
 	game.call("_save_game")
-	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest and save recovery.")
+	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest and save recovery.")
 	quit(0)

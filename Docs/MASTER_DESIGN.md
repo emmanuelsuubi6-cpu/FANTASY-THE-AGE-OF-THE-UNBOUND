@@ -90,12 +90,12 @@ NPCs have identities, roles, schedules, needs, homes/workplaces, relationships, 
 
 The world advances through seasons, weather, harvest, migration, wildlife, trade, conflicts, construction and political events. Simulation rules are deterministic where practical, inspectable in logs and resilient to offline time jumps.
 
-## 10. Narrative, multiplayer and technology
+## 10. Narrative, offline play and technology
 The central arc, **The Fracturing of Eternity**, is a web of regional paths, alliances, claimants and endings. It can be advanced, paused or ignored. Companions have independent goals and loyalty boundaries. Antagonists have coherent motives and can be negotiated with where the story supports it.
 
-The first product is single-player. Multiplayer should be added only when persistence, authority, cheating, economy integrity, moderation, privacy and service costs can be operated responsibly. The target is server-authoritative co-op and shared-world play with solo-friendly story instances and protected personal spaces.
+ELYNDRA is exclusively single-player and must be fully playable offline after installation. All quests, companions, professions, relationships, settlement systems and endings are designed for one human player. Local saves are authoritative. There are no online-only quests, account gates, multiplayer dependencies, live-service timers or network checks. Companions and authored NPCs provide party tactics and social depth.
 
 The current playable frontier uses Godot 4.8. The Unreal C++ scaffold is retained for eventual production-engine evaluation, not represented as a compiled game. Final engine selection requires a measured prototype covering world streaming, animation, AI population, mobile rendering, build automation, source-control workflow and production cost.
 
 ## 11. Product boundary
-The repository currently demonstrates one authored frontier chapter in native 3D and browser 2D. It is the first production slice, not the finished seven-kingdom game. Full MMO operations, deep family simulation, large-scale city building, world simulation and production art require later milestones documented in ROADMAP.md.
+The repository currently demonstrates one authored frontier chapter in native 3D and browser 2D. It is the first production slice, not the finished seven-kingdom game. Deep family simulation, large-scale city building, world simulation and production art require later milestones documented in ROADMAP.md.

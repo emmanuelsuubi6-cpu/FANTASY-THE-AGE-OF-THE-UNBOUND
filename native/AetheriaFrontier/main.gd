@@ -56,6 +56,7 @@ var ironwood := 0
 var fieldcraft_xp := 0
 var fieldcraft_rank := 1
 var gathered_nodes: Dictionary = {}
+var mossfield_quest_state := 0
 var gather_node_meshes: Dictionary = {}
 var level := 1
 var story_stage := 0
@@ -2324,7 +2325,7 @@ func _interact() -> void:
 		if id == "campfire":
 			stage_ok = story_started
 		if id == "mara":
-			stage_ok = story_stage <= 1
+			stage_ok = story_stage <= 1 or mossfield_quest_state == 1
 		if id == "cart":
 			stage_ok = story_stage == 1
 		if id == "warden":
@@ -2366,9 +2367,7 @@ func _interact() -> void:
 					{"text": "Stay a little longer.", "action": Callable(self, "_close_camp_dialogue")}
 				])
 			"mara":
-				_open_dialogue("MARA · MOSSFIELD", "“The courier turned at the split oak. I heard him ask the rain for directions. The rain answered in his brother's voice.” She draws a safe route in charcoal on your map.", [
-					{"text": "Mark the split oak and continue.", "action": Callable(self, "_mark_mossfield")}
-				])
+				_on_mara()
 		return
 	if story_stage == 4 and warden_active:
 		for i in range(pylons.size()):
@@ -2467,10 +2466,42 @@ func _award_fieldcraft(amount: int) -> void:
 		fieldcraft_rank += 1
 
 
-func _mark_mossfield() -> void:
-	gold += 3
-	_toast("Mossfield marked on your journal · 3 crowns received.")
+func _on_mara() -> void:
+	if mossfield_quest_state == 0:
+		_open_dialogue("MARA · MOSSFIELD", "“The courier turned at the split oak. My neighbours are sick from the black rain, and our healer has run out of clean reagents. Bring me two Moonleaf and one Sunmoss. I can make a remedy for the whole lane.”", [
+			{"text": "I’ll gather the ingredients.", "action": Callable(self, "_accept_mossfield_quest")},
+			{"text": "I need to finish another task first.", "action": Callable(self, "_close_camp_dialogue")}
+		])
+	elif mossfield_quest_state == 1:
+		if moonleaf >= 2 and sunmoss >= 1:
+			_open_dialogue("MARA · THE REMEDY", "Mara checks each leaf against the light, then smiles for the first time since the rain began. “This is enough. The healer can work through the night.”", [
+				{"text": "Give Mara the ingredients.", "action": Callable(self, "_complete_mossfield_quest")}
+			])
+		else:
+			_open_dialogue("MARA · MOSSFIELD", "“Two Moonleaf and one Sunmoss. The pale leaves grow near the old road; Sunmoss clings to the stones beyond the stream. I’ll keep the kettle warm.”")
+	else:
+		_open_dialogue("MARA · MOSSFIELD", "“The fever has broken. The lane remembers who came back for it.”")
+
+
+func _accept_mossfield_quest() -> void:
+	mossfield_quest_state = 1
+	_toast("Side quest accepted · A Remedy for Mossfield.")
 	_save_game()
+
+
+func _complete_mossfield_quest() -> void:
+	if mossfield_quest_state != 1 or moonleaf < 2 or sunmoss < 1:
+		return
+	moonleaf -= 2
+	sunmoss -= 1
+	mossfield_quest_state = 2
+	gold += 18
+	tonics += 1
+	player_xp += 25
+	_level_up_if_ready()
+	_save_game()
+	_update_hud()
+	_toast("Mossfield is safe for the night · 18 crowns, a tonic and 25 experience.")
 
 
 func _on_cart() -> void:
@@ -2732,8 +2763,9 @@ func _journal_copy() -> String:
 	choices += "\n[b]The Warden:[/b] " + (("Bound by consent." if warden_bound else ("Ember Authority · sole active Divinity." if active_divinity != "" else ("Free to guard the breach." if story_stage >= 5 else "Its voice waits beyond the vault."))))
 	var pack := "[b]Pack:[/b] " + str(rations) + " trail rations · " + str(tonics) + " field tonics · " + str(gold) + " crowns · " + str(level) + " discipline rank"
 	var fieldcraft := "\n\n[b]Fieldcraft rank %d:[/b] %d / %d experience · %d Moonleaf · %d Sunmoss · %d Ironwood" % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
+	var side_quest := "\n\n[b]Side story · A Remedy for Mossfield:[/b] " + ("Complete. The lane is safe." if mossfield_quest_state == 2 else ("Gather 2 Moonleaf and 1 Sunmoss for Mara." if mossfield_quest_state == 1 else "Not yet accepted. Ask Mara about the sick neighbours."))
 	var calendar := "\n\n[b]March calendar:[/b] Day %d · %02d:%02d" % [world_day, int(floor(world_hour)), int(floor((world_hour - floor(world_hour)) * 60.0))]
-	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + calendar
+	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + calendar
 
 
 func _update_hud() -> void:
@@ -2774,7 +2806,7 @@ func _update_hud() -> void:
 	for hotspot in hotspots:
 		var allowed := int(hotspot["stage"]) == story_stage
 		if String(hotspot["id"]) == "mara":
-			allowed = story_stage <= 1
+			allowed = story_stage <= 1 or mossfield_quest_state == 1
 		if String(hotspot["id"]) == "cart":
 			allowed = story_stage == 1
 		if String(hotspot["id"]) == "warden":
@@ -2817,6 +2849,7 @@ func _save_game() -> void:
 	config.set_value("meta", "schema", 4)
 	config.set_value("journey", "world_hour", world_hour)
 	config.set_value("journey", "world_day", world_day)
+	config.set_value("journey", "mossfield_quest", mossfield_quest_state)
 	config.set_value("journey", "player_name", player_name)
 	config.set_value("journey", "stalker_hp", stalker_health)
 	config.set_value("journey", "stage", story_stage)
@@ -2870,6 +2903,7 @@ func _load_game() -> void:
 		_toast("Journey recovered from its previous safety copy.")
 	world_hour = clampf(float(config.get_value("journey", "world_hour", 9.0)), 0.0, 23.999)
 	world_day = clampi(int(config.get_value("journey", "world_day", 1)), 1, 9999)
+	mossfield_quest_state = clampi(int(config.get_value("journey", "mossfield_quest", 0)), 0, 2)
 	story_stage = clampi(int(config.get_value("journey", "stage", 0)), 0, 5)
 	player.global_position = config.get_value("journey", "position", Vector3(0.0, 0.0, 6.0))
 	player_hp = clampf(float(config.get_value("journey", "hp", 100.0)), 1.0, 100.0)
