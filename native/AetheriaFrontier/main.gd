@@ -2917,17 +2917,88 @@ func _on_mara() -> void:
 	if mossfield_quest_state == 0:
 		_open_dialogue("MARA · MOSSFIELD", "“The courier turned at the split oak. My neighbours are sick from the black rain, and our healer has run out of clean reagents. Bring me two Moonleaf and one Sunmoss. I can make a remedy for the whole lane.”", [
 			{"text": "I’ll gather the ingredients.", "action": Callable(self, "_accept_mossfield_quest")},
+			{"text": "Trade for supplies.", "action": Callable(self, "_open_mara_market")},
 			{"text": "I need to finish another task first.", "action": Callable(self, "_close_camp_dialogue")}
 		])
 	elif mossfield_quest_state == 1:
 		if moonleaf >= 2 and sunmoss >= 1:
 			_open_dialogue("MARA · THE REMEDY", "Mara checks each leaf against the light, then smiles for the first time since the rain began. “This is enough. The healer can work through the night.”", [
-				{"text": "Give Mara the ingredients.", "action": Callable(self, "_complete_mossfield_quest")}
+				{"text": "Give Mara the ingredients.", "action": Callable(self, "_complete_mossfield_quest")},
+				{"text": "Trade for supplies.", "action": Callable(self, "_open_mara_market")}
 			])
 		else:
-			_open_dialogue("MARA · MOSSFIELD", "“Two Moonleaf and one Sunmoss. The pale leaves grow near the old road; Sunmoss clings to the stones beyond the stream. I’ll keep the kettle warm.”")
+			_open_dialogue("MARA · MOSSFIELD", "“Two Moonleaf and one Sunmoss. The pale leaves grow near the old road; Sunmoss clings to the stones beyond the stream. I’ll keep the kettle warm.”", [
+				{"text": "Trade for supplies.", "action": Callable(self, "_open_mara_market")},
+				{"text": "Leave Mara to her work.", "action": Callable(self, "_close_dialogue")}
+			])
 	else:
-		_open_dialogue("MARA · MOSSFIELD", "“The fever has broken. The lane remembers who came back for it.”")
+		_open_dialogue("MARA · MOSSFIELD", "“The fever has broken. The lane remembers who came back for it.”", [
+			{"text": "Trade for supplies.", "action": Callable(self, "_open_mara_market")},
+			{"text": "Goodbye, Mara.", "action": Callable(self, "_close_dialogue")}
+		])
+
+
+func _open_mara_market() -> void:
+	var options: Array = [
+		{"text": "Buy trail ration · 8 crowns", "action": Callable(self, "_buy_market_item").bind("ration")},
+		{"text": "Buy field tonic · 14 crowns", "action": Callable(self, "_buy_market_item").bind("tonic")}
+	]
+	if ironwood > 0:
+		options.append({"text": "Sell 1 Ironwood · 6 crowns", "action": Callable(self, "_sell_market_item").bind("ironwood")})
+	if moonleaf > 0:
+		options.append({"text": "Sell 1 Moonleaf · 4 crowns", "action": Callable(self, "_sell_market_item").bind("moonleaf")})
+	if sunmoss > 0:
+		options.append({"text": "Sell 1 Sunmoss · 4 crowns", "action": Callable(self, "_sell_market_item").bind("sunmoss")})
+	options.append({"text": "Close the market.", "action": Callable(self, "_close_dialogue")})
+	_open_dialogue("MOSSFIELD MARKET · LOCAL TRADE", "Mara trades fair. Supplies are priced in crowns; gathered materials can be sold one at a time.\n\nPurse: %d crowns · Rations: %d · Tonics: %d." % [gold, rations, tonics], options)
+
+
+func _buy_market_item(item: String) -> void:
+	if item == "ration":
+		if gold < 8:
+			_toast("A trail ration costs 8 crowns.")
+			_open_mara_market()
+			return
+		gold -= 8
+		rations += 1
+	elif item == "tonic":
+		if gold < 14:
+			_toast("A field tonic costs 14 crowns.")
+			_open_mara_market()
+			return
+		gold -= 14
+		tonics += 1
+	else:
+		return
+	_save_game()
+	_update_hud()
+	_toast("Supply purchased · %s." % item)
+	_open_mara_market()
+
+
+func _sell_market_item(item: String) -> void:
+	match item:
+		"ironwood":
+			if ironwood < 1:
+				return
+			ironwood -= 1
+			gold += 6
+		"moonleaf":
+			if moonleaf < 1:
+				return
+			moonleaf -= 1
+			gold += 4
+		"sunmoss":
+			if sunmoss < 1:
+				return
+			sunmoss -= 1
+			gold += 4
+		_:
+			return
+	_save_game()
+	_update_hud()
+	_toast("Material sold · %s." % item)
+	_open_mara_market()
 
 
 func _accept_mossfield_quest() -> void:

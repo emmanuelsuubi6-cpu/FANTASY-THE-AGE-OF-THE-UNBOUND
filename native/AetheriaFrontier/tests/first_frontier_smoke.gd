@@ -220,6 +220,19 @@ func _run_smoke() -> void:
 		_fail("Whispering Hollow exit did not return the player to the March.")
 		return
 
+	# Verify Mara's offline market buys provisions and sells gathered materials.
+	game.set("gold", 20)
+	game.set("rations", 0)
+	game.call("_buy_market_item", "ration")
+	if int(game.get("gold")) != 12 or int(game.get("rations")) != 1:
+		_fail("Mara's market did not apply the trail ration purchase.")
+		return
+	game.set("ironwood", 2)
+	game.call("_sell_market_item", "ironwood")
+	if int(game.get("gold")) != 18 or int(game.get("ironwood")) != 1:
+		_fail("Mara's market did not apply the Ironwood sale.")
+		return
+
 	# Verify homestead purchase, upgrade, and restorative home rest.
 	game.set("gold", 200)
 	game.set("ironwood", 8)
