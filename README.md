@@ -6,6 +6,10 @@ ELYNDRA is an ambitious fantasy action RPG and life-simulation project. Its long
 
 This repository contains the **First Frontier playable vertical slice**: a native 3D Godot chapter and a self-contained browser prologue. It is a real, playable foundation for the larger design, not a claim that the full AAA MMORPG is already complete.
 
+## Visual fidelity upgrade
+
+The native First Frontier now generates deterministic 512×512 PBR albedo, normal, and roughness maps for its core surfaces, with additional architectural framing, layered forest silhouettes, and modular character gear. See [Docs/VISUAL_FIDELITY_UPGRADE.md](Docs/VISUAL_FIDELITY_UPGRADE.md) for the scope, implementation details, performance considerations, and remaining production-art requirements.
+
 ## Play the current slice
 
 ### Native 3D build
