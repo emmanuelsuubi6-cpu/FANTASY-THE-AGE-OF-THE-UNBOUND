@@ -24,3 +24,12 @@
 
 ## Scope
 This update improves the existing First Frontier vertical slice. It does not complete the long-term seven-kingdom open-world MMORPG, multiplayer services, full city/family simulation, production character animation system, or commercial release certification.
+
+
+## 0.4.0 — Solo covenant companion
+
+- Added Soryn's offline follow and wait stances after the Verdant Covenant choice.
+- Added a persistent companion stance and proximity-based restorative ward during exploration and combat.
+- Added a journal companion status and the `C` stance control.
+- Expanded smoke coverage to verify companion creation, healing and stance changes.
+- Prevented overlapping platform builds from cancelling an in-progress iOS export.

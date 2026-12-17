@@ -23,6 +23,7 @@ var world_hour := 9.0
 var world_day := 1
 var rain: CPUParticles3D
 var stalker: Node3D
+var soryn_companion: Node3D
 var stalker_warning_ring: MeshInstance3D
 var warden: Node3D
 var warden_glow: MeshInstance3D
@@ -57,6 +58,8 @@ var fieldcraft_xp := 0
 var fieldcraft_rank := 1
 var gathered_nodes: Dictionary = {}
 var mossfield_quest_state := 0
+var companion_waiting := false
+var companion_heal_cooldown := 0.0
 var gather_node_meshes: Dictionary = {}
 var level := 1
 var story_stage := 0
@@ -862,8 +865,8 @@ func _build_characters() -> void:
 	_add_name_label(mara, "MARA · MOSSFIELD", Color(0.6, 0.8, 0.7))
 	var ivo := _make_npc("Captain Ivo", Vector3(-7.0, 0.0, -48.0), Color(0.19, 0.24, 0.26), Color(0.46, 0.54, 0.52))
 	_add_name_label(ivo, "CAPTAIN IVO", Color(0.61, 0.8, 0.75))
-	var soryn := _make_npc("Soryn", Vector3(2.0, 0.0, -69.0), Color(0.12, 0.27, 0.22), Color(0.68, 0.69, 0.49))
-	_add_name_label(soryn, "SORYN · VERDANT COVENANT", Color(0.63, 0.92, 0.75))
+	soryn_companion = _make_npc("Soryn", Vector3(2.0, 0.0, -69.0), Color(0.12, 0.27, 0.22), Color(0.68, 0.69, 0.49))
+	_add_name_label(soryn_companion, "SORYN · VERDANT COVENANT", Color(0.63, 0.92, 0.75))
 
 	stalker = Node3D.new()
 	stalker.name = "Briar Stalker"
@@ -1429,6 +1432,9 @@ func _input(event: InputEvent) -> void:
 		KEY_V:
 			if story_started:
 				_drink()
+		KEY_C:
+			if story_started and covenant_pact:
+				_toggle_companion_stance()
 
 
 func _process(delta: float) -> void:
@@ -1512,6 +1518,7 @@ func _physics_process(delta: float) -> void:
 	if player_hunger > 92.0 or player_thirst > 95.0:
 		player_hp = maxf(1.0, player_hp - 0.65 * delta)
 	_tick_enemies(delta)
+	_tick_companion(delta)
 	save_clock += delta
 	if save_clock > 24.0:
 		save_clock = 0.0
@@ -2563,6 +2570,47 @@ func _on_soryn() -> void:
 	])
 
 
+func _toggle_companion_stance() -> void:
+	if not covenant_pact or not soryn_companion:
+		return
+	companion_waiting = not companion_waiting
+	if companion_waiting:
+		_toast("Soryn will keep watch here. Press C when you are ready to travel together.")
+	else:
+		_toast("Soryn returns to your side.")
+	_save_game()
+	_update_hud()
+
+
+func _tick_companion(delta: float) -> void:
+	if not story_started or not covenant_pact or not soryn_companion or not player:
+		return
+	companion_heal_cooldown = maxf(0.0, companion_heal_cooldown - delta)
+	var companion_distance := _flat_distance(player.global_position, soryn_companion.global_position)
+	if not companion_waiting:
+		var behind := player_visual.global_basis.z.normalized()
+		var beside := player_visual.global_basis.x.normalized()
+		var follow_target := player.global_position + behind * 2.15 + beside * 1.15
+		if companion_distance > 22.0:
+			soryn_companion.global_position = follow_target
+		elif companion_distance > 2.8:
+			var direction := follow_target - soryn_companion.global_position
+			direction.y = 0.0
+			if direction.length_squared() > 0.04:
+				soryn_companion.global_position += direction.normalized() * minf(7.2, direction.length() * 2.0) * delta
+		soryn_companion.global_position.y = ground_height(soryn_companion.global_position.x, soryn_companion.global_position.z)
+		var face := player.global_position - soryn_companion.global_position
+		face.y = 0.0
+		if face.length_squared() > 0.04:
+			soryn_companion.look_at(soryn_companion.global_position + face, Vector3.UP)
+	if companion_distance < 14.0 and companion_heal_cooldown <= 0.0 and player_hp < 78.0:
+		var recovered := minf(22.0, 100.0 - player_hp)
+		player_hp += recovered
+		player_aether = minf(70.0, player_aether + 8.0)
+		companion_heal_cooldown = 26.0
+		_toast("Soryn's verdant ward restores %.0f vitality." % recovered)
+
+
 func _make_pact() -> void:
 	covenant_pact = true
 	_begin_vault()
@@ -2764,8 +2812,9 @@ func _journal_copy() -> String:
 	var pack := "[b]Pack:[/b] " + str(rations) + " trail rations · " + str(tonics) + " field tonics · " + str(gold) + " crowns · " + str(level) + " discipline rank"
 	var fieldcraft := "\n\n[b]Fieldcraft rank %d:[/b] %d / %d experience · %d Moonleaf · %d Sunmoss · %d Ironwood" % [fieldcraft_rank, fieldcraft_xp, fieldcraft_rank * 30, moonleaf, sunmoss, ironwood]
 	var side_quest := "\n\n[b]Side story · A Remedy for Mossfield:[/b] " + ("Complete. The lane is safe." if mossfield_quest_state == 2 else ("Gather 2 Moonleaf and 1 Sunmoss for Mara." if mossfield_quest_state == 1 else "Not yet accepted. Ask Mara about the sick neighbours."))
+	var companion_status := "\n\n[b]Verdant companion:[/b] " + ("Soryn is waiting at the last place you left him." if companion_waiting else ("Soryn follows your road and tends your wounds." if covenant_pact else "No companion oath has been made."))
 	var calendar := "\n\n[b]March calendar:[/b] Day %d · %02d:%02d" % [world_day, int(floor(world_hour)), int(floor((world_hour - floor(world_hour)) * 60.0))]
-	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + calendar
+	return "[font_size=19][color=#9cd9b8]" + chapter + "[/color][/font_size]\n\n" + objective + "\n\n" + choices + "\n\n" + pack + fieldcraft + side_quest + companion_status + calendar
 
 
 func _update_hud() -> void:
@@ -2827,6 +2876,8 @@ func _update_hud() -> void:
 				break
 	if _flat_distance(player.global_position, Vector3(14.2, player.global_position.y, -24.0)) < 7.0:
 		hint = "E · Drink from the rain-fed stream"
+	if covenant_pact and hint == "":
+		hint = "C · Ask Soryn to wait" if not companion_waiting else "C · Ask Soryn to follow"
 	hud_hint.text = hint
 	hud_hint.visible = hint != "" and not dialogue_open and not journal_open
 
@@ -2846,7 +2897,7 @@ func _save_game() -> void:
 	if FileAccess.file_exists(SAVE_PATH) and previous.load(SAVE_PATH) == OK:
 		previous.save(SAVE_BACKUP_PATH)
 	var config := ConfigFile.new()
-	config.set_value("meta", "schema", 4)
+	config.set_value("meta", "schema", 5)
 	config.set_value("journey", "world_hour", world_hour)
 	config.set_value("journey", "world_day", world_day)
 	config.set_value("journey", "mossfield_quest", mossfield_quest_state)
@@ -2874,6 +2925,7 @@ func _save_game() -> void:
 	config.set_value("journey", "truth", elowen_truth)
 	config.set_value("journey", "warned", warned_greyhaven)
 	config.set_value("journey", "pact", covenant_pact)
+	config.set_value("journey", "companion_waiting", companion_waiting)
 	config.set_value("journey", "lens", has_signal_lens)
 	config.set_value("journey", "stalker_dead", stalker_dead)
 	config.set_value("journey", "warden_active", warden_active)
@@ -2932,6 +2984,7 @@ func _load_game() -> void:
 	elowen_truth = bool(config.get_value("journey", "truth", false))
 	warned_greyhaven = bool(config.get_value("journey", "warned", false))
 	covenant_pact = bool(config.get_value("journey", "pact", false))
+	companion_waiting = bool(config.get_value("journey", "companion_waiting", false))
 	has_signal_lens = bool(config.get_value("journey", "lens", false))
 	stalker_dead = bool(config.get_value("journey", "stalker_dead", false))
 	stalker_active = story_stage >= 1 and not stalker_dead

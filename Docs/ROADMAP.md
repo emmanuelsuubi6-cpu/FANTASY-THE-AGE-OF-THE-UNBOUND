@@ -15,9 +15,10 @@ ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and
 
 ## Milestone 1 — First Frontier complete
 - Finish the Western March chapter as a self-contained 4–6 hour experience.
-- Add a companion with follow, wait, assist, revive and contextual dialogue behaviours.
+- [x] Add Soryn as an offline companion with follow/wait stance, contextual journal state and restorative combat support. Revive and expanded companion dialogue remain planned.
 - Complete quest journal, map, codex, inventory/equipment, settings and accessibility screens.
 - [x] Add a local day-night cycle, campfire rest, restorative recovery and persisted calendar.
+- [x] Add Mara's optional single-player quest, persistent completion and local rewards.
 - Add at least three optional quests, one dungeon branch and a post-ending free-roam state.
 - Add controller support, remapping, subtitles, text scaling, audio sliders and graphics presets.
 - Add save slots, manual save, autosave notifications, versioned migration and export/import backup.

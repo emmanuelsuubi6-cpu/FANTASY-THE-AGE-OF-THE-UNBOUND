@@ -31,7 +31,7 @@ Open web/index.html in a current desktop or mobile browser. The 2D prologue is s
 
 A courier disappears on Aetherion's rain-soaked western march. A signal lens points toward a buried voice beneath Briarwood. The Wayfarer follows the trail through Greyhaven, the forest, Old Watch, the Sundered Shrine and the Sundering Vault.
 
-- Meet Elowen, Mara, Ivo and Soryn.
+- Meet Elowen, Mara, Ivo and Soryn. A covenant with Soryn unlocks a solo companion who follows, can be asked to wait or rejoin, and restores vitality during difficult encounters.
 - Investigate the broken courier cart and recover the signal lens.
 - Choose whether to promise help, warn Greyhaven and make a covenant.
 - Gather Moonleaf, Sunmoss and Ironwood along the March, then return to Greyhaven's fieldcraft bench to brew tonics and prepare trail rations.
@@ -56,6 +56,7 @@ A courier disappears on Aetherion's rain-soaked western march. A signal lens poi
 | Guard | Hold G |
 | Ration / water / tonic | F / V / H |
 | Journal | Tab |
+| Soryn companion stance | C (after making the covenant) |
 
 **Android and iOS**
 Landscape touch controls are enabled on touchscreen devices. The left pad moves; the right-side buttons map to Talk, Dodge, Ember, Strike, Heavy, Guard and Journal.

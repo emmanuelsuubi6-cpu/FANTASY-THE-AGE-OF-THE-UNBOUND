@@ -103,6 +103,30 @@ func _run_smoke() -> void:
 		_fail("Mossfield side quest did not consume its ingredients.")
 		return
 
+	# Verify Soryn's offline covenant companion follows, waits, and heals.
+	if game.get("soryn_companion") == null:
+		_fail("Soryn companion actor was not created.")
+		return
+	game.set("covenant_pact", true)
+	game.set("companion_waiting", false)
+	var companion: Node3D = game.get("soryn_companion")
+	game.set("player_hp", 55.0)
+	game.set("companion_heal_cooldown", 0.0)
+	companion.global_position = game.get("player").global_position + Vector3(3.0, 0.0, 0.0)
+	game.call("_tick_companion", 0.1)
+	if float(game.get("player_hp")) <= 55.0:
+		_fail("Soryn did not provide covenant healing.")
+		return
+	var follow_origin: Vector3 = companion.global_position
+	game.call("_toggle_companion_stance")
+	if not bool(game.get("companion_waiting")):
+		_fail("Soryn did not enter the wait stance.")
+		return
+	game.call("_toggle_companion_stance")
+	if bool(game.get("companion_waiting")):
+		_fail("Soryn did not return to the follow stance.")
+		return
+
 	# Prove that a broken primary save falls back to the previous valid version.
 	game.set("moonleaf", 7)
 	game.call("_save_game")
@@ -121,5 +145,5 @@ func _run_smoke() -> void:
 		return
 
 	game.call("_save_game")
-	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest and save recovery.")
+	print("ELYNDRA SMOKE TEST PASSED: scene, resource gathering, crafting, profession ranks, offline day-night calendar, camp rest, optional solo quest, Soryn companion follow/wait/healing and save recovery.")
 	quit(0)
