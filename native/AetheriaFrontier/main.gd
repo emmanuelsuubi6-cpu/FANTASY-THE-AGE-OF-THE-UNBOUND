@@ -107,6 +107,7 @@ var dodge_time := 0.0
 var attack_cooldown := 0.0
 var enemy_cooldown := 2.0
 var save_clock := 0.0
+var autosave_notice_clock := 0.0
 var message_clock := 0.0
 var elapsed := 0.0
 var camera_yaw := 0.0
@@ -1653,9 +1654,13 @@ func _physics_process(delta: float) -> void:
 	_tick_enemies(delta)
 	_tick_companion(delta)
 	save_clock += delta
+	autosave_notice_clock += delta
 	if save_clock > 24.0:
 		save_clock = 0.0
 		_save_game()
+		if autosave_notice_clock >= 180.0:
+			autosave_notice_clock = 0.0
+			_toast("Journey autosaved to this device.")
 
 
 func _animate_player_locomotion(delta: float, movement: float) -> void:
@@ -3258,6 +3263,7 @@ func _set_text_scale(value: float) -> void:
 
 func _manual_save() -> void:
 	_save_game()
+	autosave_notice_clock = 0.0
 	_toast("Journey saved locally · backup copy refreshed.")
 
 
