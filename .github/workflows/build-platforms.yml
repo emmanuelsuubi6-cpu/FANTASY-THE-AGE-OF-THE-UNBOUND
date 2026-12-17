@@ -187,7 +187,7 @@ jobs:
           p.write_text(s)
           PY
           else
-            echo "::notice::No APPLE_TEAM_ID secret configured. Export will contain a placeholder team ID; select the actual team in Xcode before signing or device installation."
+            echo "::notice::No APPLE_TEAM_ID secret configured. Select the actual team in Xcode before signing or device installation."
           fi
 
       - name: Import project resources and export iOS Xcode project
@@ -198,26 +198,17 @@ jobs:
           mkdir -p dist/ios
           "${GODOT_BIN}" --headless --path native/AetheriaFrontier \
             --export-debug "iOS" "${GITHUB_WORKSPACE}/dist/ios/ELYNDRA-iOS-XcodeProject"
-          PROJECT_PATH="dist/ios/ELYNDRA-iOS-XcodeProject/ELYNDRA-iOS-XcodeProject.xcodeproj"
+          PROJECT_PATH="dist/ios/ELYNDRA-iOS-XcodeProject.xcodeproj"
           test -s "${PROJECT_PATH}/project.pbxproj"
           xcodebuild -list -project "${PROJECT_PATH}"
-          ditto -c -k --sequesterRsrc --keepParent "dist/ios/ELYNDRA-iOS-XcodeProject" "dist/ios/ELYNDRA-iOS-XcodeProject.zip"
-          test -s dist/ios/ELYNDRA-iOS-XcodeProject.zip
-          unzip -Z1 dist/ios/ELYNDRA-iOS-XcodeProject.zip | grep -Eq '\.xcodeproj/project\.pbxproj
+          ditto -c -k --sequesterRsrc --keepParent "dist/ios" "dist/ELYNDRA-iOS-XcodeProject.zip"
+          test -s dist/ELYNDRA-iOS-XcodeProject.zip
+          unzip -Z1 dist/ELYNDRA-iOS-XcodeProject.zip | grep -Fq 'ios/ELYNDRA-iOS-XcodeProject.xcodeproj/project.pbxproj'
 
       - name: Upload iOS Xcode project
         uses: actions/upload-artifact@v4
         with:
           name: elyndra-ios-xcode-project
-          path: dist/ios/ELYNDRA-iOS-XcodeProject.zip
-          if-no-files-found: error
-          retention-days: 30
-
-
-      - name: Upload iOS Xcode project
-        uses: actions/upload-artifact@v4
-        with:
-          name: elyndra-ios-xcode-project
-          path: dist/ios/ELYNDRA-iOS-XcodeProject.zip
+          path: dist/ELYNDRA-iOS-XcodeProject.zip
           if-no-files-found: error
           retention-days: 30
