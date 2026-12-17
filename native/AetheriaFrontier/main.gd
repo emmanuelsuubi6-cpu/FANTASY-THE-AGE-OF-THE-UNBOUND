@@ -1019,12 +1019,18 @@ func _build_stalker_model(parent: Node3D) -> void:
 
 
 func _build_warden_model(parent: Node3D) -> void:
-	var stone_dark := _standard(Color(0.12, 0.19, 0.19), 0.14, 0.66)
-	var stone_light := _standard(Color(0.27, 0.36, 0.33), 0.2, 0.48)
-	var core_mat := _standard(Color(0.08, 0.52, 0.4), 0.18, 0.21)
-	core_mat.emission_enabled = true
-	core_mat.emission = Color(0.06, 0.8, 0.5)
-	core_mat.emission_energy_multiplier = 2.7
+	var stone_dark := mat_stone.duplicate() as StandardMaterial3D
+	stone_dark.albedo_color = Color(0.74, 0.82, 0.79)
+	stone_dark.metallic = 0.16
+	stone_dark.roughness = 0.68
+	var stone_light := mat_stone.duplicate() as StandardMaterial3D
+	stone_light.albedo_color = Color(1.12, 1.2, 1.12)
+	stone_light.metallic = 0.24
+	stone_light.roughness = 0.46
+	var bronze := _standard(Color(0.48, 0.36, 0.19), 0.82, 0.28)
+	var dark_metal := _standard(Color(0.055, 0.085, 0.09), 0.62, 0.42)
+	var core_mat := mat_rune.duplicate() as StandardMaterial3D
+	core_mat.emission_energy_multiplier = 3.5
 	var torso := CapsuleMesh.new()
 	torso.radius = 0.95
 	torso.height = 3.1
@@ -1036,38 +1042,112 @@ func _build_warden_model(parent: Node3D) -> void:
 	head.radius = 0.68
 	head.height = 1.2
 	_add_child_mesh(parent, head, stone_dark, Vector3(0.0, 5.4, -0.02), Vector3(1.2, 0.9, 0.84))
+	var face_mask := BoxMesh.new()
+	face_mask.size = Vector3(1.18, 0.42, 0.28)
+	_add_child_mesh(parent, face_mask, stone_light, Vector3(0.0, 5.13, -0.58), Vector3.ONE, Vector3(0.08, 0.0, 0.0))
+	var brow := BoxMesh.new()
+	brow.size = Vector3(1.35, 0.18, 0.22)
+	_add_child_mesh(parent, brow, bronze, Vector3(0.0, 5.62, -0.61))
 	var core := SphereMesh.new()
 	core.radius = 0.43
 	core.height = 0.86
 	warden_glow = _add_child_mesh(parent, core, core_mat, Vector3(0.0, 3.52, -1.0))
-	var eye_mat := core_mat
+	var chest_frame := TorusMesh.new()
+	chest_frame.inner_radius = 0.48
+	chest_frame.outer_radius = 0.64
+	_add_child_mesh(parent, chest_frame, bronze, Vector3(0.0, 3.52, -1.31), Vector3(1.0, 0.86, 0.58), Vector3(PI * 0.5, 0.0, 0.0))
+	var chest_sig := BoxMesh.new()
+	chest_sig.size = Vector3(0.2, 0.84, 0.12)
+	_add_child_mesh(parent, chest_sig, bronze, Vector3(0.0, 3.52, -1.48), Vector3.ONE, Vector3(0.0, 0.0, PI * 0.25))
 	var eye := BoxMesh.new()
 	eye.size = Vector3(0.27, 0.14, 0.12)
 	for side in [-1.0, 1.0]:
-		_add_child_mesh(parent, eye, eye_mat, Vector3(side * 0.31, 5.52, -0.63))
+		_add_child_mesh(parent, eye, core_mat, Vector3(side * 0.31, 5.52, -0.63))
+		var cheek := BoxMesh.new()
+		cheek.size = Vector3(0.35, 0.52, 0.18)
+		_add_child_mesh(parent, cheek, stone_light, Vector3(side * 0.53, 5.18, -0.48), Vector3.ONE, Vector3(0.0, 0.0, side * -0.22))
 		var shoulder := BoxMesh.new()
 		shoulder.size = Vector3(1.42, 1.2, 1.38)
 		_add_child_mesh(parent, shoulder, stone_light, Vector3(side * 1.48, 4.35, 0.0), Vector3.ONE, Vector3(0.0, 0.0, side * -0.1))
+		var pauldron_trim := TorusMesh.new()
+		pauldron_trim.inner_radius = 0.52
+		pauldron_trim.outer_radius = 0.61
+		_add_child_mesh(parent, pauldron_trim, bronze, Vector3(side * 1.48, 4.42, 0.0), Vector3(1.15, 0.62, 1.0))
+		for spike_index in range(3):
+			var spike := CylinderMesh.new()
+			spike.top_radius = 0.025
+			spike.bottom_radius = 0.16
+			spike.height = 0.76
+			spike.radial_segments = 6
+			_add_child_mesh(parent, spike, bronze, Vector3(side * (1.0 + spike_index * 0.32), 5.02, 0.06), Vector3.ONE, Vector3(0.0, 0.0, side * -0.16))
 		var arm := CylinderMesh.new()
 		arm.top_radius = 0.52
 		arm.bottom_radius = 0.7
 		arm.height = 2.05
-		arm.radial_segments = 8
+		arm.radial_segments = 10
 		_add_child_mesh(parent, arm, stone_dark, Vector3(side * 1.78, 2.85, 0.03), Vector3.ONE, Vector3(0.0, 0.0, side * -0.12))
+		var upper_band := TorusMesh.new()
+		upper_band.inner_radius = 0.48
+		upper_band.outer_radius = 0.56
+		_add_child_mesh(parent, upper_band, bronze, Vector3(side * 1.78, 3.52, 0.03))
+		var lower_band := TorusMesh.new()
+		lower_band.inner_radius = 0.52
+		lower_band.outer_radius = 0.62
+		_add_child_mesh(parent, lower_band, bronze, Vector3(side * 1.84, 2.18, -0.03))
+		var forearm_plate := BoxMesh.new()
+		forearm_plate.size = Vector3(0.58, 0.72, 0.18)
+		_add_child_mesh(parent, forearm_plate, stone_light, Vector3(side * 1.82, 2.38, -0.53), Vector3.ONE, Vector3(0.0, 0.0, side * -0.12))
 		var fist := SphereMesh.new()
 		fist.radius = 0.62
 		fist.height = 1.0
 		_add_child_mesh(parent, fist, stone_light, Vector3(side * 1.88, 1.72, -0.28), Vector3(1.15, 0.76, 1.05))
+		for finger_index in range(4):
+			var finger := BoxMesh.new()
+			finger.size = Vector3(0.12, 0.34, 0.16)
+			var finger_x := side * (1.59 + float(finger_index) * 0.18)
+			_add_child_mesh(parent, finger, dark_metal, Vector3(finger_x, 1.35, -0.63))
+			var claw := CylinderMesh.new()
+			claw.top_radius = 0.015
+			claw.bottom_radius = 0.075
+			claw.height = 0.24
+			claw.radial_segments = 5
+			_add_child_mesh(parent, claw, bronze, Vector3(finger_x, 1.12, -0.65), Vector3.ONE, Vector3(PI * 0.5, 0.0, 0.0))
 		var leg := BoxMesh.new()
 		leg.size = Vector3(0.95, 1.7, 1.05)
 		_add_child_mesh(parent, leg, stone_dark, Vector3(side * 0.72, 0.76, 0.0), Vector3.ONE, Vector3(0.0, 0.0, side * 0.03))
+		var knee := BoxMesh.new()
+		knee.size = Vector3(0.82, 0.62, 0.3)
+		_add_child_mesh(parent, knee, stone_light, Vector3(side * 0.72, 1.1, -0.57), Vector3.ONE, Vector3(0.0, 0.0, side * 0.04))
+		var shin := BoxMesh.new()
+		shin.size = Vector3(0.7, 0.92, 0.24)
+		_add_child_mesh(parent, shin, stone_light, Vector3(side * 0.72, 0.42, -0.55))
+		var boot := BoxMesh.new()
+		boot.size = Vector3(1.0, 0.28, 1.22)
+		_add_child_mesh(parent, boot, dark_metal, Vector3(side * 0.72, 0.16, -0.25))
+		var ankle_ring := TorusMesh.new()
+		ankle_ring.inner_radius = 0.27
+		ankle_ring.outer_radius = 0.34
+		_add_child_mesh(parent, ankle_ring, bronze, Vector3(side * 0.72, 0.29, 0.0), Vector3(1.0, 1.0, 1.0))
+	# Layered waist armor, hanging back seals and crown spines.
+	var belt := TorusMesh.new()
+	belt.inner_radius = 0.72
+	belt.outer_radius = 0.84
+	_add_child_mesh(parent, belt, bronze, Vector3(0.0, 2.55, 0.0), Vector3(1.25, 0.82, 0.9))
+	for side in [-1.0, 1.0]:
+		var fauld := BoxMesh.new()
+		fauld.size = Vector3(0.68, 0.62, 0.22)
+		_add_child_mesh(parent, fauld, stone_light, Vector3(side * 0.5, 2.23, -0.59), Vector3.ONE, Vector3(0.0, 0.0, side * 0.1))
 	for i in range(5):
 		var shard := CylinderMesh.new()
 		shard.top_radius = 0.03
 		shard.bottom_radius = 0.18
 		shard.height = 0.95
-		shard.radial_segments = 5
+		shard.radial_segments = 6
 		_add_child_mesh(parent, shard, stone_light, Vector3((float(i) - 2.0) * 0.38, 5.55 + rng.randf_range(-0.12, 0.18), 0.26), Vector3.ONE, Vector3(0.0, 0.0, PI * 0.5))
+	var crown := TorusMesh.new()
+	crown.inner_radius = 0.42
+	crown.outer_radius = 0.5
+	_add_child_mesh(parent, crown, bronze, Vector3(0.0, 5.95, 0.0), Vector3(1.2, 0.55, 1.0))
 	var warden_light := _point_light(Vector3(0.0, 3.5, -0.5), Color(0.12, 0.9, 0.65), 1.8, 12.0)
 	parent.add_child(warden_light)
 
