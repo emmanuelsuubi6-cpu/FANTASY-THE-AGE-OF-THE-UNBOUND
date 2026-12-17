@@ -63,3 +63,11 @@ This update improves the existing First Frontier vertical slice. It does not com
 - Updated field-guide tab switching so atlas and settings controls display only on their own pages.
 - Added a smoke assertion for atlas texture generation.
 - Updated platform version metadata to 0.6.1 (Android version code 6).
+
+
+## 0.6.2 — Controller Support
+
+- Added left-stick movement and right-stick camera control.
+- Added controller mappings for interaction, dodge, light/heavy attacks, Ember, companion stance and field guide navigation.
+- Added controller mapping reference to the in-game Help page.
+- Updated platform version metadata to 0.6.2 (Android version code 7).

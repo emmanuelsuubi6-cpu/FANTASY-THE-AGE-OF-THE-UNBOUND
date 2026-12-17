@@ -63,4 +63,4 @@ Never commit production keystores, Apple certificates, provisioning profiles or 
 
 Clean-device install/launch; saves and update migration; controls and suspend/resume; low-end memory/thermal testing; accessibility and localization; privacy, age rating, legal review, storefront metadata and support; signed public binaries and checksums.
 
-The 0.6.1 build adds the locally rendered illustrated Western March atlas to the 0.6.0 content set. Windows product/file version and Android/iOS application versions are incremented to 0.6.1 (Android version code 6).
+The 0.6.2 build adds standard gamepad movement, camera, combat, interaction and field-guide controls to the 0.6.1 content set. Windows product/file version and Android/iOS application versions are incremented to 0.6.2 (Android version code 7).
