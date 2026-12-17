@@ -278,6 +278,22 @@ func _run_smoke() -> void:
 	if not is_equal_approx(float(game.get("audio_volume")), 0.35) or not is_equal_approx(float(game.get("text_scale")), 1.25):
 		_fail("Sound or text-size settings did not persist in the local save.")
 		return
+	# Verify that a second local slot remains independent of the primary journey.
+	game.set("current_save_slot", 2)
+	game.set("moonleaf", 3)
+	game.call("_save_game")
+	game.set("moonleaf", 0)
+	game.call("_load_game")
+	if int(game.get("moonleaf")) != 3:
+		_fail("Second save slot did not restore its independent inventory.")
+		return
+	game.set("current_save_slot", 1)
+	game.call("_load_game")
+	if int(game.get("moonleaf")) != 7:
+		_fail("Switching back to the primary save slot did not restore its own journey.")
+		return
+	# Restore primary slot as the default for the rest of the smoke test.
+	game.call("_save_game")
 	# Verify New Game+ restarts the story while carrying discipline and forged equipment.
 	game.set("level", 6)
 	game.set("weapon_rank", 2)
@@ -296,21 +312,5 @@ func _run_smoke() -> void:
 		_fail("New Game+ did not provide its returning-player starting purse.")
 		return
 
-	# Verify that a second local slot remains independent of the primary journey.
-	game.set("current_save_slot", 2)
-	game.set("moonleaf", 3)
-	game.call("_save_game")
-	game.set("moonleaf", 0)
-	game.call("_load_game")
-	if int(game.get("moonleaf")) != 3:
-		_fail("Second save slot did not restore its independent inventory.")
-		return
-	game.set("current_save_slot", 1)
-	game.call("_load_game")
-	if int(game.get("moonleaf")) != 7:
-		_fail("Switching back to the primary save slot did not restore its own journey.")
-		return
-	# Restore primary slot as the default for the rest of the smoke test.
-	game.call("_save_game")
 	print("ELYNDRA SMOKE TEST PASSED: scene, fieldcraft, survival, three optional quests, field guide pages, Whispering Hollow dungeon, equipment forging, New Game+, companion AI, backup recovery and three independent save slots.")
 	quit(0)
