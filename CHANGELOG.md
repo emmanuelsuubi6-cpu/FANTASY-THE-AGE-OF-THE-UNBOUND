@@ -107,3 +107,12 @@ This update improves the existing First Frontier vertical slice. It does not com
 - Added home ownership status to the journal and homestead marker to the illustrated atlas.
 - Expanded headless integration coverage for purchase, upgrade costs and home rest.
 - Updated platform version metadata to 0.6.5 (Android version code 10).
+
+
+## 0.6.6 — Mossfield Market
+
+- Added Mara's local offline market with purchases for trail rations and field tonics.
+- Added sale prices for gathered Ironwood, Moonleaf and Sunmoss.
+- Integrated trade options into Mara's quest dialogue and persisted all inventory/crown changes.
+- Expanded headless integration coverage for purchases and material sales.
+- Updated platform version metadata to 0.6.6 (Android version code 11).

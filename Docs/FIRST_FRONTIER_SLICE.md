@@ -89,3 +89,8 @@ From the field guide, Export writes the selected slot to a user-chosen .elyndra 
 ## Wayfarer Homestead
 
 A small plot east of Greyhaven can be purchased for 80 crowns. The basic shelter can be improved with 4 Ironwood and 60 crowns to add a fenced garden, covered porch and lantern. The owned home provides a safe rest that restores vitality, stamina and Aether, advances the local calendar and renews fieldcraft sites when their regrowth interval is met. Ownership and improvements persist in the local save.
+
+
+## Mossfield Market
+
+Mara runs a small local market. Trail rations cost 8 crowns and field tonics cost 14 crowns. Gathered Ironwood sells for 6 crowns; Moonleaf and Sunmoss each sell for 4. Market transactions are offline and update the selected local save immediately.
