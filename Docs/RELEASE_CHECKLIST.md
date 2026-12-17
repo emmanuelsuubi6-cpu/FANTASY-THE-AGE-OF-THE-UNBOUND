@@ -3,8 +3,10 @@
 ## Build integrity
 - [ ] CI static validation passes.
 - [ ] Godot project opens without import or script errors.
+- [ ] Headless First Frontier scene boot succeeds.
 - [ ] Windows x64 export completes and embeds required resources.
 - [ ] Android ARM64 debug APK exports and installs via ADB.
+- [ ] iOS Xcode project exports and opens in the installed Xcode version.
 - [ ] SHA-256 checksums verify.
 - [ ] Build commit, engine version, preset and export logs are retained.
 
@@ -29,6 +31,13 @@
 - [ ] Test suspend/resume, incoming calls, thermal throttling and long sessions.
 - [ ] Confirm Vulkan/device compatibility and memory budget.
 - [ ] Replace CI debug signing with a protected production keystore before store submission.
+
+## iOS
+- [ ] Set the real Apple Team ID and bundle identifier in Xcode.
+- [ ] Configure signing identity and provisioning for physical devices.
+- [ ] Build and install on supported iPhone and iPad models.
+- [ ] Test suspend/resume, safe areas, rotation policy, memory and thermal behaviour.
+- [ ] Archive and validate distribution package with the Apple account owner.
 
 ## Product and legal
 - [ ] Privacy policy, telemetry consent, age rating, store copy and support contact reviewed.

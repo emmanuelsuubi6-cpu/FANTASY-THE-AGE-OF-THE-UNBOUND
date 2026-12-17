@@ -80,6 +80,12 @@ jobs:
           set -euo pipefail
           "${GODOT_BIN}" --headless --editor --path native/AetheriaFrontier --quit
 
+      - name: Boot First Frontier scene in headless mode
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${GODOT_BIN}" --headless --path native/AetheriaFrontier --quit-after 12
+
       - name: Export Windows x64
         shell: bash
         run: |
@@ -129,5 +135,76 @@ jobs:
         with:
           name: elyndra-checksums
           path: dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+  build-ios:
+    name: Export iOS Xcode project
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.8 and iOS export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/godot" "${HOME}/Library/Application Support/Godot/export_templates/4.8.stable"
+          curl -fsSL "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_macos.arm64.zip" -o "${RUNNER_TEMP}/godot/godot.zip"
+          unzip -q "${RUNNER_TEMP}/godot/godot.zip" -d "${RUNNER_TEMP}/godot"
+          APP_PATH="$(find "${RUNNER_TEMP}/godot" -maxdepth 5 -name Godot.app -type d -print -quit)"
+          test -n "${APP_PATH}"
+          xattr -dr com.apple.quarantine "${APP_PATH}" || true
+          GODOT_BIN="${APP_PATH}/Contents/MacOS/Godot"
+          test -x "${GODOT_BIN}"
+          curl -fsSL "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz" -o "${RUNNER_TEMP}/godot/templates.tpz"
+          unzip -q "${RUNNER_TEMP}/godot/templates.tpz" -d "${RUNNER_TEMP}/godot/templates"
+          cp -a "${RUNNER_TEMP}/godot/templates/templates/." "${HOME}/Library/Application Support/Godot/export_templates/4.8.stable/"
+          echo "GODOT_BIN=${GODOT_BIN}" >> "${GITHUB_ENV}"
+          "${GODOT_BIN}" --version
+          xcodebuild -version
+
+      - name: Set optional Apple Team ID
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "${APPLE_TEAM_ID:-}" ]; then
+            if ! [[ "${APPLE_TEAM_ID}" =~ ^[A-Z0-9]{10}$ ]]; then
+              echo "APPLE_TEAM_ID must be the 10-character ID from the Apple Developer account." >&2
+              exit 1
+            fi
+            export APPLE_TEAM_ID
+            python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path("native/AetheriaFrontier/export_presets.cfg")
+          s = p.read_text()
+          s = s.replace('application/app_store_team_id="0000000000"',
+                        f'application/app_store_team_id="{os.environ["APPLE_TEAM_ID"]}"')
+          p.write_text(s)
+          PY
+          else
+            echo "::notice::No APPLE_TEAM_ID secret configured. Export will contain a placeholder team ID; select the actual team in Xcode before signing or device installation."
+          fi
+
+      - name: Import project resources and export iOS Xcode project
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${GODOT_BIN}" --headless --editor --path native/AetheriaFrontier --quit
+          mkdir -p dist/ios
+          "${GODOT_BIN}" --headless --path native/AetheriaFrontier \
+            --export-debug "iOS" "${GITHUB_WORKSPACE}/dist/ios/ELYNDRA-iOS-XcodeProject.zip"
+          test -s dist/ios/ELYNDRA-iOS-XcodeProject.zip
+          unzip -Z1 dist/ios/ELYNDRA-iOS-XcodeProject.zip | grep -Eq '\.xcodeproj/project\.pbxproj$'
+
+      - name: Upload iOS Xcode project
+        uses: actions/upload-artifact@v4
+        with:
+          name: elyndra-ios-xcode-project
+          path: dist/ios/ELYNDRA-iOS-XcodeProject.zip
           if-no-files-found: error
           retention-days: 30

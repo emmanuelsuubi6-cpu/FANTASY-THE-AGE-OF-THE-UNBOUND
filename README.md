@@ -8,22 +8,24 @@ This repository contains the **First Frontier playable vertical slice**: a nativ
 
 ## Visual fidelity upgrade
 
-The native First Frontier now generates deterministic 512×512 PBR albedo, normal, and roughness maps for its core surfaces, with additional architectural framing, layered forest silhouettes, and modular character gear. See [Docs/VISUAL_FIDELITY_UPGRADE.md](Docs/VISUAL_FIDELITY_UPGRADE.md) for the scope, implementation details, performance considerations, and remaining production-art requirements.
+The native First Frontier generates deterministic 512×512 PBR albedo, normal, and roughness maps for its core surfaces, with additional architectural framing, layered forest silhouettes, and modular character gear. See Docs/VISUAL_FIDELITY_UPGRADE.md for the scope, implementation details, performance considerations, and remaining production-art requirements.
 
 ## Play the current slice
 
 ### Native 3D build
-- Godot project: `native/AetheriaFrontier/`
+- Godot project: native/AetheriaFrontier/
 - Engine baseline: **Godot 4.8 stable**
 - Windows x64 preset: **Windows Desktop**
 - Android preset: **Android ARM64**
-- Windows output: `dist/windows/ELYNDRA.exe`
-- Android test package: `dist/android/ELYNDRA-Android-arm64.apk`
+- iOS preset: **iOS** (Xcode project export)
+- Windows output: dist/windows/ELYNDRA.exe
+- Android test package: dist/android/ELYNDRA-Android-arm64.apk
+- iOS CI output: dist/ios/ELYNDRA-iOS-XcodeProject.zip
 
-Open `native/AetheriaFrontier/project.godot` in Godot 4.8 to run or edit the 3D chapter. The scene uses a procedural frontier, dynamic lighting, atmospheric fog, rain, wind and water shaders, physics-based movement, branching dialogue, combat, survival supplies, a multi-phase Vault Warden, and local autosaves.
+Open native/AetheriaFrontier/project.godot in Godot 4.8 to run or edit the 3D chapter. The scene uses a procedural frontier, dynamic lighting, atmospheric fog, rain, wind and water shaders, physics-based movement, branching dialogue, combat, survival supplies, a multi-phase Vault Warden, and local autosaves.
 
 ### Browser prologue
-Open `web/index.html` in a current desktop or mobile browser. The 2D prologue is self-contained and needs no framework or network connection. It includes keyboard and touch input, exploration, combat, story choices, inventory and local browser saves.
+Open web/index.html in a current desktop or mobile browser. The 2D prologue is self-contained and needs no framework or network connection. It includes keyboard and touch input, exploration, combat, story choices, inventory and local browser saves.
 
 ## First Frontier chapter
 
@@ -53,36 +55,37 @@ A courier disappears on Aetherion's rain-soaked western march. A signal lens poi
 | Ration / water / tonic | F / V / H |
 | Journal | Tab |
 
-**Android**
+**Android and iOS**
 Landscape touch controls are enabled on touchscreen devices. The left pad moves; the right-side buttons map to Talk, Dodge, Ember, Strike, Heavy, Guard and Journal.
 
 ## Build locally
 
 1. Install Godot **4.8 stable** and matching export templates.
-2. Open `native/AetheriaFrontier/project.godot`.
-3. Select **Windows Desktop** or **Android ARM64** in Project → Export.
+2. Open native/AetheriaFrontier/project.godot.
+3. Select **Windows Desktop**, **Android ARM64**, or **iOS** in Project → Export.
 4. Set Android SDK and JDK 17 paths in Editor Settings for Android export.
-5. Export to the paths listed above.
+5. For iOS, export on macOS, open the Xcode project and select the real Apple Developer team under Signing & Capabilities.
 
-The GitHub Actions workflow `.github/workflows/build-platforms.yml` builds Windows x64 and an Android ARM64 debug APK on pushes to `main` or `feat/**`, and on manual dispatch. Download the resulting artifacts from the repository's Actions run:
+The GitHub Actions workflow .github/workflows/build-platforms.yml builds Windows x64, an Android ARM64 debug APK, and an iOS Xcode project on pushes to main or feat/**, and on manual dispatch. Download the resulting artifacts from the repository's Actions run:
 
-- `elyndra-windows-x64`
-- `elyndra-android-arm64-debug`
-- `elyndra-checksums`
+- elyndra-windows-x64
+- elyndra-android-arm64-debug
+- elyndra-ios-xcode-project
+- elyndra-checksums
 
-The Android APK is a **debug/sideload test build**, not a Play Store-signed release. The Windows executable is unsigned. Store distribution needs release signing and device QA.
+The Android APK is a **debug/sideload test build**, not a Play Store-signed release. The Windows executable is unsigned. The iOS artifact is an unsigned Xcode project, not an IPA. Store distribution needs platform signing and device QA.
 
 ## Repository map
 
-- `native/AetheriaFrontier/` — Godot 4.8 native 3D vertical slice and Android touch controls.
-- `web/index.html` — dependency-free browser prologue.
-- `Docs/MASTER_DESIGN.md` — ELYNDRA game design foundation.
-- `Docs/CONTENT_BIBLE.md` — seven kingdoms, factions and first chapter.
-- `Docs/SYSTEMS_SPEC.md` — gameplay and simulation contracts.
-- `Docs/ROADMAP.md` — staged product development.
-- `Docs/PLATFORM_BUILDS.md` — local and CI packaging guidance.
-- `Source/Aetheria/` and `Aetheria.uproject` — Unreal Engine C++ starter scaffold reserved for future production-engine evaluation.
+- native/AetheriaFrontier/ — Godot 4.8 native 3D vertical slice and mobile controls.
+- web/index.html — dependency-free browser prologue.
+- Docs/MASTER_DESIGN.md — ELYNDRA game design foundation.
+- Docs/CONTENT_BIBLE.md — seven kingdoms, factions and first chapter.
+- Docs/SYSTEMS_SPEC.md — gameplay and simulation contracts.
+- Docs/ROADMAP.md — staged product development.
+- Docs/PLATFORM_BUILDS.md — local and CI packaging guidance.
+- Source/Aetheria/ and Aetheria.uproject — Unreal Engine C++ starter scaffold reserved for future production-engine evaluation.
 
 ## Product truth and scope
 
-The current deliverable is a playable single-player vertical slice. It is not yet the complete seven-kingdom open world, a live MMORPG, or a commercial AAA release. The full vision still requires production world content, character animation and art, voiced narrative, a persistent simulation backend, multiplayer infrastructure, extensive QA, accessibility/localization, platform certification, and release signing. See [Known Limitations](Docs/KNOWN_LIMITATIONS.md) and the [Production Roadmap](Docs/ROADMAP.md).
+The current deliverable is a playable single-player vertical slice. It is not yet the complete seven-kingdom open world, a live MMORPG, or a commercial AAA release. The full vision still requires production world content, character animation and art, voiced narrative, a persistent simulation backend, multiplayer infrastructure, extensive QA, accessibility/localization, platform certification, and release signing. See Known Limitations (Docs/KNOWN_LIMITATIONS.md) and the Production Roadmap (Docs/ROADMAP.md).

@@ -13,23 +13,24 @@ jobs:
         run: |
           test -s README.md
           test -s web/index.html
+          test -s web/game.html
           test -s Docs/MASTER_DESIGN.md
           test -s Docs/SYSTEMS_SPEC.md
           test -s Source/Aetheria/Public/AetheriaSystems.h
           test -s native/AetheriaFrontier/project.godot
+          test -s native/AetheriaFrontier/export_presets.cfg
           test -s native/AetheriaFrontier/main.gd
       - name: JavaScript syntax
         run: |
           python3 - <<'PY'
           import re, pathlib
-          source = "web/index.html"
-          html = pathlib.Path(source).read_text()
-          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
-          assert scripts, f"No script found in {source}"
-          output = pathlib.Path("/tmp/index.js")
-          output.write_text("\n".join(scripts))
-          print(f"Extracted {source} -> {output}")
+          for source in ("web/index.html", "web/game.html"):
+              html = pathlib.Path(source).read_text()
+              scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
+              assert scripts, f"No script found in {source}"
+              output = pathlib.Path(f"/tmp/{pathlib.Path(source).stem}.js")
+              output.write_text("\n".join(scripts))
+              print(f"Extracted {source} -> {output}")
           PY
           node --check /tmp/index.js
-
-
+          node --check /tmp/game.js
