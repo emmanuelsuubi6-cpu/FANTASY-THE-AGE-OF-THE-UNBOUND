@@ -63,4 +63,4 @@ Never commit production keystores, Apple certificates, provisioning profiles or 
 
 Clean-device install/launch; saves and update migration; controls and suspend/resume; low-end memory/thermal testing; accessibility and localization; privacy, age rating, legal review, storefront metadata and support; signed public binaries and checksums.
 
-The 0.6.4 build adds portable local journey backup export/import to the 0.6.3 content set. Windows product/file version and Android/iOS application versions are incremented to 0.6.4 (Android version code 9).
+The 0.6.5 build adds the purchasable, upgradeable Wayfarer Homestead to the 0.6.4 content set. Windows product/file version and Android/iOS application versions are incremented to 0.6.5 (Android version code 10).

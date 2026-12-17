@@ -84,3 +84,8 @@ With the Verdant Covenant active, Soryn can prevent one lethal defeat per in-gam
 ## Portable journey backups
 
 From the field guide, Export writes the selected slot to a user-chosen .elyndra file. Import validates the file and schema before copying it into the selected slot, preserving that slot's previous save as its backup. Keep exported files in a safe location; this feature does not upload them to a cloud service.
+
+
+## Wayfarer Homestead
+
+A small plot east of Greyhaven can be purchased for 80 crowns. The basic shelter can be improved with 4 Ironwood and 60 crowns to add a fenced garden, covered porch and lantern. The owned home provides a safe rest that restores vitality, stamina and Aether, advances the local calendar and renews fieldcraft sites when their regrowth interval is met. Ownership and improvements persist in the local save.

@@ -4,7 +4,7 @@
 
 ELYNDRA is an ambitious fantasy action RPG and life-simulation project. Its long-term vision spans seven kingdoms, a branching mythic narrative, professions, family dynasties, property and settlement building, trade, politics, with a complete offline single-player campaign.
 
-Current native build: **0.6.4**. This repository contains the **First Frontier playable vertical slice**: a native 3D Godot chapter and a self-contained browser prologue. It is a real, playable foundation for the larger design, not a claim that the full seven-kingdom game is already complete.
+Current native build: **0.6.5**. This repository contains the **First Frontier playable vertical slice**: a native 3D Godot chapter and a self-contained browser prologue. It is a real, playable foundation for the larger design, not a claim that the full seven-kingdom game is already complete.
 
 ## Visual fidelity upgrade
 
@@ -34,7 +34,7 @@ A courier disappears on Aetherion's rain-soaked western march. A signal lens poi
 - Meet Elowen, Mara, Ivo and Soryn. A covenant with Soryn unlocks a solo companion who follows, can be asked to wait or rejoin, and restores vitality during difficult encounters and can revive the player once per in-game day.
 - Complete three optional offline side stories: help Mara treat Mossfield's neighbours, rebuild Captain Ivo's Old Watch beacon, and restore Soryn's Rootbound Names archive.
 - Explore the optional Whispering Hollow chamber, recover three memory echoes and return to the March with rewards.
-- Open the tabbed field guide for quests, inventory/equipment, an illustrated local atlas, lore codex, help and accessibility settings.
+- Purchase and improve a personal Greyhaven homestead, rest safely at home, and track its state on the illustrated atlas. Open the tabbed field guide for quests, inventory/equipment, an illustrated local atlas, lore codex, help and accessibility settings.
 - Forge up to three ranks of Marchsteel blade and reinforced travel leathers at Greyhaven; weapon and armor ranks alter combat damage.
 - Investigate the broken courier cart and recover the signal lens.
 - Choose whether to promise help, warn Greyhaven and make a covenant.

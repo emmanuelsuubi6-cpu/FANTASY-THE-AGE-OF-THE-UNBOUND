@@ -97,3 +97,13 @@ This update improves the existing First Frontier vertical slice. It does not com
 - Preserves the existing slot backup before import and reports failures without intentionally replacing a valid save.
 - Expanded the headless integration suite to export, modify and restore a journey backup.
 - Updated platform version metadata to 0.6.4 (Android version code 9).
+
+
+## 0.6.5 — A Door in Greyhaven
+
+- Added the purchasable Wayfarer Homestead plot near Greyhaven for 80 crowns.
+- Added a second improvement tier with fenced garden posts, covered porch and lantern for 4 Ironwood and 60 crowns.
+- Added home rest with full recovery and persisted day/night progression.
+- Added home ownership status to the journal and homestead marker to the illustrated atlas.
+- Expanded headless integration coverage for purchase, upgrade costs and home rest.
+- Updated platform version metadata to 0.6.5 (Android version code 10).
