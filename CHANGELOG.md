@@ -1,0 +1,26 @@
+# ELYNDRA 0.3.0 — First Frontier Update
+
+## Gameplay
+- Added harvestable Moonleaf, Sunmoss and Ironwood resource sites across the Western March.
+- Added the Greyhaven fieldcraft bench with tonic brewing and trail-ration recipes.
+- Added Fieldcraft progression. Rank 3 improves gathering and recipe yields.
+- Persisted profession inventory, rank, experience and depleted gathering sites.
+- Added fallback save recovery and validation/clamping for restored journey stats.
+- Added a pulsing lunge telegraph and timed counterplay window for the Briar Stalker.
+- Added player locomotion, idle breathing, sword-swing, and dodge pose animation.
+- Added touch-drag camera look for mobile devices.
+
+## Visuals and performance
+- Desktop procedural PBR maps are 1024 × 1024; Android/iOS use 512 × 512 maps.
+- Added mip chains and anisotropic sampling for PBR albedo, normal and roughness maps.
+- Refined Briar Stalker silhouette with articulated limbs, horns, fangs, briar spine and hooked tail.
+- Refined Vault Warden armor with layered pauldrons, forearm plates, waist armor, clawed hands, crown and a framed luminous core.
+- Added a mobile render tier with reduced terrain density, foliage, rain particles, shadow distance and no volumetric fog.
+
+## Platform packages
+- Windows x64 executable package: unsigned; clean-machine and signing QA remain.
+- Android ARM64: debug/sideload APK; Play Store release signing remains.
+- iOS ARM64: Xcode project ZIP. CI validates Xcode scheme and compiles for the iOS Simulator without signing. A device-installable IPA/App Store package requires the owner's Apple Developer signing identity and provisioning profile.
+
+## Scope
+This update improves the existing First Frontier vertical slice. It does not complete the long-term seven-kingdom open-world MMORPG, multiplayer services, full city/family simulation, production character animation system, or commercial release certification.

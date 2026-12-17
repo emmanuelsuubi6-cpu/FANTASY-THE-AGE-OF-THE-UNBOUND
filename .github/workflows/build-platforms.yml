@@ -201,6 +201,12 @@ jobs:
           PROJECT_PATH="dist/ios/ELYNDRA-iOS-XcodeProject.xcodeproj"
           test -s "${PROJECT_PATH}/project.pbxproj"
           xcodebuild -list -project "${PROJECT_PATH}"
+          xcodebuild -project "${PROJECT_PATH}" \
+            -scheme "ELYNDRA-iOS-XcodeProject" \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO build
           ditto -c -k --sequesterRsrc --keepParent "dist/ios" "dist/ELYNDRA-iOS-XcodeProject.zip"
           test -s dist/ELYNDRA-iOS-XcodeProject.zip
           unzip -Z1 dist/ELYNDRA-iOS-XcodeProject.zip | grep -Fq 'ios/ELYNDRA-iOS-XcodeProject.xcodeproj/project.pbxproj'
