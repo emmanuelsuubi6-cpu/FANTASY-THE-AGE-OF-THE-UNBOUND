@@ -1465,6 +1465,11 @@ func _input(event: InputEvent) -> void:
 		if mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT and story_started and not dialogue_open and not journal_open and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			_attack("light")
 		return
+	if event is InputEventJoypadButton:
+		var pad_button := event as InputEventJoypadButton
+		if pad_button.pressed:
+			_handle_controller_button(pad_button.button_index)
+		return
 	if not event is InputEventKey:
 		return
 	var key := event as InputEventKey
@@ -1523,6 +1528,38 @@ func _input(event: InputEvent) -> void:
 				_toggle_companion_stance()
 
 
+func _handle_controller_button(button_index: int) -> void:
+	if not story_started:
+		return
+	match button_index:
+		JOY_BUTTON_A:
+			if not dialogue_open and not journal_open:
+				_interact()
+		JOY_BUTTON_B:
+			if not dialogue_open and not journal_open:
+				_dodge()
+		JOY_BUTTON_X:
+			if not dialogue_open and not journal_open:
+				_attack("light")
+		JOY_BUTTON_Y:
+			if not dialogue_open and not journal_open:
+				_attack("spell")
+		JOY_BUTTON_RIGHT_SHOULDER:
+			if not dialogue_open and not journal_open:
+				_attack("heavy")
+		JOY_BUTTON_LEFT_SHOULDER:
+			if covenant_pact and not dialogue_open and not journal_open:
+				_toggle_companion_stance()
+		JOY_BUTTON_START:
+			if not dialogue_open:
+				_toggle_journal()
+		JOY_BUTTON_BACK:
+			if dialogue_open:
+				_close_dialogue()
+			elif journal_open:
+				_toggle_journal()
+
+
 func _process(delta: float) -> void:
 	elapsed += delta
 	message_clock = maxf(0.0, message_clock - delta)
@@ -1571,6 +1608,16 @@ func _physics_process(delta: float) -> void:
 	var input_x := float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
 	var input_z := float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
 	var raw := Vector2(input_x, input_z)
+	var connected_pads := Input.get_connected_joypads()
+	if not connected_pads.is_empty():
+		var pad_id := connected_pads[0]
+		var stick := Vector2(Input.get_joy_axis(pad_id, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad_id, JOY_AXIS_LEFT_Y))
+		if stick.length() > 0.16:
+			raw += stick
+		var look_stick := Vector2(Input.get_joy_axis(pad_id, JOY_AXIS_RIGHT_X), Input.get_joy_axis(pad_id, JOY_AXIS_RIGHT_Y))
+		if look_stick.length() > 0.12 and not dialogue_open and not journal_open:
+			camera_yaw -= look_stick.x * delta * 2.3 * camera_sensitivity
+			camera_pitch = clampf(camera_pitch - look_stick.y * delta * 1.7 * camera_sensitivity, -0.48, 0.24)
 	var forward := Vector3(sin(camera_yaw), 0.0, -cos(camera_yaw))
 	var right := Vector3(cos(camera_yaw), 0.0, sin(camera_yaw))
 	var wish := Vector3.ZERO

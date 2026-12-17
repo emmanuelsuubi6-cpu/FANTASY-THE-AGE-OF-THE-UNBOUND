@@ -27,7 +27,8 @@ ELYNDRA is now exclusively a single-player, offline-first fantasy action RPG and
 - [x] Add at least three optional quests.
 - [x] Add the Whispering Hollow optional dungeon branch with three recoverable memory echoes, local rewards and persisted progress.
 - Expand post-ending free-roam activities.
-- Add controller support, remapping, subtitles, text scaling, audio sliders and graphics presets.
+- [x] Add gamepad movement, camera look, combat, dodge, interaction, companion and field-guide mappings.
+- Add full input remapping, subtitles, graphics presets and broader accessibility options.
 - Add save slots, manual save, autosave notifications, versioned migration and export/import backup.
 
 **Acceptance:** the chapter can be completed offline from a fresh install, with all major branches reachable and saves surviving restart.

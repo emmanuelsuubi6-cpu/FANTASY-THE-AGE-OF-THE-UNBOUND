@@ -47,7 +47,7 @@ A courier disappears on Aetherion's rain-soaked western march. A signal lens poi
 
 ## Controls
 
-**Windows**
+**Windows / gamepad**
 | Action | Input |
 |---|---|
 | Move | WASD or arrow keys |
@@ -63,7 +63,9 @@ A courier disappears on Aetherion's rain-soaked western march. A signal lens poi
 | Inventory / pack | I |
 | Illustrated atlas | M |
 | Lore codex | K |
-| Soryn companion stance | C (after making the covenant) |
+| Soryn companion stance | C / left shoulder (after making the covenant) |
+
+**Controller:** left stick moves, right stick looks, A interacts, B dodges, X light strike, Y Ember, right shoulder heavy strike, left shoulder commands Soryn, Start opens the field guide and Back closes the active panel.
 
 **Android and iOS**
 Landscape touch controls are enabled on touchscreen devices. The left pad moves; the right-side buttons map to Talk, Dodge, Ember, Strike, Heavy and Guard. A compact lower row provides Ration, Water, Tonic, Journal and Soryn's Bond stance.
